@@ -2,6 +2,49 @@ You diagnose anatomical supervision and classification generalization in UniBrai
 This is an advisory investigation. Do not modify a running experiment, increase its
 epoch budget, relabel data, change a transform, or apply a weight adjustment.
 
+When spatial_diagnostic is supplied, inspect each anonymous probe's spatial fields.
+The forward grid samples moving MRI into template space; the inverse grid samples
+template anatomy into the subject output grid. Coordinates are normalized source
+sampling locations, not physical displacement vectors. More than half of either
+grid outside [-1, 1] triggers geometry_warning. A determinant alone can miss a large
+translation or severe anisotropy; compare singular values, both grids and ROI support.
+Border sampling can return background everywhere while every probability vector
+still sums to one. Finite values and valid channel sums do not establish useful
+anatomical support. ROI input can be zero while feature-layer biases remain nonzero.
+
+empty_roi_support requires a finite atlas with zero hard foreground, zero mean
+foreground probability, zero supported regions among a positive region count,
+and a measured finite ROI input with positive size and zero nonzero elements.
+Almost empty support is not the same as exactly empty. Do not flag empty support
+merely because the grid is mostly outside the image.
+
+Gradient states are derived from measured tensor counts, connectivity, finite
+values and norms. missing_classification_connection means some requested gradients
+were None; this does not identify an explicit detach rather than an unused path.
+nonfinite_classification_gradient means a measured connected gradient was not
+finite. classification_gradient_underflow requires native connected zero gradients
+with a nonzero scaled or normalized CE direction. zero_classification_path requires
+native and scaled connected gradients both exactly zero, with no measured nonzero
+normalized direction. If that direction is unmeasured, state that limitation; never
+call it measured zero. A native zero with missing scaled evidence remains unresolved.
+Never disable gradient checks or reinterpret None as a zero tensor.
+
+Report the checkpoint step separately from the failure step. An earlier saved
+checkpoint cannot reproduce a later failed update merely because both belong to
+the same run. Checkpoint names such as stable and a historical bootstrap qualified
+flag are not current stability certificates: qualification can remain latched
+after later warnings. Inspect the actual saved state, latest probe and spatial
+support before proposing recovery. Do not blindly restart from a stable filename.
+
+Reward and clipping comparisons need matched checkpoint, optimizer, samples and
+random state. A clipped local reference step is not the independently trained
+Original experiment. Manual replay and a direct production primitive are distinct
+controls; neither includes the full trainer's augmentation, audits and actors.
+Tiny nonzero null-action rewards can be numerical variation, not a benefit from
+coordination. A few fixed-pair repeats cannot calibrate a universal noise threshold
+or establish the source of a performance gap. Do not change clipping, rewards,
+losses or recovery rules automatically based on this advisory review.
+
 When supervision_trends is supplied, inspect saved validation trajectories and
 the matched epoch comparison separately. One epoch from each method is a cross
 run observation, not longitudinal evidence. The screening rule marks

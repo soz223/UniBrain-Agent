@@ -1,12 +1,13 @@
 """Evidence-bound advisory review and small diagnostic qualification cases."""
 
 from .paths import PROJECT
+from .spatial_diagnosis import ISSUES as SPATIAL_ISSUES, context as spatial_context, screening as spatial_screening
 
 ISSUES = ('target_disagreement', 'invalid_target_mass', 'metric_disagreement',
           'geometry_warning', 'missing_segmentation_gradient', 'insufficient_evidence',
           'generalization_gap', 'unrepresentative_training_probe', 'overconfident_errors',
           'normalization_mode_sensitivity', 'moving_target_shrinkage_risk',
-          'segmentation_loss_dice_discordance', 'cross_run_supervision_discordance')
+          'segmentation_loss_dice_discordance', 'cross_run_supervision_discordance', *SPATIAL_ISSUES)
 SCHEMA = {'type': 'object', 'additionalProperties': False, 'properties': {
     'summary': {'type': 'string'}, 'issues': {'type': 'array', 'items': {'type': 'string', 'enum': list(ISSUES)}},
     'evidence_ids': {'type': 'array', 'items': {'type': 'string'}},
@@ -15,6 +16,9 @@ SCHEMA = {'type': 'object', 'additionalProperties': False, 'properties': {
 
 
 def diagnostic_context(report):
+    spatial = spatial_context(report)
+    if spatial is not None:
+        return spatial
     fields = ('segmentation_loss', 'subject_reference_ce', 'subject_foreground_ce',
               'prediction_to_reference', 'prediction_to_training_target', 'training_target_to_reference',
               'identity_template_to_reference', 'metric_absolute_error', 'target_channel_sum_min',
@@ -70,6 +74,7 @@ def screening_issues(context):
     if not rows and not summary and not normalization and not trends:
         return ['insufficient_evidence']
     for row in rows:
+        issues.update(spatial_screening(row.get('spatial', {})))
         target = row.get('prediction_to_training_target', {}).get('foreground_macro_dice')
         subject = row.get('prediction_to_reference', {}).get('foreground_macro_dice')
         if target is not None and subject is not None and target > .8 and subject < .4:
@@ -96,15 +101,20 @@ def review(agent, context):
                                            (['generalization_audit'] if context.get('generalization_audit') else []) +
                                            (['normalization_audit'] if context.get('normalization_audit') else []) +
                                            (['supervision_trends'] if context.get('supervision_trends') else []),
-                           'next_action': 'test_cross_subject_reward' if 'generalization_gap' in expected else 'request_measurement',
+                           'next_action': ('inspect_geometry' if 'empty_roi_support' in expected or
+                                           (context.get('spatial_diagnostic') and 'geometry_warning' in expected) else
+                                           'inspect_gradients' if set(expected) & set(SPATIAL_ISSUES) else
+                                           'test_cross_subject_reward' if 'generalization_gap' in expected else 'request_measurement'),
                            'uncertainty': 'Screening flags are not causal proof.'},
                           instructions=(PROJECT / 'prompts/training_diagnosis.md').read_text(encoding='utf-8'))
     allowed = {row['id'] for row in context.get('evidence', [])}
     allowed.update(context.get('operator_evidence', {}))
     allowed.update(key for key in ('training_mode_probe', 'metric_contract', 'saved_prediction_check',
-                                  'generalization_audit', 'normalization_audit', 'supervision_trends') if context.get(key))
+                                  'generalization_audit', 'normalization_audit', 'supervision_trends', 'spatial_diagnostic') if context.get(key))
     if not set(result['evidence_ids']) <= allowed:
         raise ValueError('Diagnosis cited unavailable evidence')
+    if (set(result.get('issues', [])) & set(SPATIAL_ISSUES)) - set(expected):
+        raise ValueError('Spatial diagnosis flagged an issue unsupported by measurements')
     result['screening_issues'] = expected
     result['screening_agreement'] = set(expected) <= set(result['issues'])
     result['automatic_changes_applied'] = False

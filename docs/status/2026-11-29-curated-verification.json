@@ -1640,5 +1640,867 @@
       }
     ],
     "scope": "One fixed training sample pair, two numerical repetitions. Manual null rewards are zero. The direct pinned primitive has one zero and one positive null reward near 1.19202e-7. This reproduces a tiny nonzero null-control discrepancy, not its historical magnitude or a cause of performance differences. Private individual logits and scores omitted."
+  },
+  "full_model_registration_diagnostics": {
+    "verified_at": "2026-11-29T21:37:38.062056+00:00",
+    "reports": {
+      "collapse_cpu_epoch3": {
+        "status": "complete",
+        "checkpoint_step": 1938,
+        "checkpoint_sha256": "caebf12cb7da6e5a03a0dccc47319bf61b5a287cce3df1f8ab24137c22556a54",
+        "diagnostic_sha256": "5bfc62e7be0f088563a919f0e036b2f77d3001199433a2e2e8b04be5ebcd8137",
+        "parameters": 271483811,
+        "dataset": "hcp",
+        "fold": 1,
+        "mode": "train",
+        "device": "cpu",
+        "input_checkpoint_unchanged": true,
+        "cuda_initialized": false,
+        "elapsed_seconds": 115.24007453024387,
+        "report_sha256": "8e516303ef877e120928b157388cfb71d705f1c3cc192bb4b2a8b99736cc52d3",
+        "cases": [
+          {
+            "case_ordinal": 0,
+            "affines": [
+              {
+                "determinant": 0.8213393959454218,
+                "finite": true,
+                "singular_values": [
+                  0.9741176856918279,
+                  0.9543052348744792,
+                  0.8835353292863777
+                ]
+              },
+              {
+                "determinant": 0.6817728461703938,
+                "finite": true,
+                "singular_values": [
+                  0.9515034641039033,
+                  0.913641120288904,
+                  0.7842484854244712
+                ]
+              },
+              {
+                "determinant": 0.5734298634120709,
+                "finite": true,
+                "singular_values": [
+                  0.9316752781820802,
+                  0.8767054355889573,
+                  0.7020402880118027
+                ]
+              },
+              {
+                "determinant": 0.4861357520251495,
+                "finite": true,
+                "singular_values": [
+                  0.9126610476489224,
+                  0.8419327996935025,
+                  0.6326603503682859
+                ]
+              },
+              {
+                "determinant": 0.4137387000718981,
+                "finite": true,
+                "singular_values": [
+                  0.8942756761105287,
+                  0.8090226766057421,
+                  0.5718656785068241
+                ]
+              }
+            ],
+            "inverse_affines": [
+              {
+                "determinant": 1.2175235103803228,
+                "finite": true,
+                "singular_values": [
+                  1.1318166644896352,
+                  1.0478827283607628,
+                  1.026570050716231
+                ]
+              },
+              {
+                "determinant": 1.4667642514278714,
+                "finite": true,
+                "singular_values": [
+                  1.2751060602285644,
+                  1.09452167747078,
+                  1.050968354827826
+                ]
+              },
+              {
+                "determinant": 1.7438925012183497,
+                "finite": true,
+                "singular_values": [
+                  1.4244197147108362,
+                  1.1406339723961787,
+                  1.0733353474268108
+                ]
+              },
+              {
+                "determinant": 2.057038711964335,
+                "finite": true,
+                "singular_values": [
+                  1.5806269737766168,
+                  1.1877432727518433,
+                  1.0956970605741676
+                ]
+              },
+              {
+                "determinant": 2.4169846221843065,
+                "finite": true,
+                "singular_values": [
+                  1.7486624051801507,
+                  1.2360593050894264,
+                  1.118223476412772
+                ]
+              }
+            ],
+            "forward_grid": {
+              "finite_fraction": 1.0,
+              "out_of_bounds_fraction": 0.00039333768654614687
+            },
+            "inverse_grid": {
+              "finite_fraction": 1.0,
+              "out_of_bounds_fraction": 0.5989527106285095
+            },
+            "atlas": {
+              "hard_nonbackground_fraction": 0.092010498046875,
+              "mean_nonbackground_probability": 0.0923142060637474,
+              "regions_with_mass_above_1e_6": 116,
+              "foreground_region_count": 116,
+              "finite": true
+            },
+            "roi": {
+              "input": {
+                "elements": 102629376,
+                "nonzero_elements": 122351,
+                "finite": true
+              },
+              "features": {
+                "elements": 29696,
+                "nonzero_elements": 29696,
+                "finite": true
+              }
+            },
+            "gradients": {
+              "input": {
+                "raw": {
+                  "tensor_count": 1,
+                  "observed_tensors": 1,
+                  "nonzero_elements": 884736,
+                  "l1": 0.02480112761259079,
+                  "l2": 4.6315613720724746e-05,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 1,
+                  "observed_tensors": 1,
+                  "nonzero_elements": 884736,
+                  "l1": 2.4801128534371205e+18,
+                  "l2": 4631561770746757.0,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              },
+              "ext_net": {
+                "raw": {
+                  "tensor_count": 42,
+                  "observed_tensors": 42,
+                  "nonzero_elements": 561875,
+                  "l1": 0.2946442654506517,
+                  "l2": 0.0008765205455023284,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 42,
+                  "observed_tensors": 42,
+                  "nonzero_elements": 561872,
+                  "l1": 2.946407559220142e+19,
+                  "l2": 8.76501724934719e+16,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              },
+              "reg_net": {
+                "raw": {
+                  "tensor_count": 28,
+                  "observed_tensors": 28,
+                  "nonzero_elements": 6489012,
+                  "l1": 6.062025126479217,
+                  "l2": 0.14616898838763998,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 28,
+                  "observed_tensors": 28,
+                  "nonzero_elements": 6489006,
+                  "l1": 6.062025834797508e+20,
+                  "l2": 1.4616899410384028e+19,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              }
+            },
+            "classification_loss_finite": true,
+            "normalized_direction_available": false
+          },
+          {
+            "case_ordinal": 1,
+            "affines": [
+              {
+                "determinant": 0.8056015201089586,
+                "finite": true,
+                "singular_values": [
+                  0.9639987495149004,
+                  0.9426477909038309,
+                  0.8865318693614166
+                ]
+              },
+              {
+                "determinant": 0.6437932192135795,
+                "finite": true,
+                "singular_values": [
+                  0.9277304858404157,
+                  0.8866917489475716,
+                  0.7826217313011478
+                ]
+              },
+              {
+                "determinant": 0.5231175832708801,
+                "finite": true,
+                "singular_values": [
+                  0.8960022977256414,
+                  0.8385292058812222,
+                  0.6962608901100251
+                ]
+              },
+              {
+                "determinant": 0.43507991308469957,
+                "finite": true,
+                "singular_values": [
+                  0.869884044861526,
+                  0.7987359857359082,
+                  0.6261875326313471
+                ]
+              },
+              {
+                "determinant": 0.3692819663034779,
+                "finite": true,
+                "singular_values": [
+                  0.8478953166928938,
+                  0.7649864438899603,
+                  0.5693274502743717
+                ]
+              }
+            ],
+            "inverse_affines": [
+              {
+                "determinant": 1.2413084357476056,
+                "finite": true,
+                "singular_values": [
+                  1.1279909991329677,
+                  1.0608416458256855,
+                  1.0373457022065573
+                ]
+              },
+              {
+                "determinant": 1.5532935928278573,
+                "finite": true,
+                "singular_values": [
+                  1.2777564889425048,
+                  1.1277876166239433,
+                  1.0778991614374192
+                ]
+              },
+              {
+                "determinant": 1.9116160563385407,
+                "finite": true,
+                "singular_values": [
+                  1.4362432359963155,
+                  1.1925643086769053,
+                  1.1160685384909577
+                ]
+              },
+              {
+                "determinant": 2.2984285286334174,
+                "finite": true,
+                "singular_values": [
+                  1.5969657829580237,
+                  1.2519782021182524,
+                  1.1495784796379882
+                ]
+              },
+              {
+                "determinant": 2.707957676099904,
+                "finite": true,
+                "singular_values": [
+                  1.7564584639864156,
+                  1.3072126934740012,
+                  1.1793907891771618
+                ]
+              }
+            ],
+            "forward_grid": {
+              "finite_fraction": 1.0,
+              "out_of_bounds_fraction": 0.0
+            },
+            "inverse_grid": {
+              "finite_fraction": 1.0,
+              "out_of_bounds_fraction": 0.6435264348983765
+            },
+            "atlas": {
+              "hard_nonbackground_fraction": 0.08217479288578033,
+              "mean_nonbackground_probability": 0.08242391794919968,
+              "regions_with_mass_above_1e_6": 116,
+              "foreground_region_count": 116,
+              "finite": true
+            },
+            "roi": {
+              "input": {
+                "elements": 102629376,
+                "nonzero_elements": 109234,
+                "finite": true
+              },
+              "features": {
+                "elements": 29696,
+                "nonzero_elements": 29696,
+                "finite": true
+              }
+            },
+            "gradients": {
+              "input": {
+                "raw": {
+                  "tensor_count": 1,
+                  "observed_tensors": 1,
+                  "nonzero_elements": 884736,
+                  "l1": 0.03769044950604439,
+                  "l2": 7.018843345478752e-05,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 1,
+                  "observed_tensors": 1,
+                  "nonzero_elements": 884736,
+                  "l1": 3.769043671521952e+18,
+                  "l2": 7018840001336673.0,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              },
+              "ext_net": {
+                "raw": {
+                  "tensor_count": 42,
+                  "observed_tensors": 42,
+                  "nonzero_elements": 561883,
+                  "l1": 0.40415763167268537,
+                  "l2": 0.001137187139187552,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 42,
+                  "observed_tensors": 42,
+                  "nonzero_elements": 561879,
+                  "l1": 4.04159489310983e+19,
+                  "l2": 1.1372116061822421e+17,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              },
+              "reg_net": {
+                "raw": {
+                  "tensor_count": 28,
+                  "observed_tensors": 28,
+                  "nonzero_elements": 6489002,
+                  "l1": 9.786967924745934,
+                  "l2": 0.3369486637931106,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 28,
+                  "observed_tensors": 28,
+                  "nonzero_elements": 6489002,
+                  "l1": 9.786962435991478e+20,
+                  "l2": 3.369485017743934e+19,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              }
+            },
+            "classification_loss_finite": true,
+            "normalized_direction_available": false
+          }
+        ],
+        "advisory": {
+          "backend": "rules",
+          "issues": [
+            "geometry_warning"
+          ],
+          "next_action": "inspect_geometry",
+          "automatic_changes_applied": false
+        }
+      },
+      "collapse_cpu_epoch14": {
+        "status": "complete",
+        "checkpoint_step": 9044,
+        "checkpoint_sha256": "83f180e39a9d713a4691dc0ee8d5e12f9713cb2505c037c8ad608b56f1ae507f",
+        "diagnostic_sha256": "5bfc62e7be0f088563a919f0e036b2f77d3001199433a2e2e8b04be5ebcd8137",
+        "parameters": 271483811,
+        "dataset": "hcp",
+        "fold": 1,
+        "mode": "train",
+        "device": "cpu",
+        "input_checkpoint_unchanged": true,
+        "cuda_initialized": false,
+        "elapsed_seconds": 119.74151410721242,
+        "report_sha256": "4508b58a41aa50583ed11aa2c6d1de45032afbad806c3949b4083608867a2e82",
+        "cases": [
+          {
+            "case_ordinal": 0,
+            "affines": [
+              {
+                "determinant": 0.19416177579255975,
+                "finite": true,
+                "singular_values": [
+                  0.9427354263493684,
+                  0.8991794798930244,
+                  0.2290485361917828
+                ]
+              },
+              {
+                "determinant": 0.031546655858458526,
+                "finite": true,
+                "singular_values": [
+                  0.8299246872033732,
+                  0.7780928289336823,
+                  0.04885209937614118
+                ]
+              },
+              {
+                "determinant": 0.005732376419946107,
+                "finite": true,
+                "singular_values": [
+                  0.7158918238755628,
+                  0.6652008711653787,
+                  0.012037449804245065
+                ]
+              },
+              {
+                "determinant": 0.0012279013335219002,
+                "finite": true,
+                "singular_values": [
+                  0.6266086703451608,
+                  0.5831480014148792,
+                  0.0033603791360068327
+                ]
+              },
+              {
+                "determinant": 0.00029317575748392195,
+                "finite": true,
+                "singular_values": [
+                  0.5579883583520159,
+                  0.5189591268090724,
+                  0.0010124410921688064
+                ]
+              }
+            ],
+            "inverse_affines": [
+              {
+                "determinant": 5.150344216270261,
+                "finite": true,
+                "singular_values": [
+                  4.365886691716389,
+                  1.112125061488951,
+                  1.0607429833881403
+                ]
+              },
+              {
+                "determinant": 31.699079795739802,
+                "finite": true,
+                "singular_values": [
+                  20.469947873965545,
+                  1.2851937031436096,
+                  1.2049286456890422
+                ]
+              },
+              {
+                "determinant": 174.4477201339839,
+                "finite": true,
+                "singular_values": [
+                  83.07407279739735,
+                  1.5033052910695963,
+                  1.396859125190039
+                ]
+              },
+              {
+                "determinant": 814.3977213398608,
+                "finite": true,
+                "singular_values": [
+                  297.58547926239436,
+                  1.7148305064174076,
+                  1.5958924239351273
+                ]
+              },
+              {
+                "determinant": 3410.9251893071832,
+                "finite": true,
+                "singular_values": [
+                  987.7122427393845,
+                  1.9269346438675123,
+                  1.7921517163232745
+                ]
+              }
+            ],
+            "forward_grid": {
+              "finite_fraction": 1.0,
+              "out_of_bounds_fraction": 0.012598108500242233
+            },
+            "inverse_grid": {
+              "finite_fraction": 1.0,
+              "out_of_bounds_fraction": 0.9997151494026184
+            },
+            "atlas": {
+              "hard_nonbackground_fraction": 7.120767986634746e-05,
+              "mean_nonbackground_probability": 7.108558929758146e-05,
+              "regions_with_mass_above_1e_6": 68,
+              "foreground_region_count": 116,
+              "finite": true
+            },
+            "roi": {
+              "input": {
+                "elements": 102629376,
+                "nonzero_elements": 100,
+                "finite": true
+              },
+              "features": {
+                "elements": 29696,
+                "nonzero_elements": 29696,
+                "finite": true
+              }
+            },
+            "gradients": {
+              "input": {
+                "raw": {
+                  "tensor_count": 1,
+                  "observed_tensors": 1,
+                  "nonzero_elements": 884736,
+                  "l1": 116.0720443725586,
+                  "l2": 0.7038875493691246,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 1,
+                  "observed_tensors": 1,
+                  "nonzero_elements": 884736,
+                  "l1": 1.1607195999516297e+22,
+                  "l2": 7.038836854212483e+19,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              },
+              "ext_net": {
+                "raw": {
+                  "tensor_count": 42,
+                  "observed_tensors": 42,
+                  "nonzero_elements": 561873,
+                  "l1": 1686.8583822886646,
+                  "l2": 5.576740973701887,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 42,
+                  "observed_tensors": 42,
+                  "nonzero_elements": 561876,
+                  "l1": 1.6868186860163353e+23,
+                  "l2": 5.576595584503572e+20,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              },
+              "reg_net": {
+                "raw": {
+                  "tensor_count": 28,
+                  "observed_tensors": 28,
+                  "nonzero_elements": 6489016,
+                  "l1": 130958.68559449383,
+                  "l2": 4717.713384018523,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 28,
+                  "observed_tensors": 28,
+                  "nonzero_elements": 6489016,
+                  "l1": 1.3095817889457673e+25,
+                  "l2": 4.717692252030399e+23,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              }
+            },
+            "classification_loss_finite": true,
+            "normalized_direction_available": false
+          },
+          {
+            "case_ordinal": 1,
+            "affines": [
+              {
+                "determinant": 0.2538827806089218,
+                "finite": true,
+                "singular_values": [
+                  0.8854482083888612,
+                  0.8409398620061322,
+                  0.3409613433131313
+                ]
+              },
+              {
+                "determinant": 0.05112538694354809,
+                "finite": true,
+                "singular_values": [
+                  0.7699890160242946,
+                  0.7099577051647633,
+                  0.09352325228934359
+                ]
+              },
+              {
+                "determinant": 0.01066200694871055,
+                "finite": true,
+                "singular_values": [
+                  0.6559422806608762,
+                  0.5971422142604085,
+                  0.02722046635682302
+                ]
+              },
+              {
+                "determinant": 0.0024776345431170538,
+                "finite": true,
+                "singular_values": [
+                  0.5690936680567582,
+                  0.5138747167437394,
+                  0.008472200857444653
+                ]
+              },
+              {
+                "determinant": 0.0006426389072941329,
+                "finite": true,
+                "singular_values": [
+                  0.49836161862887474,
+                  0.4467628614724851,
+                  0.002886325883075667
+                ]
+              }
+            ],
+            "inverse_affines": [
+              {
+                "determinant": 3.9388250724775147,
+                "finite": true,
+                "singular_values": [
+                  2.9328835397995845,
+                  1.1891456616743088,
+                  1.1293714890537487
+                ]
+              },
+              {
+                "determinant": 19.559751859094288,
+                "finite": true,
+                "singular_values": [
+                  10.692527779860225,
+                  1.408534559940946,
+                  1.298719753811146
+                ]
+              },
+              {
+                "determinant": 93.79097170787355,
+                "finite": true,
+                "singular_values": [
+                  36.73706555688079,
+                  1.6746429164029426,
+                  1.5245243145971725
+                ]
+              },
+              {
+                "determinant": 403.61079777853183,
+                "finite": true,
+                "singular_values": [
+                  118.03308334737231,
+                  1.9459996754470648,
+                  1.757180036846188
+                ]
+              },
+              {
+                "determinant": 1556.0841673876719,
+                "finite": true,
+                "singular_values": [
+                  346.46114257086333,
+                  2.2383243513653044,
+                  2.0065756194011968
+                ]
+              }
+            ],
+            "forward_grid": {
+              "finite_fraction": 1.0,
+              "out_of_bounds_fraction": 0.0
+            },
+            "inverse_grid": {
+              "finite_fraction": 1.0,
+              "out_of_bounds_fraction": 0.9993727207183838
+            },
+            "atlas": {
+              "hard_nonbackground_fraction": 0.00014128508337307721,
+              "mean_nonbackground_probability": 0.00014210163499228656,
+              "regions_with_mass_above_1e_6": 91,
+              "foreground_region_count": 116,
+              "finite": true
+            },
+            "roi": {
+              "input": {
+                "elements": 102629376,
+                "nonzero_elements": 183,
+                "finite": true
+              },
+              "features": {
+                "elements": 29696,
+                "nonzero_elements": 29696,
+                "finite": true
+              }
+            },
+            "gradients": {
+              "input": {
+                "raw": {
+                  "tensor_count": 1,
+                  "observed_tensors": 1,
+                  "nonzero_elements": 884736,
+                  "l1": 0.47068339586257935,
+                  "l2": 0.002179048106454987,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 1,
+                  "observed_tensors": 1,
+                  "nonzero_elements": 884736,
+                  "l1": 4.7068320372346585e+19,
+                  "l2": 2.1790460604390746e+17,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              },
+              "ext_net": {
+                "raw": {
+                  "tensor_count": 42,
+                  "observed_tensors": 42,
+                  "nonzero_elements": 561874,
+                  "l1": 14.477567595772534,
+                  "l2": 0.05549180547833703,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 42,
+                  "observed_tensors": 42,
+                  "nonzero_elements": 561880,
+                  "l1": 1.4477586528117819e+21,
+                  "l2": 5.549252600513367e+18,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              },
+              "reg_net": {
+                "raw": {
+                  "tensor_count": 28,
+                  "observed_tensors": 28,
+                  "nonzero_elements": 6489013,
+                  "l1": 443.8017551096285,
+                  "l2": 14.948536508035305,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "scaled": {
+                  "tensor_count": 28,
+                  "observed_tensors": 28,
+                  "nonzero_elements": 6489014,
+                  "l1": 4.438010959631595e+22,
+                  "l2": 1.494853408324768e+21,
+                  "scale": 1e+20,
+                  "finite": true,
+                  "state": "connected_nonzero"
+                },
+                "normalized_ce_direction": {
+                  "state": "unmeasured"
+                }
+              }
+            },
+            "classification_loss_finite": true,
+            "normalized_direction_available": false
+          }
+        ],
+        "advisory": {
+          "backend": "rules",
+          "issues": [
+            "geometry_warning"
+          ],
+          "next_action": "inspect_geometry",
+          "automatic_changes_applied": false
+        }
+      }
+    },
+    "matched_training_cases": 2,
+    "matching_source": "Operator selected the same fixed training ordinals; source ordinals are not exported.",
+    "failure_attempt_step": 9251,
+    "last_reported_completed_step_before_failure": 9250,
+    "later_saved_checkpoint_step": 9044,
+    "saved_checkpoint_contains_failure_state": false,
+    "scope": "Two fixed training cases on CPU with process-local affine constant adaptations. Checkpoint 9044 shows severe reduction of atlas/ROI support but support and raw/scaled classification gradients remain nonzero. This does not reproduce the later zero-gradient failure or establish its exact cause. ROI nonzero counts are tensor entries over regions and voxels, not distinct voxel or subject counts."
   }
 }

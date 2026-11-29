@@ -56,3 +56,58 @@ graph disconnection. These tests do not constitute a full checkpoint diagnosis:
 ```text
 python -m unittest tests.test_registration_collapse_diagnostic -v
 ```
+
+## Advisory review
+
+The training diagnosis Agent accepts these reports through a nested allowlist.
+Only numeric measurements, booleans, fixed metadata enums and generated probe
+names reach its context. It distinguishes connected zero gradients, missing
+connections, nonfinite gradients, recovered scaled/normalized directions and
+unmeasured probes. `empty_roi_support` requires measured zero atlas foreground
+and zero ROI input; mostly empty support does not meet that rule. Existing six
+qualification fixtures remain unchanged, with additional spatial/privacy tests.
+
+```bash
+python scripts/review_training_diagnosis.py --backend rules \
+  --report /PRIVATE/diagnostic/report.json --output /PRIVATE/new_advisory_review
+```
+
+The rules backend screens evidence deterministically. A configured language model
+can explain that evidence under `prompts/training_diagnosis.md`; neither mode
+changes a model, loss, checkpoint or running experiment.
+
+## Full CPU evidence, November 29, 2026
+
+Two matched fixed training cases were inspected at checkpoint steps 1938 and
+9044, corresponding to completed epochs 3 and 14. Both runs used the full model,
+four CPU threads and the documented process-local constant adaptations. They
+completed in 115.24 and 119.74 seconds, with CUDA uninitialized and unchanged
+input checkpoint checksums.
+
+| Checkpoint step | Anonymous case | Inverse grid outside domain | Smallest singular value across affine stages | Nonzero ROI input entries |
+| --- | ---: | ---: | ---: | ---: |
+| 1938 | 0 | 59.8953% | 0.571866 | 122351 |
+| 1938 | 1 | 64.3526% | 0.569327 | 109234 |
+| 9044 | 0 | 99.9715% | 0.00101244 | 100 |
+| 9044 | 1 | 99.9373% | 0.00288633 | 183 |
+
+ROI counts refer to tensor entries across regions and voxels, not distinct voxel
+or subject counts. The later checkpoint has severely reduced spatial support,
+but that support is not empty. Classification gradients to the input, extraction
+and registration parameters remain nonzero in both cases, including the scaled
+probes. Feature outputs remain nonzero as well; learned biases mean this alone
+does not establish useful ROI input.
+
+The subsequent failure was reported at attempted step 9251, after completed step
+9250. The retained checkpoint is step 9044 and omits the following 206 completed
+updates and the failed attempt. These observations therefore do not reproduce the
+later exact-zero gradient event or establish its precise cause. The comparison
+also uses fixed unaugmented CPU inputs, not a full CUDA trainer replay.
+
+A real rules review of both reports returns only `geometry_warning`, with
+`inspect_geometry` and `automatic_changes_applied=false`. It does not incorrectly
+report empty support, disconnected gradients or persistent zero paths. The coarse
+geometry warning applies to both checkpoints; the measured support and singular
+values describe their different severity. Only anonymous measurements and
+generated case ordinals appear in the
+[verification record](status/2026-11-29-curated-verification.json).
