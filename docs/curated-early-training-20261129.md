@@ -1,6 +1,6 @@
 # Early curated-cohort training evidence
 
-Snapshot: 2026-11-29 06:43 UTC. These are full validation results from fold 1 of the approved `resample_v2_20261123` data. HCP has 646 training and 223 validation subjects; AOMIC has 556 training and 186 validation subjects. No test result is reported here. Each row represents one checkpoint, so these values are not five-fold means and have no fold SD.
+Snapshot: 2026-11-29 07:10 UTC. These are full validation results from fold 1 of the approved `resample_v2_20261123` data. HCP has 646 training and 223 validation subjects; AOMIC has 556 training and 186 validation subjects. No test result is reported here. Each row represents one checkpoint, so these values are not five-fold means and have no fold SD.
 
 Both arms retain the full UniBrain components, matched initialization and subject order. The Agent arm uses the existing anchored gradient coordinator. Training remains scheduled for 1000 epochs with patience 0. `budget_exhausted` at an epoch boundary means that arm yielded its scheduled time slice.
 
@@ -12,6 +12,8 @@ Both arms retain the full UniBrain components, matched initialization and subjec
 | HCP | Agent | 1 | 0.979711 | 0.748879 | 0.722772 | 1.005139 |
 | HCP | Original | 2 | 0.982065 | 0.914798 | 0.916166 | 0.202756 |
 | HCP | Agent | 2 | 0.982308 | 0.892377 | 0.883745 | 0.458273 |
+| HCP | Original | 3 | 0.985879 | 0.923767 | 0.920102 | 0.172687 |
+| HCP | Agent | 3 | 0.982876 | 0.910314 | 0.912068 | 0.280618 |
 | AOMIC | Original | 1 | 0.922738 | 0.795699 | 0.802270 | 0.470955 |
 | AOMIC | Agent | 1 | 0.918452 | 0.844086 | 0.845419 | 0.440841 |
 | AOMIC | Original | 2 | 0.971736 | 0.897849 | 0.896502 | 0.228088 |
@@ -31,6 +33,8 @@ Training-probe AUC uses a fixed balanced sample of 64 training subjects. It is n
 | HCP | Agent | 1 | 0.928852 | 0.386728 | 0.337641 | 0.989701 | 0.850740 |
 | HCP | Original | 2 | 0.924296 | 0.413611 | 0.231580 | 0.869128 | 0.782325 |
 | HCP | Agent | 2 | 0.936217 | 0.345966 | 0.201147 | 0.925365 | 0.763847 |
+| HCP | Original | 3 | 0.932259 | 0.400007 | 0.285141 | 0.903105 | 0.803187 |
+| HCP | Agent | 3 | 0.946660 | 0.301947 | 0.150690 | 0.883122 | 0.715999 |
 | AOMIC | Original | 1 | 0.963413 | 0.388115 | 0.397918 | 0.903943 | 0.860180 |
 | AOMIC | Agent | 1 | 0.966259 | 0.435831 | 0.522175 | 1.032980 | 0.919078 |
 | AOMIC | Original | 2 | 0.953930 | 0.426266 | 0.446825 | 0.953507 | 0.881606 |
@@ -48,10 +52,14 @@ AOMIC's second-epoch Agent retains higher brain and atlas Dice and higher regist
 | Agent | 1 | 0.605465 | 0.146043 | 0.416765 | 0.169514 | 1.284660 |
 | Original | 2 | 0.666982 | 0.159072 | 0.359455 | 0.182475 | 1.667724 |
 | Agent | 2 | 0.468650 | 0.114197 | 0.334820 | 0.119667 | 2.584495 |
+| Original | 3 | 0.632385 | 0.151089 | 0.384521 | 0.154857 | 1.781176 |
+| Agent | 3 | 0.398222 | 0.097006 | 0.284322 | 0.098629 | 3.323997 |
 
 Lower segmentation-objective loss does not imply better agreement with the subject's tissue reference. The changing affine determinant and target foreground fraction show that the transferred supervision also changes during joint optimization. Similar contraction appears in Original, so these observations cannot be attributed solely to the Agent. Continue observing all tasks before changing the original baseline.
 
 At epoch 2, the diagnostic foreground-outside fraction is 0.039443 for Agent and 0.003582 for Original. Agent's lower segmentation-objective loss coincides with a smaller determinant, less target foreground and higher subject-foreground cross entropy. This is evidence of a task tradeoff or supervision-geometry problem requiring investigation, rather than evidence that lower loss alone establishes anatomical improvement.
+
+At HCP epoch 3, Agent's foreground-outside fraction rises to 0.104051 while Original is 0.005435. Agent brain Dice improves, but tissue and atlas Dice continue declining despite its high classification AUC. Required gradients remain finite and nonzero. Gradient connectivity therefore does not establish useful optimization of every task, and this run does not demonstrate an overall Agent advantage. The continuing paired runs are retained unchanged for diagnosis.
 
 The approved builder defines `valid = (tissue > 0) | ~brain`. Consequently, positive tissue labels are valid by construction. A fresh check of nine previously audited subjects per cohort, 27 in total, found exact equality with that definition and zero invalid voxels carrying positive tissue labels. This is a construction argument plus sampled verification, not a new exhaustive scan of all 12,595 image volumes. Omitting an additional validity intersection from a diagnostic already restricted to `tissue > 0` cannot explain this discrepancy under that data contract.
 
