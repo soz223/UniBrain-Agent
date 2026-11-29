@@ -103,6 +103,14 @@ class PortableBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported fields"):
             upload_bundle(bundle, "owner/model")
 
+    def test_upload_rejects_nested_manifest_metadata(self):
+        bundle = self.export()
+        manifest = json.loads((bundle / "bundle.json").read_text())
+        manifest["files"]["metrics.json"]["private_path"] = "/private/subject"
+        write_json(bundle / "bundle.json", manifest)
+        with self.assertRaisesRegex(ValueError, "Invalid bundle file metadata"):
+            upload_bundle(bundle, "owner/model")
+
     def test_rejects_live_or_changing_run(self):
         (self.run / "supervisor.lock").write_text("123")
         with self.assertRaisesRegex(ValueError, "Stop the owning"):

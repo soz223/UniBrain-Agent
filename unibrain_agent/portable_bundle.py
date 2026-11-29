@@ -248,6 +248,9 @@ def verify_bundle(root, manifest_sha256=None):
     if set(files) != set(expected) | {"bundle.json"}:
         raise ValueError("Missing or unexpected bundle files")
     for name, info in expected.items():
+        if (set(info) != {"bytes", "sha256"} or type(info["bytes"]) is not int or info["bytes"] < 0
+                or not re.fullmatch(r"[0-9a-f]{64}", info["sha256"])):
+            raise ValueError("Invalid bundle file metadata")
         if files[name].stat().st_size != info["bytes"] or checksum(files[name]) != info["sha256"]:
             raise ValueError("Bundle checksum mismatch: " + name)
     return manifest
