@@ -12,9 +12,13 @@ The existing indexed loader can consume the eventual approved master array and f
 
 For 101 subjects, derivative provenance omits the raw run number. These include 98 CBIC subjects and three CUNY subjects. Acquisition and reconstruction matching leaves two candidate runs for 100 subjects and three runs for one subject. The derivative sidecars contain no scan checksum or timestamp that resolves the ambiguity.
 
+All 1,719 downloaded brain-mask sidecars list exactly one `RawSources` entry. Their preprocessed-image sidecars contain only `SkullStripped: false`. The pinned official catalogue identifies fMRIPrep 25.0.0; its global generated methods text describes one input T1w image. This global text is not a per-subject provenance audit. These files do not establish that the 101 unresolved references average multiple acquisitions, and they do not exclude upstream averaging or renaming before fMRIPrep. Their acquisition provenance remains unknown. [Pinned catalogue](https://github.com/ReproBrainChart/HBN_fMRIPrep-Anat/tree/6b08b40d8b591d7bdaf78e5b3c719ae26b0e89e6)
+
 The official HBN FAQ recommends the final run when choosing among repeated scans. That is a scan-quality recommendation, not proof that an existing derivative was generated from that run. [HBN FAQ](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/FAQ.html)
 
 Among these 101 subjects, 99 selected raw images have the same canonical grid as their derivative reference. Two differ in affine by up to approximately 19.7 and 31.0 mm in their matrix entries. All 101 label grids match the derivative reference. Grid agreement alone is insufficient: one sampled matching-grid case has brain-region raw/reference correlation 0.506 for selected run 02, versus 0.896 for the alternative run 01. The alternative was fetched only into memory for comparison; the selected source was not replaced.
+
+Higher correlation with an alternative scan does not identify a unique source acquisition. Obtain authoritative single-run or multi-run provenance where available. Otherwise, document the derivative as an independently provided anatomical reference and validate its explicit registration to the selected raw image before transferring annotations. A multiple-acquisition reference, if later confirmed, requires this reference-to-selected-raw mapping rather than a forced one-to-one source match.
 
 A rigid registration probe on that case raised correlation on a common brain mask from 0.492 to 0.788. The transform determinant was 1 and the brain-mask volume ratio was 1.000015. This supports a registration repair route but does not establish acceptable anatomical alignment or prove the source run identity.
 
