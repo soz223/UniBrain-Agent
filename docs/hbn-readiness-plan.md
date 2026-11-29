@@ -37,6 +37,23 @@ singularity exec -B "$DATA_ROOT" "$FMRIPREP_SIF" antsApplyTransforms \
 
 An identity reference-to-raw mapping is permissible only after alignment verification. The existing one-subject atlas probe used the available fMRIPrep container and the already downloaded AAL template; it did not rerun fMRIPrep.
 
+## Executable source audit
+
+`scripts/audit_hbn_sources.py` now builds a private cohort manifest from the existing download inventory. It reads all selected subject records and NIfTI headers, verifies source selection and derivative provenance against the supplied manifests, checks receipt sizes and timestamps, and hashes the small sidecars. Original image payload hashes are retained from matching download receipts; the audit does not reread all image bytes to establish new payload hashes.
+
+```sh
+python scripts/audit_hbn_sources.py \
+  --source "$HBN_SOURCE" \
+  --output "$PRIVATE_AUDIT_DIR/hbn_sources.json" \
+  --probe-count 3
+```
+
+The output must be outside the source tree and must not already exist. It contains participant identifiers and source locations and belongs in private storage. Console output contains aggregate counts only. The file records native tissue mapping, each source header, unresolved run ambiguity, the required reference-to-raw mapping, and ANTs transform argument order. Every subject remains unapproved for anatomical alignment and training, including subjects whose grids match. The command does not prepare images, create folds, write registry entries or submit training jobs.
+
+The complete 2026-11-29 audit covered 1,719 subjects with zero metadata discrepancies. Two raw/reference canonical grids differed; all label grids matched their derivative reference. Source run ambiguity remained for 101 subjects. Sex counts were 678 female and 1,041 male; site counts were CBIC 782, SI 251, RU 489 and CUNY 197. Three ambiguous-case pixel probes passed finite-value, binary-brain-mask and tissue-code checks; their raw/reference correlations were 0.900, 0.506 and 0.885. These are sampled measurements, not anatomical alignment approvals.
+
+Ten synthetic tests cover label mapping, unresolved provenance, source-path containment, missing files, image-grid disagreement, corrupt tissue values and preservation of the training approval gate.
+
 ## Measured cost and storage
 
 An unambiguous subject completed raw-image resampling, tissue remapping and AAL transformation in 7.90 seconds using one CPU thread. The AAL step took 6.28 seconds. Peak process memory was about 494 MiB; all 116 regions were retained, and 96.26% of atlas voxels lay inside the brain mask. A separate rigid-registration probe took 47.8 seconds and about 817 MiB.
