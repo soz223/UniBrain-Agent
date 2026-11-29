@@ -1477,6 +1477,7 @@ def _train(args, budget):
                         stream.write(json.dumps(event) + "\n")
                     del output, losses, total, probes
                 progress.update(epoch=epoch + 1, position=0)
+                stable_this_epoch = False
                 if not standalone:
                     save_json(args.output / "health.json", {"phase": "validation", "step": progress["steps"],
                               "epoch": epoch + 1, **progress.get("gradient_health", {})})
@@ -1496,7 +1497,7 @@ def _train(args, budget):
                             row["training_probe"] = evaluate(model, training_probe, templates)["metrics"]
                     report["history"].append(row)
                     if stability and row.get("training_probe"):
-                        qualify_probe(row['training_probe'], progress, epoch + 1, args.coordination_bootstrap_epochs)
+                        stable_this_epoch = qualify_probe(row['training_probe'], progress, epoch + 1, args.coordination_bootstrap_epochs)
                     if loss < progress["best_loss"]:
                         progress.update(best_loss=loss, best_value=loss, best_epoch=epoch + 1, selection_metric=args.selection_metric)
                         report["selection"].update(best_epoch=epoch + 1, best_value=loss)
@@ -1505,7 +1506,7 @@ def _train(args, budget):
                         checkpoint(args.output / "best.pt")
                     else:
                         progress["bad_epochs"] += 1
-                if stability and not standalone and progress.get('stability_bootstrap', {}).get('qualified'):
+                if stable_this_epoch:
                     checkpoint(args.output / "stable.pt")
                 stopped = not standalone and args.patience and progress["bad_epochs"] >= args.patience
                 if stopped:

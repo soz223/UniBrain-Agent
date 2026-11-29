@@ -73,13 +73,19 @@ def stable_probe(metrics):
 
 def qualify_probe(metrics, progress, completed_epochs, bootstrap_epochs=0):
     state = progress.setdefault('stability_bootstrap', {'qualified': False, 'epoch_limit': bootstrap_epochs})
+    state.update(qualified=False, checked_epoch=completed_epochs, rejection_reason=None)
     if stable_probe(metrics):
-        state['qualified'] = True
+        state.update(qualified=True, last_qualified_epoch=completed_epochs)
         return True
     loss = metrics.get('classification_loss', math.inf)
     fraction = metrics.get('predicted_positive_fraction', -1)
     if not math.isfinite(loss) or not 0 <= fraction <= 1:
+        state['rejection_reason'] = 'invalid_training_probe'
+        state['last_warning'] = {'epoch': completed_epochs,
+                                 'classification_loss': loss if math.isfinite(loss) else None,
+                                 'predicted_positive_fraction': fraction if math.isfinite(fraction) else None}
         raise ValueError('Stability guard: invalid training probe')
+    state['rejection_reason'] = 'classification_loss' if loss >= 5 else 'prediction_imbalance'
     state['last_warning'] = {'epoch': completed_epochs, 'classification_loss': loss,
                              'predicted_positive_fraction': fraction}
     return False
