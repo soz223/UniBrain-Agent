@@ -66,11 +66,17 @@ Floating point reduction order can affect results even when two expressions are 
 
 The full pipeline uses `grid_sample`. Its PyTorch 2.5.1 documentation explicitly identifies possible nondeterminism in the CUDA backward operation. This makes repeated backward calculations a plausible source of different shadow and actual gradients. It is an unconfirmed explanation for this run; no occupied GPU was used to test it. [PyTorch 2.5.1 grid sampling source and documentation](https://github.com/pytorch/pytorch/blob/v2.5.1/torch/nn/functional.py#L4468-L4471).
 
-## Next discriminating check
+## Calibration design and observed results
 
 On a separately allocated idle device, restore one immutable checkpoint and one fixed training sample. Force the residual to zero in the diagnostic harness only. Compare raw actual and shadow gradients, tensor layouts, clipping norms, clipped gradients, Adam states, updated parameters, reference logits and classification losses. Repeat from exactly the same checkpoint and random state. Also score the identical parameters twice without an optimizer update.
 
 This separates backward differences, clipping reductions, optimizer differences and reference forward variation. It must precede any claim that reduction order is the confirmed cause or that a change to reward precision or deterministic execution solves the issue. Current production optimization, recovery rules and gradient checks remain unchanged.
+
+The full model has now completed CPU and isolated CUDA controls. The
+[calibration evidence](reward-calibration.md) distinguishes the checkpoints,
+manual diagnostic branches and direct pinned primitive. CUDA gradients varied,
+but the tested manual null action rewards remained zero. This does not reproduce
+or explain the historical reward discrepancy.
 
 ## Isolated calibration tool
 
@@ -165,3 +171,7 @@ fixed training pair. It does not establish CUDA equivalence or explain the
 production discrepancy. Only difference statistics are included in the
 [public verification record](status/2026-11-29-curated-verification.json);
 individual reference scores and logits remain private.
+This CPU01 execution preceded the direct primitive callback; its comparisons
+came from the manual diagnostic branches. CPU02 additionally checked the direct
+primitive on the same step 1938 checkpoint as GPU01, as documented in the
+[calibration evidence](reward-calibration.md).
