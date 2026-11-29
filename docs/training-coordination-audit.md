@@ -97,6 +97,18 @@ identifiers. It recomputes the prepared cohort fingerprints before calibration.
 The fixed image is used without augmentation; this isolates numerical behavior
 and does not reproduce the exact augmented sample in a historical training step.
 
+The current full-model command also resets the same checkpoint and RNG state,
+builds a fresh null-action objective, applies `backward(retain_graph=True)` and
+the original norm-one clipping, and directly calls the pinned
+`transfer_reward.step_against_reference`. Its returned reference and actual
+classification losses determine a separate `production_primitive.null_action_reward`.
+This path does not replace the primitive's gradients with stored clones. The
+report records reference-logit differences and the resulting parameter and Adam
+differences from the manual branch. It is a direct primitive null control, not a
+complete trainer replay: augmentation, gradient audit calls and actor processing
+are still outside this diagnostic. Reports also group gradient differences by
+model module and record the actual TF32 runtime flags without changing them.
+
 CPU execution requires two process-local adaptations because the pinned upstream
 constructors `get_batch_identity_theta_4_4` and `get_batch_identity_theta_3_4` call
 `.cuda()` directly. The diagnostic temporarily replaces only these identity

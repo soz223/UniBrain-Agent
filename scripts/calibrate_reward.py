@@ -67,6 +67,16 @@ def tensor_digest(values):
     return value.hexdigest()
 
 
+def gradient_modules(model, params, left, right):
+    names = {id(param): name.split('.')[0] for name, param in model.named_parameters()}
+    groups = {}
+    for param, a, b in zip(params, left, right):
+        values = groups.setdefault(names[id(param)], ([], []))
+        values[0].append(a)
+        values[1].append(b)
+    return {name: tensor_difference(*values) for name, values in groups.items()}
+
+
 def capture_rng():
     import numpy as np
     import torch
@@ -115,7 +125,7 @@ def score_difference(left, right):
             'logits': tensor_difference([torch.tensor(left['logits'])], [torch.tensor(right['logits'])])}
 
 
-def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda value: None):
+def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda value: None, production_step=None):
     import torch
     params = [p for group in optimizer.param_groups for p in group['params']]
     initial_model = copy.deepcopy(model.state_dict())
@@ -151,6 +161,7 @@ def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda val
                    'initial_repeated_forward_reward': reward(initial_first, initial_second),
                    'initial_repeated_forward_difference': score_difference(initial_first, initial_second),
                    'raw_gradient_sha256': {'backward': tensor_digest(backward), 'autograd': tensor_digest(autograd)},
+                   'raw_gradients_by_module': gradient_modules(model, params, backward, autograd),
                    'raw_gradients': tensor_difference(backward, autograd), 'branches': {}}
             reference_params = reference_optimizer = reference_clipped = None
             for name, gradients in (('backward', backward), ('stored_gradient_replay', backward), ('autograd', autograd)):
@@ -199,6 +210,26 @@ def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda val
                                                                         row['branches']['backward']['reference_first'])
             row['stored_gradient_replay_reward'] = reward(row['branches']['stored_gradient_replay']['reference_first'],
                                                          row['branches']['backward']['reference_first'])
+            if production_step is not None:
+                del backward, autograd, gradients, buffers
+                reset()
+                progress({'repeat': repeat + 1, 'phase': 'production_reference_primitive'})
+                total = objective()
+                objective_value = float(total.detach())
+                total.backward(retain_graph=True)
+                norm = torch.nn.utils.clip_grad_norm_(params, 1., error_if_nonfinite=True)
+                clipped_difference = tensor_difference(reference_clipped, [p.grad for p in params])
+                baseline, actual = production_step(total)
+                del total
+                row['production_primitive'] = {
+                    'scope': 'Direct pinned reference-step null control; not a complete trainer replay',
+                    'objective': objective_value, 'gradient_norm_before_clip': float(norm),
+                    'fresh_forward_clipped_difference_from_manual_backward': clipped_difference,
+                    'reference': baseline, 'actual': actual, 'null_action_reward': reward(baseline, actual),
+                    'reference_difference': score_difference(baseline, actual),
+                    'parameter_difference_from_manual_backward': tensor_difference(reference_params, params),
+                    'adam_difference_from_manual_backward': tensor_difference(
+                        tensor_leaves(reference_optimizer['state']), tensor_leaves(optimizer.state_dict()['state']))}
             results.append(row)
         return {'scope': 'Isolated numerical diagnosis; no policy optimization or production update',
                 'residual': 0., 'gradient_clip': 1., 'repetitions': results}
@@ -260,7 +291,7 @@ def run(args):
     from unibrain_agent.paper_original import build_paper_model
     from unibrain_agent.native import verify_original
     from unibrain_agent.training_control import normalize_template
-    from unibrain_agent.transfer_reward import reference_index, reference_losses
+    from unibrain_agent.transfer_reward import reference_index, reference_losses, step_against_reference
     torch.set_num_threads(args.threads)
     torch.set_num_interop_threads(1)
     started = time.monotonic()
@@ -328,14 +359,25 @@ def run(args):
             return {'classification_loss': float(values['classification']), **captured}
         finally:
             hook.remove()
+    def production_step(total):
+        logits = []
+        hook = model.register_forward_hook(lambda module, inputs, output: logits.append(output[-1].detach().cpu().tolist()))
+        try:
+            before, after = step_against_reference(model, optimizer, total, reference, templates)
+        finally:
+            hook.remove()
+        if len(logits) != 2:
+            raise ValueError('Reference primitive must score the shadow and actual update once each')
+        return tuple({'classification_loss': float(losses['classification']), 'logits': values}
+                     for losses, values in zip((before, after), logits))
     if args.device == 'cpu':
         with cpu_affine_constants(upstream_model) as functions:
-            result = calibrate(model, optimizer, objective, score, args.repeats, progress)
+            result = calibrate(model, optimizer, objective, score, args.repeats, progress, production_step)
         result['cpu_adaptation'] = {'functions': functions,
             'change': 'Allocate identical float32 affine identity constants on CPU in this process only',
             'scope': 'CPU diagnostic path; not native upstream CPU support or a CUDA noise explanation'}
     else:
-        result = calibrate(model, optimizer, objective, score, args.repeats, progress)
+        result = calibrate(model, optimizer, objective, score, args.repeats, progress, production_step)
     if digest(args.checkpoint) != args.checkpoint_sha256:
         raise ValueError('Input checkpoint changed during calibration')
     validate_identity(identity, args.code)
@@ -357,7 +399,9 @@ def run(args):
                          'device_name': torch.cuda.get_device_name(0) if args.device == 'cuda' else 'CPU',
                          'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
                          'cudnn_deterministic': torch.backends.cudnn.deterministic,
-                         'cudnn_benchmark': torch.backends.cudnn.benchmark}
+                         'cudnn_benchmark': torch.backends.cudnn.benchmark,
+                         'matmul_allow_tf32': torch.backends.cuda.matmul.allow_tf32,
+                         'cudnn_allow_tf32': torch.backends.cudnn.allow_tf32}
     if sys.platform.startswith('linux'):
         import resource
         result['max_resident_memory_kib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss

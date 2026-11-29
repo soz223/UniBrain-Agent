@@ -44,6 +44,8 @@ class RewardCalibrationTests(unittest.TestCase):
             result = calibrate(model, optimizer, objective, score, repeats=2)
         for repeat in result['repetitions']:
             self.assertEqual(repeat['raw_gradients']['max_abs'], 0)
+            self.assertEqual(set(repeat['raw_gradients_by_module']), {'extraction', 'affine', 'segmentation', 'classifier'})
+            self.assertTrue(all(value['max_abs'] == 0 for value in repeat['raw_gradients_by_module'].values()))
             self.assertEqual(repeat['null_action_reward']['float32'], 0)
             self.assertEqual(repeat['stored_gradient_replay_reward']['float32'], 0)
             self.assertEqual(repeat['initial_reference_first'], repeat['initial_reference_second'])
@@ -106,6 +108,47 @@ class RewardCalibrationTests(unittest.TestCase):
                     self.assertEqual(actual.device.type, 'cpu')
         self.assertIs(module.get_batch_identity_theta_3_4, forbidden)
         self.assertIs(module.get_batch_identity_theta_4_4, forbidden)
+
+    def test_direct_reference_primitive_has_zero_cpu_reward_and_restores_caller(self):
+        from unibrain_agent.transfer_reward import step_against_reference
+        model, optimizer, objective, score = self.fixture()
+        before = copy.deepcopy((model.state_dict(), optimizer.state_dict()))
+        observed = []
+        def reference(*args):
+            value = score()
+            observed.append(value)
+            return {'classification': torch.tensor(value['classification_loss'])}
+        def production_step(total):
+            with patch('unibrain_agent.transfer_reward.reference_losses', side_effect=reference) as scored:
+                baseline, actual = step_against_reference(model, optimizer, total, None, None)
+            self.assertEqual(scored.call_count, 2)
+            self.assertEqual(float(baseline['classification']), observed[-2]['classification_loss'])
+            self.assertEqual(float(actual['classification']), observed[-1]['classification_loss'])
+            return observed[-2], observed[-1]
+        result = calibrate(model, optimizer, objective, score, production_step=production_step)
+        row = result['repetitions'][0]['production_primitive']
+        self.assertEqual(row['null_action_reward']['float32'], 0)
+        self.assertEqual(row['reference_difference']['logits']['max_abs'], 0)
+        self.assertEqual(row['parameter_difference_from_manual_backward']['max_abs'], 0)
+        self.assertEqual(row['adam_difference_from_manual_backward']['max_abs'], 0)
+        self.assertEqual(tensor_difference(tensor_leaves(before), tensor_leaves(
+            (model.state_dict(), optimizer.state_dict())))['max_abs'], 0)
+
+    def test_production_callback_failure_restores_state_after_an_optimizer_step(self):
+        model, optimizer, objective, score = self.fixture()
+        before = copy.deepcopy((model.state_dict(), optimizer.state_dict()))
+        rng = torch.get_rng_state()
+        pointers = [p.data_ptr() for p in model.parameters()]
+        def failing_step(total):
+            optimizer.step()
+            torch.rand(3)
+            raise RuntimeError('primitive callback failed')
+        with self.assertRaisesRegex(RuntimeError, 'primitive callback failed'):
+            calibrate(model, optimizer, objective, score, production_step=failing_step)
+        self.assertEqual(tensor_difference(tensor_leaves(before), tensor_leaves(
+            (model.state_dict(), optimizer.state_dict())))['max_abs'], 0)
+        self.assertEqual(pointers, [p.data_ptr() for p in model.parameters()])
+        torch.testing.assert_close(rng, torch.get_rng_state(), rtol=0, atol=0)
 
     def test_output_cannot_replace_inputs_or_write_inside_a_training_run(self):
         with tempfile.TemporaryDirectory() as directory:
