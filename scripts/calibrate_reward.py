@@ -353,6 +353,9 @@ def run(args):
                   input_checkpoint_unchanged=True, augmentation='none; fixed stored image',
                   rng_scope='Checkpoint CPU state; CPU execution cannot replay CUDA random draws' if args.device == 'cpu' else 'Checkpoint CPU and CUDA state',
                   cuda_initialized=torch.cuda.is_initialized())
+    if sys.platform.startswith('linux'):
+        import resource
+        result['max_resident_memory_kib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     (args.output / 'report.json').write_text(json.dumps(result, indent=2, allow_nan=False), encoding='utf-8')
     progress({'phase': 'complete'})
     return result
