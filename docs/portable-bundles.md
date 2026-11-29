@@ -65,6 +65,33 @@ experiment configuration. Load `model.safetensors` into that same architecture;
 this artifact is not a generic Transformers model or a clinical inference package.
 Check the dataset version and selected checkpoint before interpreting any metric.
 
+For the unchanged paper architecture with recorded `registration_normalization`
+equal to `per_image`, reconstruct the original or Agent-trained model as follows.
+Run this from the recorded code checkout after bootstrapping the pinned source:
+
+```bash
+python scripts/bootstrap.py --source reg_unibrain
+```
+
+```python
+from pathlib import Path
+from safetensors.torch import load_file
+from unibrain_agent.paper_original import build_paper_model
+
+model, config, architecture = build_paper_model(
+    Path("sources/reg_unibrain"), registration_normalization="per_image")
+model.load_state_dict(load_file("MODEL_BUNDLE/model.safetensors", device="cpu"), strict=True)
+model.requires_grad_(False).eval()
+```
+
+This loads the full paper model on CPU. Move it to an available GPU separately
+and supply the same MRI, image template, tissue template and AAL template used by
+the recorded evaluator. Input scaling and registration normalization must match
+training. Adapt the constructor for a replaced-module pipeline; matching tensor
+names alone does not establish that a different forward method is equivalent.
+The Agent coordinator affects training updates, so its optimizer/policy state is
+needed for continuation, not for this unchanged model's evaluation forward.
+
 ## Optional private Hugging Face storage
 
 Authenticate using your own account with `hf auth login`; do not copy another
