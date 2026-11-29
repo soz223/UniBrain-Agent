@@ -238,5 +238,170 @@
     "partial_eval": false,
     "test_evaluated": false,
     "scope": "First validation epoch export; validation count is configuration-derived; not convergence or final performance"
+  },
+  "full_model_cpu_reward_calibration": {
+    "checked_at": "2026-11-29T06:50:45.906635+00:00",
+    "training_code_commit": "f10bbcfb4ca980c027a196afd5b25e47db2359e8",
+    "calibrator_sha256": "bc4ad1a17f82e17ffcd1dd43f1966552b640a7efef8f65799ce8e139ee20b268",
+    "checkpoint_sha256": "9609ff1812180c6cb778eecd63da1103acc0a200337a5487c83a4b9cd2c11a0c",
+    "checkpoint_step": 66,
+    "status": "complete",
+    "parameters": 271483811,
+    "device": "cpu",
+    "threads": 4,
+    "elapsed_seconds": 287.56422762945294,
+    "max_resident_memory_kib": 25127152,
+    "cuda_initialized": false,
+    "input_checkpoint_unchanged": true,
+    "data_hashes_verified": true,
+    "cpu_adaptation": {
+      "functions": [
+        "get_batch_identity_theta_4_4",
+        "get_batch_identity_theta_3_4"
+      ],
+      "change": "Allocate identical float32 affine identity constants on CPU in this process only",
+      "scope": "CPU diagnostic path; not native upstream CPU support or a CUDA noise explanation"
+    },
+    "raw_gradients": {
+      "tensor_count": 126,
+      "missing_mismatches": 0,
+      "layout_mismatches": 0,
+      "different_elements": 0,
+      "max_abs": 0.0,
+      "l2": 0.0
+    },
+    "null_action_reward": {
+      "float32": 0.0,
+      "float64": 0.0
+    },
+    "stored_gradient_replay_reward": {
+      "float32": 0.0,
+      "float64": 0.0
+    },
+    "initial_repeated_forward_difference": {
+      "classification_loss_abs": 0.0,
+      "logits": {
+        "tensor_count": 1,
+        "missing_mismatches": 0,
+        "layout_mismatches": 0,
+        "different_elements": 0,
+        "max_abs": 0.0,
+        "l2": 0.0
+      }
+    },
+    "branches": {
+      "backward": {
+        "clipped_difference_from_backward": {
+          "tensor_count": 126,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "parameter_difference_from_backward": {
+          "tensor_count": 126,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "adam_difference_from_backward": {
+          "tensor_count": 378,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "repeated_forward_difference": {
+          "classification_loss_abs": 0.0,
+          "logits": {
+            "tensor_count": 1,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 0,
+            "max_abs": 0.0,
+            "l2": 0.0
+          }
+        }
+      },
+      "stored_gradient_replay": {
+        "clipped_difference_from_backward": {
+          "tensor_count": 126,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "parameter_difference_from_backward": {
+          "tensor_count": 126,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "adam_difference_from_backward": {
+          "tensor_count": 378,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "repeated_forward_difference": {
+          "classification_loss_abs": 0.0,
+          "logits": {
+            "tensor_count": 1,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 0,
+            "max_abs": 0.0,
+            "l2": 0.0
+          }
+        }
+      },
+      "autograd": {
+        "clipped_difference_from_backward": {
+          "tensor_count": 126,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "parameter_difference_from_backward": {
+          "tensor_count": 126,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "adam_difference_from_backward": {
+          "tensor_count": 378,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 0,
+          "max_abs": 0.0,
+          "l2": 0.0
+        },
+        "repeated_forward_difference": {
+          "classification_loss_abs": 0.0,
+          "logits": {
+            "tensor_count": 1,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 0,
+            "max_abs": 0.0,
+            "l2": 0.0
+          }
+        }
+      }
+    },
+    "scope": "One fixed training sample and another training reference, one CPU repetition with device-only affine constants. No CUDA cause or general performance claim. Per-subject logits and scores omitted."
   }
 }

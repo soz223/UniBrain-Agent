@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 01:06 EST (06:06 UTC). This is a dated operator handoff.
+Updated 2026-11-29 01:51 EST (06:51 UTC). This is a dated operator handoff.
 
 ## Active experiments
 
@@ -38,16 +38,18 @@ coordinator replay and policy updates continued, with no gradient recovery or
 worker restart. This verifies continuation, not bitwise trajectory equivalence.
 See [aggregate verification evidence](docs/status/2026-11-29-curated-verification.json).
 
-The first matched complete validation epoch is available for HCP and AOMIC:
+The latest matched complete validation epoch is epoch 2 for HCP and AOMIC:
 
 | Cohort | Validation subjects | Original AUC | Agent AUC | Original ACC | Agent ACC |
 |:--|--:|--:|--:|--:|--:|
-| HCP | 223 | 0.981821 | 0.979711 | 0.695067 | 0.748879 |
-| AOMIC | 186 | 0.922738 | 0.918452 | 0.795699 | 0.844086 |
+| HCP | 223 | 0.982065 | 0.982308 | 0.914798 | 0.892377 |
+| AOMIC | 186 | 0.971736 | 0.923781 | 0.897849 | 0.827957 |
 
-HCP Original also completed epoch 2, with AUC 0.982065 and ACC 0.914798.
-Do not compare that later state against Agent epoch 1 as a matched result.
-ABCD is still in its first full training epoch. These are fold 1 validation
+HCP Original also completed epoch 3, with AUC 0.985879 and ACC 0.923767.
+Do not compare that later state against Agent epoch 2 as a matched result.
+ABCD Original completed epoch 1 on all 2076 validation subjects: AUC 0.849867
+and ACC 0.767341. Its Agent arm is training the corresponding epoch.
+These are fold 1 validation
 results, not five fold estimates or test results. Formal test evaluation remains
 untouched. See the [early training record](docs/curated-early-training-20261129.md)
 for anatomical metrics and supervision diagnostics.
@@ -62,6 +64,10 @@ The [first two HCP epochs](docs/hcp-coordination-behavior-2026-11-29.md)
 show actual coefficient changes and an unresolved nonzero reward when a proposal
 is rejected. That control discrepancy needs isolated calibration before attributing
 the small AUC difference to learned coordination.
+An isolated full-model CPU calibration now verifies matching raw and clipped
+gradients, Adam updates and repeated scores for one fixed training pair. Null
+reward was zero. The diagnostic used documented CPU affine constants and cannot
+explain the remaining CUDA discrepancy. Running GPU code was unchanged.
 
 An independent server service continuously reviews saved anatomical validation
 trajectories. It records loss and Dice disagreements, target foreground changes

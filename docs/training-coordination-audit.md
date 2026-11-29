@@ -139,3 +139,17 @@ They are not full-model execution results:
 ```text
 python -m unittest tests.test_reward_calibration tests.test_reward_numerics -v
 ```
+
+The full CPU diagnostic completed on MAIR01 on November 29, 2026, using the
+restored step 66 checkpoint, four CPU threads and one repetition. It evaluated
+the complete 271,483,811 parameter model in 287.56 seconds, with a recorded peak
+resident memory of 25,127,152 KiB, approximately 24 GiB. CUDA remained uninitialized.
+All 126 trainable gradient tensors matched exactly between `backward` and
+`autograd.grad`. Stored-gradient replay, clipped gradients, updated parameters,
+Adam tensor states and repeated reference scores also matched; both float32 and
+float64 null-action rewards were zero. The input checkpoint checksum remained
+unchanged. This uses the CPU constant adaptations described above and a single
+fixed training pair. It does not establish CUDA equivalence or explain the
+production discrepancy. Only difference statistics are included in the
+[public verification record](status/2026-11-29-curated-verification.json);
+individual reference scores and logits remain private.
