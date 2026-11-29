@@ -37,6 +37,9 @@ The source checkpoint must be trusted; the loader uses PyTorch `weights_only=Tru
 and exports only the `model` tensor dictionary.
 Its recorded training implementation hashes must match the selected code checkout
 or snapshot. Using current code to describe unrelated older weights is rejected.
+For cross-platform checkouts and exact release bytes, follow the
+[pinned training checkout instructions](curated-campaign.md#start-on-another-server).
+Changing line endings in a live training checkout can invalidate its release.
 
 ```bash
 python scripts/portable_bundle.py export RUN MODEL_BUNDLE --code TRAINING_CHECKOUT --checkpoint best.pt

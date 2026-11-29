@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 00:12 EST (05:12 UTC). This is a dated operator handoff.
+Updated 2026-11-29 01:06 EST (06:06 UTC). This is a dated operator handoff.
 
 ## Active experiments
 
@@ -38,12 +38,19 @@ coordinator replay and policy updates continued, with no gradient recovery or
 worker restart. This verifies continuation, not bitwise trajectory equivalence.
 See [aggregate verification evidence](docs/status/2026-11-29-curated-verification.json).
 
-The first full HCP Original epoch evaluated all 223 validation subjects at
-05:04 UTC: AUC 0.981821, accuracy 0.695067, sensitivity 0.326733 and specificity
-1.0. Ranking is already informative, but the fixed classification threshold is
-strongly biased toward female predictions. AUC alone does not establish balanced
-classification. Agent training is active; no matched full validation result was
-available at this handoff timestamp. Formal test evaluation remains untouched.
+The first matched complete validation epoch is available for HCP and AOMIC:
+
+| Cohort | Validation subjects | Original AUC | Agent AUC | Original ACC | Agent ACC |
+|:--|--:|--:|--:|--:|--:|
+| HCP | 223 | 0.981821 | 0.979711 | 0.695067 | 0.748879 |
+| AOMIC | 186 | 0.922738 | 0.918452 | 0.795699 | 0.844086 |
+
+HCP Original also completed epoch 2, with AUC 0.982065 and ACC 0.914798.
+Do not compare that later state against Agent epoch 1 as a matched result.
+ABCD is still in its first full training epoch. These are fold 1 validation
+results, not five fold estimates or test results. Formal test evaluation remains
+untouched. See the [early training record](docs/curated-early-training-20261129.md)
+for anatomical metrics and supervision diagnostics.
 
 The Agent uses local trainable actors and critics with measured task gradients,
 guarded adjustments to original coefficients and training-subject classification
@@ -51,6 +58,11 @@ advantage. Recorded actions alter actual backward gradients. Its reward compares
 a clipped shadow step from the same Agent state, not the independently trained
 Original arm. Better validation performance remains unestablished. See the
 [coordination audit](docs/training-coordination-audit.md).
+
+An independent server service continuously reviews saved anatomical validation
+trajectories. It records loss and Dice disagreements, target foreground changes
+and paired comparisons. It uses deterministic rules, makes no LLM calls and
+cannot alter training. See [supervision diagnosis](docs/supervision-trend-diagnosis.md).
 
 ## Operate and migrate
 
@@ -67,11 +79,14 @@ server services independently of a PC connection. The
 registry after its server connection is configured.
 
 The private [Hugging Face repository](https://huggingface.co/fadefade/UniBrain-Agent)
-contains a diagnostic HCP Original model export. Upload, pinned-revision download
-and strict reconstruction of all 204 tensors passed. This is a two-update model,
-not a trained release. HF exports omit subject records and continuation state;
-full optimizer, policy and RNG snapshots use private server-to-server transfer.
-Dataset images and credentials are not stored in GitHub or HF.
+contains three verified HCP exports: a two-update Original diagnostic and the
+epoch 1 Original and Agent models. All passed pinned-revision download and
+checksum verification. The diagnostic additionally passed strict full-model
+reconstruction of all 204 tensors. These are early checkpoints, not converged
+releases. HF exports omit subject records and continuation state. Full optimizer,
+policy and RNG snapshots use private server-to-server transfer. Both individual
+GPU continuation and a two-arm campaign restore were verified. Dataset images
+and credentials are not stored in GitHub or HF.
 
 The [earlier handoff](docs/status/2026-11-22-handoff.md) describes retired-data
 experiments and historical Delta jobs. Its metrics must not be mixed with this

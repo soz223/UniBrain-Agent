@@ -219,5 +219,24 @@
     "validation_full_split_count_in_health_record": 223,
     "test_evaluated": false,
     "scope": "First complete validation epoch; not convergence or final performance"
+  },
+  "hf_agent_epoch1_export": {
+    "receipt_checked_at": "2026-11-29T01:01:08.660716-05:00",
+    "dataset": "hcp",
+    "arm": "agent",
+    "fold": 1,
+    "epoch": 1,
+    "steps": 646,
+    "code_commit": "f10bbcfb4ca980c027a196afd5b25e47db2359e8",
+    "manifest_sha256": "042fd94d60ecb37ccfc864e8ccb5a494a013ec4721e6ba4727d88c7010e3306a",
+    "revision": "b5420d8e5c570a056de2710891afcbc9b0ad2f34",
+    "private": true,
+    "pinned_download_verified": true,
+    "downloaded_manifest_matches_export": true,
+    "expected_validation_count_from_contract": 223,
+    "validation_count_source": "config_and_audited_split",
+    "partial_eval": false,
+    "test_evaluated": false,
+    "scope": "First validation epoch export; validation count is configuration-derived; not convergence or final performance"
   }
 }

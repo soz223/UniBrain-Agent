@@ -11,13 +11,17 @@ has been retired.
 
 ## Current research handoff
 
-**Status verified: 2026-11-22 13:14 EST / 18:14 UTC.** Start with
+**Campaign started: 2026-11-29 UTC.** Start with
 [HANDOFF.md](HANDOFF.md) for the active experiments, measured results, limitations
-and next actions. Use the [transfer and execution runbook](docs/handoff-runbook.md)
-to move the project to another server. The current study uses the full paper
-model with consistent registration normalization and a shared checkpoint for
-the original and Agent arms. Earlier audits below describe historical workflows;
-they are not the current experiment status. Agent superiority is not established.
+and next actions. HCP, AOMIC and ABCD use the approved curated image version,
+retained five folds and matched initial model weights for Original and Agent.
+Both arms run the full paper model with the same evaluation contract. Follow
+the [current campaign commands](docs/curated-campaign.md) to launch or monitor,
+and [portable bundles](docs/portable-bundles.md) to transfer code, model exports
+or private continuation state. The private
+[Hugging Face repository](https://huggingface.co/fadefade/UniBrain-Agent) indexes
+verified model exports. Early validation results do not establish convergence
+or Agent superiority. Historical audits below describe earlier workflows.
 
 ## Full model research programs
 
@@ -51,8 +55,8 @@ for the schema and bounded full model verification.
 ## Start
 
 These commands launch application defaults. To reproduce or continue the current
-controlled training comparison, use the [handoff runbook](docs/handoff-runbook.md)
-and its explicit normalization policy instead.
+controlled training comparison, use the [curated campaign](docs/curated-campaign.md)
+and its pinned release, dataset registry and normalization policy.
 
 The default pipeline is the full original UniBrain CUDA workflow. Use Python 3.10 with a CUDA GPU. Run these commands from the repository root on Windows:
 

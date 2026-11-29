@@ -10,11 +10,36 @@ package. See [the data audit](curated-data-status.md) for evidence boundaries.
 
 ## Start on another server
 
-Clone this repository, check out the recorded training commit and install
+Use a fresh checkout of the recorded training tag on Windows or Linux:
+
+```bash
+git clone --config core.autocrlf=false --branch curated-v2-20261129 https://github.com/soz223/UniBrain-Agent.git UniBrain-training
+git -C UniBrain-training rev-parse HEAD
+```
+
+The detached checkout must resolve to `f10bbcfb4ca980c027a196afd5b25e47db2359e8`.
+This is an annotated tag, so `git rev-parse curated-v2-20261129` returns a tag
+object; use `HEAD` or `curated-v2-20261129^{}` to identify its code commit.
+The tag already includes LF rules for the release's Python and JSON files.
+Fresh Windows checkouts with either autocrlf setting and a tag archive were checked:
+all 153 release code hashes match, with no CRLF in those files. The recorded Linux
+deployment passed the full code, source and dependency release check separately.
+
+An existing Windows working tree may retain CRLF despite new attributes and a
+clean Git status. Use a fresh checkout or the verified archive instead of rewriting
+an active training tree. The release verifier hashes code bytes exactly; source
+files from upstream have their own documented LF normalization. Do not change the
+expected release hashes to make a mismatched checkout pass. Keep newer monitoring
+and migration tools in a separate checkout from this immutable training code.
+
+Install
 `requirements-upstream.txt` in Python 3.10. Bootstrap the pinned original source
 with `python scripts/bootstrap.py --source reg_unibrain`. Copy the authorized
 prepared dataset trees, including `dataset_registry.json`, templates, masks and
 all five original index sets. The registry uses paths relative to its own folder.
+On Windows use the environment's `Scripts/python.exe`; on Linux use `bin/python`.
+Replace the example paths and GPU UUID with destination values. Dependencies must
+also match the release, including the recorded CUDA build of PyTorch.
 
 ```bash
 python scripts/run_prepared_campaign.py prepare \
