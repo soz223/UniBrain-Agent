@@ -22,6 +22,21 @@ Higher correlation with an alternative scan does not identify a unique source ac
 
 A rigid registration probe on that case raised correlation on a common brain mask from 0.492 to 0.788. The transform determinant was 1 and the brain-mask volume ratio was 1.000015. This supports a registration repair route but does not establish acceptable anatomical alignment or prove the source run identity.
 
+## Optional reference-input version
+
+An independently named dataset version could use the supplied `desc-preproc_T1w` image as a **preprocessed, non-skull-stripped anatomical reference input**. All 1,719 sidecars declare `SkullStripped: false`, and the six inspected cases visibly retain nonbrain head tissue. The supplied brain and tissue masks share the reference grid for every subject. This supports the option but does not establish complete head coverage or anatomical quality for every volume.
+
+| Version | Model input | Annotation transfer | Supported interpretation |
+| :--- | :--- | :--- | :--- |
+| Selected raw acquisition | Selected raw T1w | Audited reference-to-selected-raw mapping is required | Joint processing beginning with the selected raw acquisition |
+| Preprocessed reference | Supplied non-skull-stripped reference T1w | Brain and tissue masks already share its grid; apply MNI6-to-reference mapping for AAL | Joint processing beginning with an externally preprocessed anatomical reference |
+
+There is no complete HBN AAL delivery yet. Existing MNI6-to-reference transforms and a successful single-case atlas probe support constructing AAL in the reference-based 96³ grid, followed by per-subject quality checks. This option avoids unverified transfer to a different selected raw run. It does not resolve whether upstream curation used a single acquisition, an aggregate, or renaming.
+
+Before approval, verify nonbrain content and field of view across the cohort, reference-mask correspondence, transformed atlas coverage and labels, validity masks, duplicate identities and subject-level folds. Record an explicit input type and `reference_t1w` source role in metadata; the legacy array field `raw_img_np` must not cause the input to be described as raw MRI. Use a distinct dataset version and new experiment identity. Original and Agent must receive the same input version, and its extraction results must be interpreted in the context of upstream preprocessing and mask-based grid planning.
+
+This is an unapproved preparation option. No reference-input package, registry change or training job has been created. The formal selected-raw route still requires reference-to-raw alignment verification.
+
 ## Required implementation
 
 1. Add an HBN source adapter that preserves every selected source, sidecar, checksum and ambiguity flag. Keep selection and annotation provenance separate.
