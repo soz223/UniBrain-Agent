@@ -139,6 +139,18 @@ class PortableBundleTests(unittest.TestCase):
         self.assertEqual(api.upload_folder.call_args.kwargs["path_in_repo"], "exports/" + checksum(bundle / "bundle.json"))
         self.assertTrue(api.create_repo.call_args.kwargs["private"])
 
+    def test_upload_uses_verified_snapshot_when_source_changes_during_network_call(self):
+        bundle = self.export()
+        original = (bundle / "metrics.json").read_bytes()
+        api = Mock()
+        api.repo_info.return_value.private = True
+        api.create_repo.side_effect = lambda **kwargs: (bundle / "metrics.json").write_text('{"secret":"private"}')
+        def upload(**kwargs):
+            self.assertEqual((Path(kwargs["folder_path"]) / "metrics.json").read_bytes(), original)
+            return SimpleNamespace(oid="c" * 40)
+        api.upload_folder.side_effect = upload
+        upload_bundle(bundle, "owner/model", execute=True, api=api)
+
     def test_tampered_or_extra_files_are_rejected(self):
         bundle = self.export()
         (bundle / "credentials.json").write_text("{}")
@@ -195,8 +207,22 @@ class PortableBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside the bundle"):
             restore_bundle(bundle, bundle / "restored")
 
+    def test_restore_failure_publishes_no_partial_destination(self):
+        bundle = self.export()
+        target = self.root / "restored"
+        copy = shutil.copy2
+        def fail(source, destination):
+            copy(source, destination)
+            raise OSError("Interrupted copy")
+        with patch("unibrain_agent.portable_bundle.shutil.copy2", side_effect=fail):
+            with self.assertRaisesRegex(OSError, "Interrupted"):
+                restore_bundle(bundle, target)
+        self.assertFalse(target.exists())
+        self.assertFalse(list(self.root.glob(".unibrain-restore-*")))
+        verify_bundle(bundle)
+
     def test_rejects_unsafe_portable_paths(self):
-        for path in ("../secret", "/etc/passwd", "C:/secret", "run\\secret", "run/../secret", "run//secret", "CON", "run/name."):
+        for path in ("../secret", "/etc/passwd", "C:/secret", "run\\secret", "run/../secret", "run//secret", "CON", "run/name.", "run/a?b", "run/a\nb"):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 safe_relative(path)
 
@@ -266,6 +292,24 @@ class PortableBundleTests(unittest.TestCase):
             verify_bundle(output, digest)
             with self.assertRaisesRegex(ValueError, "Pin a full"):
                 download_bundle("owner/model", "main", digest, self.root / "other")
+
+    @unittest.skipUnless(importlib.util.find_spec("huggingface_hub"), "Optional Hub dependency")
+    def test_interrupted_download_never_looks_complete_and_can_be_retried(self):
+        bundle = self.export()
+        digest = checksum(bundle / "bundle.json")
+        output = self.root / "downloaded"
+        def interrupted(**kwargs):
+            (Path(kwargs["local_dir"]) / "partial").write_text("partial")
+            raise OSError("Network interruption")
+        with patch("huggingface_hub.snapshot_download", side_effect=interrupted):
+            with self.assertRaisesRegex(OSError, "Network interruption"):
+                download_bundle("owner/model", "d" * 40, digest, output)
+        self.assertFalse(output.exists())
+        self.assertFalse(list(self.root.glob(".unibrain-download-*")))
+        with patch("huggingface_hub.snapshot_download", side_effect=lambda **kwargs:
+                   shutil.copytree(bundle, Path(kwargs["local_dir"]) / "exports" / digest)):
+            download_bundle("owner/model", "d" * 40, digest, output)
+        verify_bundle(output, digest)
 
     def test_archive_provenance_verifies_release_instead_of_requiring_git(self):
         code = self.root / "snapshot"

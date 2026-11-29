@@ -144,6 +144,13 @@ The underlying API uses the local HF login or `HF_TOKEN` environment variable.
 See the official [upload guide](https://huggingface.co/docs/huggingface_hub/guides/upload)
 and [repository API](https://huggingface.co/docs/huggingface_hub/package_reference/hf_api).
 
+Uploads read a separately verified local snapshot, so editing the original bundle
+during a network request cannot change the uploaded payload. If a transfer fails,
+rerun the same command with the same bundle, revision and manifest hash. Download
+and restore publish the destination only after verification; a partial staging
+directory is not a usable model or continuation. Downloads may repeat file transfer
+after an interruption; the tool does not promise cross-process byte-range resume.
+
 ## Move a complete training state
 
 Gracefully stop the owner, wait for checkpointing and keep the original directory.
@@ -181,3 +188,57 @@ For datasets, transfer only the approved prepared master, split indices,
 templates, validity masks and provenance to approved storage. Preserve the
 cohort's validation report and retirement markers. Never point a new experiment
 at a retired dataset or re-label an old checkpoint as a result on new data.
+
+## Move a complete campaign across GPUs and servers
+
+Use the campaign transfer tool for all datasets, folds and both arms. It preserves
+existing parameters and rewrites machine paths, rather than generating new defaults
+with `run_prepared_campaign.py prepare`. Start with a read-only inventory:
+
+```bash
+python scripts/transfer_campaign.py plan /RUNS/current/campaign.json --root /RUNS/current
+```
+
+The explicit trusted root also allows lane manifests whose pair paths begin with
+`../../`. Prefer the master manifest to include all 15 pairs, or 30 arms, for the
+three-cohort five-fold campaign. The inventory reports existing checkpoints,
+unstarted runs and locks. A master without its own lock can still have active lanes;
+the snapshot command checks every lane and worker lock beneath the trusted root.
+
+Stop all lane owners gracefully and wait for complete checkpointing. Use a newer
+tools checkout for these commands while pointing `--code` at the unchanged training
+snapshot. Do not copy tooling updates into a running pinned training release.
+
+```bash
+python scripts/transfer_campaign.py snapshot /RUNS/current/campaign.json --root /RUNS/current --output /TRANSFER/private_campaign --code TRAINING_SNAPSHOT --source PINNED_SOURCE --commit FULL_TRAINING_COMMIT
+```
+
+The result is a private collection of paired manifests, the release lock and
+individual continuation bundles. It is never a Hugging Face model export. Preserve
+the returned SHA256 of `campaign-bundle.json` outside the transfer. Transfer the
+collection and approved datasets to the destination using your institution's
+authorized storage service. Then restore the entire campaign with one command:
+
+```bash
+python scripts/transfer_campaign.py restore /TRANSFER/private_campaign --output /RUNS/migrated --manifest-sha256 CAMPAIGN_SHA256 --registry /DATA/dataset_registry.json --code TRAINING_SNAPSHOT --source PINNED_SOURCE --python /ENV/bin/python --gpu GPU-FIRST-UUID --gpu-for abcd=GPU-SECOND-UUID
+```
+
+Here HCP and AOMIC share the first GPU; ABCD uses the second. Omit `--gpu-for` to
+place all pairs on one GPU, or repeat it for distinct datasets. The tool verifies
+the original code release, checks destination data approval/version, restores each
+available checkpoint, and rewrites all paired commands. Unstarted folds remain
+unstarted. No trainer or GPU job starts during restore.
+
+`migration.json` lists the exact launch commands. Run each generated
+`lanes/laneN/campaign.json` under its own persistent manager. Check assigned GPU
+availability first. Do not also launch the master manifest against those same
+runs. The original checkpoint identity and data-content checks remain active in
+the trainer before any update; a path rewrite does not authorize changing the
+dataset, fold, normalization or algorithm. Perform the bounded resume acceptance
+check described in the execution runbook before the long continuation.
+
+For HF model exports, export each stopped fold/arm separately. Keep the pair
+`(Hub revision, manifest SHA256)` for every dataset/fold/arm in the handoff. The
+content-addressed folders retain earlier exports without replacing another fold.
+Do not average snapshots from different data versions or call a partially completed
+set a five-fold result. Full continuation stays in the private campaign collection.

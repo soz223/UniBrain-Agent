@@ -141,7 +141,7 @@ def write_json(path, value):
 def safe_relative(value):
     path = PurePosixPath(value)
     if (not value or path.is_absolute() or path.as_posix() != value or "\\" in value
-            or any(part in (".", "..") or ":" in part or part.endswith((" ", "."))
+            or any(part in (".", "..") or re.search(r'[\x00-\x1f<>:"|?*]', part) or part.endswith((" ", "."))
                    or re.fullmatch(r"(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", part)
                    for part in path.parts)):
         raise ValueError("Unsafe bundle path")
@@ -407,8 +407,18 @@ def verify_model_export(bundle, manifest):
                 raise ValueError("Weights contain unsupported metadata")
 
 
+def copy_verified_bundle(bundle, destination, manifest, digest):
+    destination.mkdir(parents=True)
+    for name in [*manifest["files"], "bundle.json"]:
+        path = destination / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(bundle) / name, path)
+    verify_bundle(destination, digest)
+
+
 def restore_bundle(bundle, destination, manifest_sha256=None):
-    manifest = verify_bundle(bundle, manifest_sha256)
+    digest = manifest_sha256 or checksum(Path(bundle) / "bundle.json")
+    manifest = verify_bundle(bundle, digest)
     destination = Path(destination).resolve()
     if destination.exists():
         raise ValueError("Restore requires a new destination")
@@ -417,13 +427,9 @@ def restore_bundle(bundle, destination, manifest_sha256=None):
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".unibrain-restore-", dir=destination.parent))
     try:
-        source = Path(bundle) / "run" if manifest["kind"] == "private_resume" else Path(bundle)
-        shutil.copytree(source, staging, dirs_exist_ok=True)
-        for name, info in manifest["files"].items():
-            relative = PurePosixPath(name).relative_to("run") if manifest["kind"] == "private_resume" else name
-            if checksum(staging / relative) != info["sha256"]:
-                raise ValueError("Bundle changed during restore")
-        staging.rename(destination)
+        copy_verified_bundle(bundle, staging / "bundle", manifest, digest)
+        source = staging / "bundle" / "run" if manifest["kind"] == "private_resume" else staging / "bundle"
+        source.rename(destination)
     finally:
         if staging.exists():
             shutil.rmtree(staging)
@@ -431,7 +437,8 @@ def restore_bundle(bundle, destination, manifest_sha256=None):
 
 
 def upload_bundle(bundle, repo_id, execute=False, api=None):
-    manifest = verify_bundle(bundle)
+    digest = checksum(Path(bundle) / "bundle.json")
+    manifest = verify_bundle(bundle, digest)
     if manifest["kind"] != "model_export":
         raise ValueError("Private continuation snapshots cannot be uploaded by this tool")
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo_id):
@@ -443,13 +450,17 @@ def upload_bundle(bundle, repo_id, execute=False, api=None):
     if api is None:
         from huggingface_hub import HfApi
         api = HfApi()
-    api.create_repo(repo_id=repo_id, repo_type="model", private=True, exist_ok=True)
-    info = api.repo_info(repo_id=repo_id, repo_type="model")
-    if not info.private:
-        raise ValueError("Existing Hugging Face repository must be private")
-    result = api.upload_folder(repo_id=repo_id, repo_type="model", folder_path=str(bundle),
-                               path_in_repo="exports/" + checksum(Path(bundle) / "bundle.json"),
-                               allow_patterns=plan["files"], commit_message="Add verified UniBrain model export")
+    with tempfile.TemporaryDirectory(prefix="unibrain-hf-upload-") as temporary:
+        snapshot = Path(temporary) / "bundle"
+        copy_verified_bundle(bundle, snapshot, manifest, digest)
+        verify_model_export(snapshot, manifest)
+        api.create_repo(repo_id=repo_id, repo_type="model", private=True, exist_ok=True)
+        info = api.repo_info(repo_id=repo_id, repo_type="model")
+        if not info.private:
+            raise ValueError("Existing Hugging Face repository must be private")
+        result = api.upload_folder(repo_id=repo_id, repo_type="model", folder_path=str(snapshot),
+                                   path_in_repo="exports/" + digest,
+                                   allow_patterns=plan["files"], commit_message="Add verified UniBrain model export")
     return {**plan, "executed": True, "revision": result.oid}
 
 
