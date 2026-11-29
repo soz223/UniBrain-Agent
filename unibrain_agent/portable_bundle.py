@@ -183,7 +183,7 @@ def verify_resume_snapshot(folder, code):
 
 
 def export_bundle(run, output, code, checkpoint=None, private_resume=False, release=None, source=None, commit=None):
-    run, output = Path(run).resolve(), Path(output).absolute()
+    run, output = Path(run).resolve(), Path(output).resolve()
     report = stable_run(run)
     provenance = code_provenance(code, release, source, commit)
     if output.exists() or run == output or run in output.parents:
@@ -299,9 +299,11 @@ def verify_model_export(bundle, manifest):
 
 def restore_bundle(bundle, destination, manifest_sha256=None):
     manifest = verify_bundle(bundle, manifest_sha256)
-    destination = Path(destination).absolute()
+    destination = Path(destination).resolve()
     if destination.exists():
         raise ValueError("Restore requires a new destination")
+    if Path(bundle).resolve() in destination.parents:
+        raise ValueError("Restore destination must be outside the bundle")
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".unibrain-restore-", dir=destination.parent))
     try:

@@ -132,6 +132,8 @@ class PortableBundleTests(unittest.TestCase):
         self.assertEqual(checksum(bundle / "metrics.json"), checksum(target / "metrics.json"))
         with self.assertRaisesRegex(ValueError, "new destination"):
             restore_bundle(bundle, target)
+        with self.assertRaisesRegex(ValueError, "outside the bundle"):
+            restore_bundle(bundle, bundle / "restored")
 
     def test_rejects_unsafe_portable_paths(self):
         for path in ("../secret", "/etc/passwd", "C:/secret", "run\\secret", "run/../secret", "run//secret", "CON", "run/name."):
