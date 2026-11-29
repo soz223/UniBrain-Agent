@@ -84,8 +84,11 @@ def execute(path, epoch_limit=None):
     os.write(fd, str(os.getpid()).encode())
     os.close(fd)
     try:
-        for epoch in range(1, limit + 1):
-            for relative in spec['pairs']:
+        folds = sorted({read_json(root / relative)['fold'] for relative in spec['pairs']})
+        for fold in folds:
+            schedule = ((epoch, relative) for epoch in range(1, limit + 1) for relative in spec['pairs']
+                        if read_json(root / relative)['fold'] == fold)
+            for epoch, relative in schedule:
                 manifest = root / relative
                 pair = read_json(manifest)
                 atomic_json(root / 'campaign_status.json', {'status': 'running', 'epoch': epoch,
