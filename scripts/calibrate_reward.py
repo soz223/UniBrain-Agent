@@ -353,6 +353,11 @@ def run(args):
                   input_checkpoint_unchanged=True, augmentation='none; fixed stored image',
                   rng_scope='Checkpoint CPU state; CPU execution cannot replay CUDA random draws' if args.device == 'cpu' else 'Checkpoint CPU and CUDA state',
                   cuda_initialized=torch.cuda.is_initialized())
+    result['runtime'] = {'torch': str(torch.__version__), 'cuda_build': torch.version.cuda,
+                         'device_name': torch.cuda.get_device_name(0) if args.device == 'cuda' else 'CPU',
+                         'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
+                         'cudnn_deterministic': torch.backends.cudnn.deterministic,
+                         'cudnn_benchmark': torch.backends.cudnn.benchmark}
     if sys.platform.startswith('linux'):
         import resource
         result['max_resident_memory_kib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
