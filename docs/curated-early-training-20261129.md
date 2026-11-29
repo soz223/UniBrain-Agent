@@ -1,4 +1,79 @@
-# Early curated-cohort training evidence
+# Curated-cohort training evidence
+
+## Current read-only verification
+
+Snapshot: 2026-11-29 21:24:40 UTC, following an initial read-only observation at 21:19:59 UTC. This supersedes the earlier runtime status below. All results are fold 1 validation results: HCP has 223 validation subjects, AOMIC 186 and ABCD 2,076. No test result field or test output file was found in any of the six run directories; `latest_test` remains null. These are not five-fold means or SDs. The [aggregate snapshot](curated-training-snapshot-20261129-2124.json) preserves every completed validation record, checkpoint metadata, runtime evidence and the failed gradient record. This audit only read training state. A separate orchestration action resumed AOMIC as documented below; the audit itself changed no training process, configuration or checkpoint.
+
+### Runtime state
+
+| Cohort | Arm | Last logged update | Completed validation epoch | Recovery restarts | Observed state |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| HCP | Original | 9690 | 15 | 0 | Completed slice; shared lane blocked |
+| HCP | Agent | 9250 | 14 | 1 | Failed; no active worker |
+| AOMIC | Original | 7939 | 14 | 0 | Active training in independent resumed lane |
+| AOMIC | Agent | 7784 | 14 | 0 | Waiting normally in resumed AOMIC lane |
+| ABCD | Original | 19125 | 3 | 0 | Completed slice; waiting for Agent |
+| ABCD | Agent | 18201 | 2 | 0 | Active training; observed step progression |
+
+The original small lane remains `needs_attention`, and its controller has exited. HCP Original is still waiting behind the failed HCP Agent. Both AOMIC arms were also blocked in the initial 21:20 UTC observation. An independent `aomic_resume_20261129` campaign subsequently resumed their existing fold, checkpoints and 1000-epoch configuration with the same f10bbcf training code. At 21:24:40 UTC, AOMIC Original had an actual worker and advanced from 7,784 to 7,939 updates in epoch 15; its Agent arm was waiting for its turn. ABCD Original is waiting normally while ABCD Agent trains. The ABCD worker was present in process and GPU listings and advanced from 18,056 to 18,201 updates. Both active workers had finite, nonzero required gradients. Normal per-epoch checkpoint resumes are not counted as recovery restarts.
+
+HCP Agent failed after 9,250 completed updates during epoch 15. Its first nonzero worker exit was at 17:43:25 UTC; a checkpoint replay failed again at 17:48:35 UTC. The failed classification gradients to `ext_net`, `reg_net` and the image input were finite but exactly zero. The last successful update record still has finite, nonzero gradients; it must not be substituted for the failed record stored under `report.gradient_verification.last_step`. The existing last/stable/best checkpoints remain present. The shared lane stopped after the repeated failure, so the current supervisor has not achieved sustained automatic recovery for this case.
+
+The 08:05 UTC maintenance slot followed the normal epoch 4 completion. HCP Agent subsequently completed epochs 5 through 14 and entered epoch 15. The later failure and deterioration are not attributed to that maintenance window. Their causal mechanism remains under investigation.
+
+### Latest completed validation
+
+| Cohort | Arm | Epoch | AUC | Accuracy | Brain Dice | Tissue Dice | Atlas Dice |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| HCP | Original | 15 | 0.992939 | 0.901345 | 0.930263 | 0.407392 | 0.308977 |
+| HCP | Agent | 14 | 0.959341 | 0.547085 | 0.975722 | 1.850e-09 | 0.000031 |
+| AOMIC | Original | 14 | 0.992471 | 0.962366 | 0.960512 | 0.385592 | 0.474502 |
+| AOMIC | Agent | 14 | 0.923433 | 0.758065 | 0.982640 | 0.313010 | 0.256467 |
+| ABCD | Original | 3 | 0.929968 | 0.852601 | 0.942637 | 0.432061 | 0.460414 |
+| ABCD | Agent | 2 | 0.840041 | 0.657996 | 0.966452 | 0.303548 | 0.229677 |
+
+Latest rows can represent different training budgets. In particular, HCP Original is at epoch 15 while Agent last validated at epoch 14; ABCD Original is at epoch 3 while Agent last validated at epoch 2. The comparisons below use the latest common completed epoch instead. Tables report latest checkpoints, not the earlier checkpoints selected by minimum validation classification loss.
+
+### Matched classification results
+
+| Cohort | Arm | Epoch | AUC | Accuracy | Balanced accuracy | Sensitivity | Specificity | Classification loss |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| HCP | Original | 14 | 0.985392 | 0.825112 | 0.806931 | 0.613861 | 1.000000 | 0.568892 |
+| HCP | Agent | 14 | 0.959341 | 0.547085 | 0.500000 | 0.000000 | 1.000000 | 3.166008 |
+| AOMIC | Original | 14 | 0.992471 | 0.962366 | 0.961601 | 0.943820 | 0.979381 | 0.200306 |
+| AOMIC | Agent | 14 | 0.923433 | 0.758065 | 0.747654 | 0.505618 | 0.989691 | 1.526951 |
+| ABCD | Original | 2 | 0.910127 | 0.789981 | 0.800930 | 0.674645 | 0.927215 | 0.450586 |
+| ABCD | Agent | 2 | 0.840041 | 0.657996 | 0.682422 | 0.400709 | 0.964135 | 1.612102 |
+
+### Matched intermediate results
+
+| Cohort | Arm | Epoch | Brain Dice | Brain Jaccard | Tissue Dice | Tissue Jaccard | Atlas Dice | Atlas Jaccard | Registration MI | Registration CC |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| HCP | Original | 14 | 0.928327 | 0.866464 | 0.427853 | 0.289334 | 0.322942 | 0.213074 | 0.951361 | 0.825827 |
+| HCP | Agent | 14 | 0.975722 | 0.952614 | 1.850e-09 | 0.000000 | 0.000031 | 0.000016 | 0.822178 | 0.626923 |
+| AOMIC | Original | 14 | 0.960512 | 0.924141 | 0.385592 | 0.262028 | 0.474502 | 0.331905 | 0.985547 | 0.883278 |
+| AOMIC | Agent | 14 | 0.982640 | 0.965887 | 0.313010 | 0.193016 | 0.256467 | 0.158964 | 0.892675 | 0.774483 |
+| ABCD | Original | 2 | 0.936435 | 0.882716 | 0.433682 | 0.296513 | 0.481576 | 0.339304 | 1.010031 | 0.874352 |
+| ABCD | Agent | 2 | 0.966452 | 0.935651 | 0.303548 | 0.188625 | 0.229677 | 0.142259 | 0.881818 | 0.727633 |
+
+All intermediate scores use processing-derived references. In each matched cohort comparison, Agent has higher brain-extraction Dice but lower classification AUC, tissue Dice, atlas Dice and registration CC. The evidence does not support an overall Agent advantage. HCP Agent still has AUC 0.959341 at epoch 14, but sensitivity is zero and balanced accuracy is 0.5: high ranking AUC does not mean its default classification threshold is useful.
+
+### Matched supervision-geometry diagnostics
+
+| Cohort | Arm | Epoch | Affine determinant | Target foreground fraction | Segmentation objective loss | Subject-foreground CE | Foreground-outside fraction |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| HCP | Original | 14 | 0.606641 | 0.146403 | 0.138275 | 2.143850 | 0.002244 |
+| HCP | Agent | 14 | 0.000569 | 0.000125 | 0.000946 | 11.933287 | 0.999140 |
+| AOMIC | Original | 14 | 0.630589 | 0.167647 | 0.198627 | 2.428644 | 0.002401 |
+| AOMIC | Agent | 14 | 0.424857 | 0.113003 | 0.052504 | 5.952193 | 0.037350 |
+| ABCD | Original | 2 | 0.558904 | 0.148570 | 0.113006 | 2.013412 | 0.003660 |
+| ABCD | Agent | 2 | 0.396338 | 0.105285 | 0.053538 | 6.354457 | 0.060911 |
+
+HCP Agent has nearly zero tissue and atlas overlap while its segmentation-objective loss is also nearly zero. Its mean affine determinant and transferred-target foreground fraction are only 0.000569 and 0.000125, respectively. This is substantial task degeneration, not successful anatomical convergence. AOMIC and ABCD also show smaller transferred targets and worse subject-reference metrics in Agent. These trajectories support investigating the coordination strategy and transferred supervision; they do not by themselves identify a unique cause. The failed HCP gradient check is an additional runtime failure after the deterioration was already visible.
+
+## Archived early observations
+
+The following 08:04 UTC snapshot is retained as historical evidence. Statements about then-active workers or the absence of restarts describe that early observation period only.
 
 Snapshot: 2026-11-29 08:04 UTC. These are full validation results from fold 1 of the approved `resample_v2_20261123` data. HCP has 646 training and 223 validation subjects; AOMIC has 556 training and 186 validation subjects. No test result is reported here. Each row represents one checkpoint, so these values are not five-fold means and have no fold SD.
 
