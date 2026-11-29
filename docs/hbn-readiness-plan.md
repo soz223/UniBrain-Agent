@@ -6,6 +6,8 @@ Checked 2026-11-29 UTC. HBN remains disabled for training. Source images and exi
 
 The selected download contains 1,719 subjects and 13,752 files, about 227.1 GB. One selected T1w, brain mask, tissue reference, preprocessed anatomical reference and MNI-to-reference transform are available per subject. Sex labels and acquisition site are available. Family information is unavailable in this delivery.
 
+The manifest contains 1,719 unique subject identifiers and selected raw-source keys. Recorded receipt hashes are unique across subjects for each of the raw T1, reference T1, brain-mask and tissue-reference roles. This rules out identical recorded files within each role; it does not prove that different identifiers cannot belong to the same individual or relatives, and it is not a new scan of all image payloads. The downloaded phenotype table has no family identifier. Its enrollment year is not an acquisition date or visit identifier, so temporal isolation remains unverified. No HBN fold has been constructed. A future subject-grouped split must retain these family, identity and temporal limits instead of being described as family-aware.
+
 The existing indexed loader can consume the eventual approved master array and five-fold indices. The current cohort builder supports HCP, ABCD and AOMIC; it does not yet provide a production HBN adapter. Running the existing hardcoded one-subject pilot does not prepare the cohort.
 
 ## The source-selection problem
