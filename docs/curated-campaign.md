@@ -1,6 +1,6 @@
 # Curated cohort campaign
 
-Updated 2026-11-28 EST. The current campaign uses the approved
+Updated 2026-11-29 EST. The current campaign uses the approved
 `resample_v2_20261123` packages. Old data and old checkpoints remain archived.
 Do not resume an old checkpoint against a different image version.
 
@@ -69,6 +69,26 @@ the server's W&B login. It requires no persistent PC connection.
 Test evaluation is opt-in and never drives coordinator rewards or selection.
 Report five-fold means and sample SD only after all relevant folds have results.
 Early two-update smoke checks establish execution, not convergence or accuracy.
+
+The current deployment uses two lanes under the common experiment root:
+`lanes/small/campaign.json` contains HCP and AOMIC; `lanes/abcd/campaign.json`
+contains ABCD. Their pair paths refer to the common cohort directories. Each lane
+owns a different GPU. Never start the master campaign while either lane is active.
+The master lists the same runs and is an inventory, not a third controller.
+
+Recent code provides a read-only status command. It can inspect the older pinned
+training release without changing that release:
+
+```bash
+python scripts/campaign_status.py /RUNS/experiments/campaign.json
+python scripts/campaign_status.py /RUNS/experiments/lanes/small/campaign.json --root /RUNS/experiments
+```
+
+The explicit trusted root permits a lane to reference shared pair directories;
+paths outside that root remain rejected. Worker liveness comes from process
+identity, independently of saved `running` text. The master has no scheduler PID
+of its own when lanes run it. Pending folds remain pending; partial fold means
+are not final five-fold results.
 
 ## Transfer results
 

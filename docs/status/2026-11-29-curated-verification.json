@@ -1,0 +1,177 @@
+{
+  "checked_at": "2026-11-29T00:02:34.217148-05:00",
+  "code_commit": "f10bbcfb4ca980c027a196afd5b25e47db2359e8",
+  "tag": "curated-v2-20261129",
+  "smoke_checks": [
+    {
+      "dataset": "abcd",
+      "arm": "agent",
+      "steps": 2,
+      "verified_steps": 2,
+      "validation_epochs": 0,
+      "input_gradient_finite": true,
+      "input_gradient_nonzero": true,
+      "module_gradients_finite_nonzero": true,
+      "sampled_parameter_updates": {
+        "ext_net": true,
+        "reg_net": true,
+        "seg_net": true,
+        "feature_net": true,
+        "gnn_pred": true
+      }
+    },
+    {
+      "dataset": "abcd",
+      "arm": "original",
+      "steps": 2,
+      "verified_steps": 2,
+      "validation_epochs": 0,
+      "input_gradient_finite": true,
+      "input_gradient_nonzero": true,
+      "module_gradients_finite_nonzero": true,
+      "sampled_parameter_updates": {
+        "ext_net": true,
+        "reg_net": true,
+        "seg_net": true,
+        "feature_net": true,
+        "gnn_pred": true
+      }
+    },
+    {
+      "dataset": "aomic",
+      "arm": "agent",
+      "steps": 2,
+      "verified_steps": 2,
+      "validation_epochs": 0,
+      "input_gradient_finite": true,
+      "input_gradient_nonzero": true,
+      "module_gradients_finite_nonzero": true,
+      "sampled_parameter_updates": {
+        "ext_net": true,
+        "reg_net": true,
+        "seg_net": true,
+        "feature_net": true,
+        "gnn_pred": true
+      }
+    },
+    {
+      "dataset": "aomic",
+      "arm": "original",
+      "steps": 2,
+      "verified_steps": 2,
+      "validation_epochs": 0,
+      "input_gradient_finite": true,
+      "input_gradient_nonzero": true,
+      "module_gradients_finite_nonzero": true,
+      "sampled_parameter_updates": {
+        "ext_net": true,
+        "reg_net": true,
+        "seg_net": true,
+        "feature_net": true,
+        "gnn_pred": true
+      }
+    },
+    {
+      "dataset": "hcp",
+      "arm": "agent",
+      "steps": 2,
+      "verified_steps": 2,
+      "validation_epochs": 0,
+      "input_gradient_finite": true,
+      "input_gradient_nonzero": true,
+      "module_gradients_finite_nonzero": true,
+      "sampled_parameter_updates": {
+        "ext_net": true,
+        "reg_net": true,
+        "seg_net": true,
+        "feature_net": true,
+        "gnn_pred": true
+      }
+    },
+    {
+      "dataset": "hcp",
+      "arm": "original",
+      "steps": 2,
+      "verified_steps": 2,
+      "validation_epochs": 0,
+      "input_gradient_finite": true,
+      "input_gradient_nonzero": true,
+      "module_gradients_finite_nonzero": true,
+      "sampled_parameter_updates": {
+        "ext_net": true,
+        "reg_net": true,
+        "seg_net": true,
+        "feature_net": true,
+        "gnn_pred": true
+      }
+    }
+  ],
+  "hf_roundtrip": {
+    "strict_load": true,
+    "all_tensors_equal_to_checkpoint": true,
+    "tensor_count": 204,
+    "parameters": 271483811,
+    "cuda_initialized": false,
+    "restored_model_state_sha256": "c1c8a360603b4638b8054ea529c5a2bae9081019d38c5aef4bebf4f6d2c4181a"
+  },
+  "hf_repository": "fadefade/UniBrain-Agent",
+  "hf_private": true,
+  "hf_manifest_sha256": "c3a0d31cb1a9f2b6de66544b341507e47dc7fd13ae6f77302f9ff2fba0b3ef60",
+  "hf_export_revision": "115002eb740dd0c9852ca09b0d2bca7f389208c4",
+  "scope": "Execution and artifact migration verification; not convergence or final test performance",
+  "private_resume_verification": {
+    "checkpoint_identity_exact_match": true,
+    "before_step": 2,
+    "after_step": 66,
+    "model_optimizer_counters_before": {
+      "2": 126
+    },
+    "model_optimizer_counters_after": {
+      "66": 126
+    },
+    "optimizer_learning_rates_before": [
+      1e-05
+    ],
+    "optimizer_learning_rates_after": [
+      1e-05
+    ],
+    "policy_updates_after": 2,
+    "replay_length_after": 65,
+    "restored_update_prefix_exact_match": true,
+    "module_parameter_changes": {
+      "ext_net": {
+        "sampled_tensors": 42,
+        "changed_tensors": 42,
+        "finite": true,
+        "max_abs_change": 0.0008250295068137348
+      },
+      "reg_net": {
+        "sampled_tensors": 28,
+        "changed_tensors": 28,
+        "finite": true,
+        "max_abs_change": 0.0006451606750488281
+      },
+      "seg_net": {
+        "sampled_tensors": 42,
+        "changed_tensors": 42,
+        "finite": true,
+        "max_abs_change": 0.0008054375648498535
+      },
+      "feature_net": {
+        "sampled_tensors": 6,
+        "changed_tensors": 6,
+        "finite": true,
+        "max_abs_change": 0.00030937790870666504
+      },
+      "gnn_pred": {
+        "sampled_tensors": 8,
+        "changed_tensors": 8,
+        "finite": true,
+        "max_abs_change": 0.00038038939237594604
+      }
+    },
+    "rng_state_saved_and_restored": true,
+    "bitwise_trajectory_equivalence_tested": false,
+    "scope": "Independent copies of data, code, source and run paths; 64 new optimizer updates after restoration"
+  }
+}
