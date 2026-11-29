@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 17:46 EST (22:46 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 17:59 EST (22:59 UTC). Runtime facts below are dated observations.
 
 ## Current state
 
@@ -17,8 +17,8 @@ campaign stopped. A replacement controller now trains a separately recorded HCP
 Agent candidate and rotates with the existing AOMIC experiment. HCP Original is
 waiting after epoch 15 while the new candidate catches up; its existing results
 remain the matched reference. AOMIC Original completed epoch 17; its Agent saved
-a complete continuation checkpoint at step 8928 during epoch 17 and awaits the
-next turn. ABCD Original is training epoch 4 on the second GPU; ABCD Agent completed
+a complete continuation checkpoint at step 8928 during epoch 17 and resumed to
+step 8967 on the next turn. ABCD Original is training epoch 4 on the second GPU; ABCD Agent completed
 epoch 3. Old data, logs and
 checkpoints are retained. The recorded Delta ControlMaster socket was absent;
 no current Delta result is claimed.
@@ -65,10 +65,12 @@ reports and updates. Defaults retain existing behavior. A separately named HCP
 Agent candidate uses clipping 0, matching the Original model optimizer recipe;
 its shadow step uses the same setting, while policy clipping and gradient checks
 remain enabled. Its complete data/code preflight and two-update full-model GPU
-check passed. At 22:46 UTC it had reached step 315, with 251 policy updates and
-finite, nonzero required classification gradients. All five trainable module
-groups changed parameters. The initial model hash matches Original exactly.
-First-epoch validation and longer stability remain pending. This candidate also
+check passed. The candidate completed all 646 first-epoch updates, 582 policy
+updates and all 223 validation subjects. Required gradient checks passed at every
+update. All five trainable module groups changed parameters. The initial model
+hash matches Original exactly. First-epoch validation AUC is 0.982470 versus
+Original's 0.981821; accuracy is 0.677130 versus 0.695067. These mixed early results
+do not establish an advantage. Longer stability remains unverified. This candidate also
 includes the checkpoint qualification fix, so it is not a pure single-factor
 clipping ablation. No superiority or repair of the old collapse is established.
 Existing runs are not silently upgraded. See the

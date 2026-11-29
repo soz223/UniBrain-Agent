@@ -1,6 +1,6 @@
 # Curated training recovery
 
-Updated 2026-11-29 22:46 UTC. These are execution observations and provisional
+Updated 2026-11-29 22:59 UTC. These are execution observations and provisional
 fold 1 results. No test set has been evaluated. The
 [aggregate snapshot](status/2026-11-29-curated-recovery-snapshot.json) retains full
 validation histories and compact latest-update evidence for these observations.
@@ -26,6 +26,35 @@ retained. Both arms have the same initial model SHA256:
 The candidate also contains a stable-checkpoint qualification repair. It is an
 engineering candidate, not a clean one-factor causal ablation. The original
 training release and existing Original checkpoints remain unchanged.
+
+## First complete epoch and actual continuation
+
+At 22:59 UTC the candidate had completed 646 verified model updates, 582 policy
+updates and all 223 validation subjects. Model checkpoints were saved and the
+controller advanced to AOMIC. Its Agent actually resumed from step 8928 to 8967
+within epoch 17, with finite, nonzero required gradients. This verifies the handoff
+beyond the planned command. The [first-epoch evidence](status/2026-11-29-candidate-first-epoch.json)
+retains all validation metrics, training probes and continuation observations.
+
+| HCP fold 1, epoch 1 | Original | Old Agent | New candidate |
+| :--- | ---: | ---: | ---: |
+| AUC | 0.981821 | 0.979711 | 0.982470 |
+| Accuracy | 0.695067 | 0.748879 | 0.677130 |
+| Brain Dice | 0.919274 | 0.928852 | 0.919271 |
+| Tissue Dice | 0.416105 | 0.386728 | 0.408322 |
+| Atlas Dice | 0.315602 | 0.337641 | 0.337908 |
+| Registration CC | 0.814745 | 0.850740 | 0.820836 |
+| Mean affine determinant | 0.838512 | 0.605465 | 0.817569 |
+
+The candidate has slightly higher ranking AUC and atlas Dice than Original, but
+lower accuracy and tissue Dice. Its sensitivity is 0.287129 and specificity is 1.
+The first-epoch determinant is closer to Original's than the old Agent's, but one
+epoch does not show that later collapse has been prevented. This remains a mixed
+early result, not evidence of overall superiority or sustained stability.
+
+GitHub Core checks for documentation commit `ada7373` completed successfully on
+Ubuntu Python 3.10, Ubuntu Python 3.12 and Windows Python 3.12. The corresponding
+frontend publish also succeeded. Training releases remain independently pinned.
 
 ## Verified handoff
 
