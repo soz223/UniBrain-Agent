@@ -58,6 +58,10 @@ advantage. Recorded actions alter actual backward gradients. Its reward compares
 a clipped shadow step from the same Agent state, not the independently trained
 Original arm. Better validation performance remains unestablished. See the
 [coordination audit](docs/training-coordination-audit.md).
+The [first two HCP epochs](docs/hcp-coordination-behavior-2026-11-29.md)
+show actual coefficient changes and an unresolved nonzero reward when a proposal
+is rejected. That control discrepancy needs isolated calibration before attributing
+the small AUC difference to learned coordination.
 
 An independent server service continuously reviews saved anatomical validation
 trajectories. It records loss and Dice disagreements, target foreground changes
