@@ -20,6 +20,10 @@ class PortableBundleTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.run = self.root / "experiment"
         self.run.mkdir()
+        (self.root / "unibrain_agent").mkdir()
+        code = self.root / "unibrain_agent" / "replacement_training.py"
+        code.write_bytes(b"fixture\n")
+        self.identity = {"implementation_hashes": {"replacement_training.py": checksum(code)}}
         self.report = {"status": "budget_exhausted", "history": [{"epoch": 1, "validation": {
             "auc": .75, "accuracy": .7, "cases": [{"subject_id": "private"}],
             "file": "/private/data/file.npy", "classification_loss": float("nan")}}],
@@ -139,7 +143,7 @@ class PortableBundleTests(unittest.TestCase):
     def test_weights_export_has_no_checkpoint_metadata(self):
         import torch
         from safetensors import safe_open
-        torch.save({"model": {"layer.weight": torch.ones(2)}, "identity": {"data": "/private"},
+        torch.save({"model": {"layer.weight": torch.ones(2)}, "identity": {**self.identity, "data": "/private"},
                     "optimizer": {"private": "credential"}, "progress": {"steps": 3}}, self.run / "last.pt")
         bundle = self.export(checkpoint="last.pt")
         with safe_open(bundle / "model.safetensors", framework="pt", device="cpu") as weights:
@@ -153,7 +157,7 @@ class PortableBundleTests(unittest.TestCase):
         trace = self.run / "updates.jsonl"
         trace.write_text('{"step": 1}\n')
         saved = {"history": [], "selection": {"metric": "classification_loss"}, "best_validation": None}
-        state = {"checkpoint_kind": "resume", "model": {}, "optimizer": {}, "rng": {}, "identity": {}, "coordination": None,
+        state = {"checkpoint_kind": "resume", "model": {}, "optimizer": {}, "rng": {}, "identity": self.identity, "coordination": None,
                  "progress": {"steps": 1, "selection_metric": "classification_loss", "best_loss": float("inf")},
                  "report_state": {"version": 1, "steps": 1, "updates": {"bytes": trace.stat().st_size, "sha256": checksum(trace)},
                                   "report": saved, "best_checkpoint_sha256": None}}
@@ -171,7 +175,7 @@ class PortableBundleTests(unittest.TestCase):
         import torch
         trace = self.run / "updates.jsonl"
         trace.write_text('{"step": 1}\n')
-        state = {"checkpoint_kind": "resume", "model": {}, "optimizer": {}, "rng": {}, "identity": {}, "coordination": None,
+        state = {"checkpoint_kind": "resume", "model": {}, "optimizer": {}, "rng": {}, "identity": self.identity, "coordination": None,
                  "progress": {"steps": 1}, "report_state": {"version": 1, "steps": 1,
                  "updates": {"bytes": trace.stat().st_size, "sha256": "0" * 64}, "report": {}}}
         torch.save(state, self.run / "last.pt")
@@ -207,6 +211,14 @@ class PortableBundleTests(unittest.TestCase):
         with patch("scripts.verify_code_release.fingerprint", return_value={**expected, "code": {}}):
             with self.assertRaisesRegex(ValueError, "Release mismatch"):
                 code_provenance(code, release, self.root / "source", "c" * 40)
+
+    @unittest.skipUnless(importlib.util.find_spec("safetensors"), "Optional safetensors dependency")
+    def test_weights_export_rejects_different_training_code(self):
+        import torch
+        torch.save({"model": {"layer.weight": torch.ones(1)}, "identity": self.identity}, self.run / "last.pt")
+        (self.root / "unibrain_agent" / "replacement_training.py").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "training code differs"):
+            self.export(checkpoint="last.pt")
 
 
 if __name__ == "__main__":

@@ -123,10 +123,26 @@ def aggregate_history(report):
     return rows
 
 
-def export_weights(checkpoint, destination):
+def verify_checkpoint_code(state, code):
+    identity = state.get("identity", {})
+    expected = dict(identity.get("implementation_hashes", {}))
+    if not expected:
+        raise ValueError("Checkpoint lacks its training code identity")
+    if identity.get("paper_implementation"):
+        expected["paper_original.py"] = identity["paper_implementation"]
+    for name, digest in expected.items():
+        if not re.fullmatch(r"[A-Za-z0-9_]+\.py", name):
+            raise ValueError("Invalid checkpoint code identity")
+        path = Path(code) / "unibrain_agent" / name
+        if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != digest:
+            raise ValueError("Checkpoint training code differs: " + name)
+
+
+def export_weights(checkpoint, destination, code):
     import torch
     from safetensors.torch import save_file
     state = torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
+    verify_checkpoint_code(state, code)
     weights = state.get("model")
     if not isinstance(weights, dict) or not weights:
         raise ValueError("Expected a UniBrain model state dictionary")
@@ -144,10 +160,11 @@ def export_weights(checkpoint, destination):
                if type(progress.get(key)) is int}}
 
 
-def verify_resume_snapshot(folder):
+def verify_resume_snapshot(folder, code):
     import torch
     from .replacement_training import committed_update_trace, validate_report_selection
     state = torch.load(Path(folder) / "last.pt", map_location="cpu", weights_only=True, mmap=True)
+    verify_checkpoint_code(state, code)
     if state.get("checkpoint_kind") != "resume" or not all(name in state for name in ("model", "optimizer", "rng", "identity", "coordination")):
         raise ValueError("A complete resume checkpoint is required")
     progress, snapshot = state["progress"], state["report_state"]
@@ -192,13 +209,13 @@ def export_bundle(run, output, code, checkpoint=None, private_resume=False, rele
                     target = staging / "run" / name
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(path, target)
-            verify_resume_snapshot(staging / "run")
+            verify_resume_snapshot(staging / "run", code)
         else:
             write_json(staging / "metrics.json", {"scope": "aggregate_training_history", "history": aggregate_history(report)})
             if checkpoint is not None:
                 if checkpoint not in ("last.pt", "best.pt"):
                     raise ValueError("Choose last.pt or best.pt")
-                manifest["weights"] = export_weights(run / checkpoint, staging / "model.safetensors")
+                manifest["weights"] = export_weights(run / checkpoint, staging / "model.safetensors", code)
                 manifest["weights"]["source_name"] = checkpoint
             (staging / "README.md").write_text(MODEL_CARD, encoding="utf-8")
         after = {name: (path.stat().st_size, path.stat().st_mtime_ns) for name, path in regular_files(run).items()}

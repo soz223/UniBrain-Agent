@@ -35,6 +35,8 @@ lock, a running report, changing files, symlinks and uncommitted tracked code.
 Pass `--code` for the actual training checkout, not an unrelated current checkout.
 The source checkpoint must be trusted; the loader uses PyTorch `weights_only=True`
 and exports only the `model` tensor dictionary.
+Its recorded training implementation hashes must match the selected code checkout
+or snapshot. Using current code to describe unrelated older weights is rejected.
 
 ```bash
 python scripts/portable_bundle.py export RUN MODEL_BUNDLE --code TRAINING_CHECKOUT --checkpoint best.pt
