@@ -173,5 +173,51 @@
     "rng_state_saved_and_restored": true,
     "bitwise_trajectory_equivalence_tested": false,
     "scope": "Independent copies of data, code, source and run paths; 64 new optimizer updates after restoration"
+  },
+  "campaign_migration_verification": {
+    "active_snapshot_rejected": "Stop every campaign lane and worker before snapshotting",
+    "arms": {
+      "agent": {
+        "algorithm_arguments_unchanged": true,
+        "all_recorded_files_match": true,
+        "checkpoint_sha256": "3bac9f28385d764173588efb06208658f2a284cedc684c7e0dc71692f2ee19dc",
+        "source_unchanged": true,
+        "steps": 2
+      },
+      "original": {
+        "algorithm_arguments_unchanged": true,
+        "all_recorded_files_match": true,
+        "checkpoint_sha256": "e02c3d94b2e708ae61b176454e4bc79bb67f0c7d439edb1354c24a7d241139eb",
+        "source_unchanged": true,
+        "steps": 2
+      }
+    },
+    "formal_lane_locks_detected": 2,
+    "formal_pairs": 15,
+    "formal_runs": 30,
+    "formal_training_modified": false,
+    "gpu_training_started": false,
+    "lanes": 1,
+    "maintenance_commit": "c40349cedc7d39ead589677ce09747779a59a1a2",
+    "migration_status": "prepared_not_started",
+    "snapshot_sha256": "f95c64272449b136af8acc5a58d9e85fc0901d606e456b207283921dc4f3600d",
+    "status": "passed",
+    "target_data_is_existing_verified_copy": true,
+    "training_commit": "f10bbcfb4ca980c027a196afd5b25e47db2359e8"
+  },
+  "hf_epoch1_export": {
+    "dataset": "hcp",
+    "arm": "original",
+    "fold": 1,
+    "epoch": 1,
+    "steps": 646,
+    "code_commit": "f10bbcfb4ca980c027a196afd5b25e47db2359e8",
+    "manifest_sha256": "b653c466fc4ccb1f18eb9ebf747df321e50e5d89e4835cd8d3c0b4c8b1d695f7",
+    "revision": "8e8f09f08265818675940cf2eca79394d6bfc8b9",
+    "pinned_download_verified": true,
+    "validation_subjects_completed_in_health_record": 223,
+    "validation_full_split_count_in_health_record": 223,
+    "test_evaluated": false,
+    "scope": "First complete validation epoch; not convergence or final performance"
   }
 }
