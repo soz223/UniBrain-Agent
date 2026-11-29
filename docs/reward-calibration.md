@@ -14,11 +14,14 @@ in private reports.
 | CPU01 | 66 | CPU | 1 | Manual diagnostic branches |
 | GPU01 | 1938 | RTX 6000 Ada | 2 | Manual diagnostic branches |
 | CPU02 | 1938 | CPU | 1 | Manual branches and direct pinned primitive |
+| GPU02 | 1938 | RTX 6000 Ada | 2 | Manual branches and direct pinned primitive |
 
 CPU01 and GPU01 use different checkpoints. CPU02 and GPU01 have the same
 checkpoint SHA256. Each control uses one fixed training sample and another fixed
 training reference. Repetitions restore model, Adam and RNG state; they are
 numerical replicates of that pair, not independent subjects or folds.
+CPU02 and GPU02 also have identical checkpoint and calibration script SHA256
+values. Their full reports completed with the input checkpoint unchanged.
 
 CPU controls replace only two upstream affine identity allocations with equal
 CPU constants. CPU execution cannot replay CUDA random draws. Even the matched
@@ -68,9 +71,30 @@ control. CPU02 finished in 382.31 seconds with peak resident memory 26,146,184 K
 CUDA was not initialized, and the input checkpoint checksum remained unchanged.
 
 GPU01 predates this direct primitive path. CPU02 verifies that path only on the
-CPU adaptation. Neither result reproduces the nonzero null action rewards in the
-historical training trace. These controls cannot attribute those rewards, the
-training versus validation gap, or Agent performance to CUDA, clipping, Adam or
-reward rounding. They also do not establish that the reward is noise free.
-Augmentation, gradient auditing and actor processing are outside the primitive
-control, so it is not a complete trainer replay.
+CPU adaptation; GPU02 tests it on CUDA using the same checkpoint and calibrator.
+
+## GPU02 direct primitive
+
+GPU02 completed in 70.76 seconds. The manual branches still returned zero null
+rewards in both repetitions. The direct pinned primitive produced the following
+differences between its shadow and actual reference scores:
+
+| Direct primitive measurement | Repetition 1 | Repetition 2 |
+| --- | ---: | ---: |
+| Null action reward, float32 | 0 | 1.19202014e-7 |
+| Null action reward, float64 | 0 | 1.19201396e-7 |
+| Classification loss absolute difference | 0 | 1.19205652e-7 |
+| Reference logits maximum absolute difference | 0.000435352 | 0.00157928 |
+
+This reproduces a tiny nonzero null action reward in one of two direct primitive
+repetitions. The classification losses already differed before `log1p`, so final
+reward rounding alone does not account for this observation. The diagnostic does
+not isolate the CUDA operation responsible for the difference.
+
+One fixed training pair and two repetitions do not estimate a reliable noise
+distribution, justify a reward threshold, or explain the magnitude of larger
+historical discrepancies. These controls cannot attribute the training versus
+validation gap or Agent performance to this effect. Augmentation, gradient
+auditing and actor processing are outside the primitive control, so it is not a
+complete trainer replay. The observations support measuring null controls before
+treating very small rewards as evidence that a coordination action helped.

@@ -75,8 +75,11 @@ This separates backward differences, clipping reductions, optimizer differences 
 The full model has now completed CPU and isolated CUDA controls. The
 [calibration evidence](reward-calibration.md) distinguishes the checkpoints,
 manual diagnostic branches and direct pinned primitive. CUDA gradients varied,
-but the tested manual null action rewards remained zero. This does not reproduce
-or explain the historical reward discrepancy.
+and the tested manual null action rewards remained zero. The direct pinned
+primitive subsequently produced a positive null reward near 1.19202e-7 in one of
+two CUDA repetitions. This reproduces a tiny nonzero null discrepancy, but does
+not identify its specific operation or explain larger historical discrepancies
+and performance differences.
 
 ## Isolated calibration tool
 

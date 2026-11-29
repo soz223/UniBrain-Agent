@@ -1081,6 +1081,564 @@
     "cpu02_gpu01_same_checkpoint": true,
     "gpu01_direct_production_primitive_executed": false,
     "cpu02_direct_production_primitive_executed": true,
-    "limits": "CPU02 uses device-only affine adaptations and cannot replay saved CUDA random draws. GPU01 manual null rewards are zero despite different shadow and actual logits. No specific CUDA operation or historical performance discrepancy has been causally identified."
+    "limits": "CPU02 uses device-only affine adaptations and cannot replay saved CUDA random draws. GPU02 direct primitive shows a tiny nonzero null reward in one of two repeats; its classification-loss difference already precedes log1p. Both GPU02 manual null rewards remain zero. No specific CUDA operation, full historical reward magnitude, or performance discrepancy has been causally identified. These are fixed-pair numerical controls, not independent subject trials or complete trainer replays.",
+    "cpu02_gpu02_same_checkpoint": true,
+    "cpu02_gpu02_same_calibrator": true,
+    "cuda02_direct_production_primitive_executed": true,
+    "cuda02_direct_null_reward_nonzero_repetitions": 1,
+    "cuda02_repetitions": 2
+  },
+  "full_model_cuda_reward_calibration_direct_primitive": {
+    "status": "complete",
+    "device": "cuda",
+    "checkpoint_sha256": "caebf12cb7da6e5a03a0dccc47319bf61b5a287cce3df1f8ab24137c22556a54",
+    "checkpoint_step": 1938,
+    "calibrator_sha256": "90a2a663c2b843200f6c2765d959656a9a6e4e7d9280aa8f93d51078fb90e374",
+    "parameters": 271483811,
+    "elapsed_seconds": 70.76220688596368,
+    "max_resident_memory_kib": 6010856,
+    "runtime": {
+      "torch": "2.5.1+cu121",
+      "cuda_build": "12.1",
+      "device_name": "NVIDIA RTX 6000 Ada Generation",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "matmul_allow_tf32": false,
+      "cudnn_allow_tf32": true
+    },
+    "cuda_initialized": true,
+    "input_checkpoint_unchanged": true,
+    "data_hashes_verified": true,
+    "reference_is_other_training_subject": true,
+    "report_sha256": "1653898ba3f17ba49d9317e3432d0543074c80a2843a9a9a74a7c18dfd3bb252",
+    "verified_at": "2026-11-29T08:07:41.208119+00:00",
+    "repetitions": [
+      {
+        "repeat": 1,
+        "raw_gradients": {
+          "tensor_count": 126,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 23202632,
+          "max_abs": 0.0023345947265625,
+          "l2": 0.00981021213058222
+        },
+        "raw_gradients_by_module": {
+          "ext_net": {
+            "tensor_count": 42,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 561669,
+            "max_abs": 2.8133392333984375e-05,
+            "l2": 0.00039158282970464377
+          },
+          "reg_net": {
+            "tensor_count": 28,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 6241655,
+            "max_abs": 0.0023345947265625,
+            "l2": 0.009802393828161072
+          },
+          "seg_net": {
+            "tensor_count": 42,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 0,
+            "max_abs": 0.0,
+            "l2": 0.0
+          },
+          "feature_net": {
+            "tensor_count": 6,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 16374052,
+            "max_abs": 2.9802322387695312e-08,
+            "l2": 3.7777796921032064e-07
+          },
+          "gnn_pred": {
+            "tensor_count": 8,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 25256,
+            "max_abs": 1.4901161193847656e-08,
+            "l2": 1.7151262476447407e-07
+          }
+        },
+        "initial_repeated_forward_reward": {
+          "float32": 0.0,
+          "float64": 0.0
+        },
+        "initial_repeated_forward_difference": {
+          "classification_loss_abs": 0.0,
+          "logits": {
+            "tensor_count": 1,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 1,
+            "max_abs": 4.76837158203125e-07,
+            "l2": 4.76837158203125e-07
+          }
+        },
+        "null_action_reward": {
+          "float32": 0.0,
+          "float64": 0.0
+        },
+        "null_action_reference_difference": {
+          "classification_loss_abs": 0.0,
+          "logits": {
+            "tensor_count": 1,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 2,
+            "max_abs": 0.0006937980651855469,
+            "l2": 0.0009374076433700218
+          }
+        },
+        "stored_gradient_replay_reward": {
+          "float32": 0.0,
+          "float64": 0.0
+        },
+        "branches": {
+          "backward": {
+            "gradient_norm_before_clip": 1335.3572998046875,
+            "gradient_norm_after_clip": 1.0000000374891074,
+            "clipped_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "parameter_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "adam_difference_from_backward": {
+              "tensor_count": 378,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "repeated_forward_reward": {
+              "float32": 0.0,
+              "float64": 0.0
+            },
+            "repeated_forward_difference": {
+              "classification_loss_abs": 0.0,
+              "logits": {
+                "tensor_count": 1,
+                "missing_mismatches": 0,
+                "layout_mismatches": 0,
+                "different_elements": 1,
+                "max_abs": 4.76837158203125e-07,
+                "l2": 4.76837158203125e-07
+              }
+            }
+          },
+          "stored_gradient_replay": {
+            "gradient_norm_before_clip": 1335.3572998046875,
+            "gradient_norm_after_clip": 1.0000000374891074,
+            "clipped_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "parameter_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "adam_difference_from_backward": {
+              "tensor_count": 378,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "repeated_forward_reward": {
+              "float32": 0.0,
+              "float64": 0.0
+            },
+            "repeated_forward_difference": {
+              "classification_loss_abs": 0.0,
+              "logits": {
+                "tensor_count": 1,
+                "missing_mismatches": 0,
+                "layout_mismatches": 0,
+                "different_elements": 1,
+                "max_abs": 4.76837158203125e-07,
+                "l2": 4.76837158203125e-07
+              }
+            }
+          },
+          "autograd": {
+            "gradient_norm_before_clip": 1335.355712890625,
+            "gradient_norm_after_clip": 1.0000000478920175,
+            "clipped_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 67615321,
+              "max_abs": 1.8775463104248047e-06,
+              "l2": 7.2548949678441105e-06
+            },
+            "parameter_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 1114109,
+              "max_abs": 9.37473032536218e-08,
+              "l2": 3.600911133210976e-07
+            },
+            "adam_difference_from_backward": {
+              "tensor_count": 378,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 48104332,
+              "max_abs": 1.862645149230957e-07,
+              "l2": 7.251871671757216e-07
+            },
+            "repeated_forward_reward": {
+              "float32": 0.0,
+              "float64": 0.0
+            },
+            "repeated_forward_difference": {
+              "classification_loss_abs": 0.0,
+              "logits": {
+                "tensor_count": 1,
+                "missing_mismatches": 0,
+                "layout_mismatches": 0,
+                "different_elements": 0,
+                "max_abs": 0.0,
+                "l2": 0.0
+              }
+            }
+          }
+        },
+        "raw_gradient_difference_l2_relative_to_backward_norm": 7.346507284617447e-06,
+        "production_primitive": {
+          "scope": "Direct pinned reference-step null control; not a complete trainer replay",
+          "gradient_norm_before_clip": 1335.3653564453125,
+          "fresh_forward_clipped_difference_from_manual_backward": {
+            "tensor_count": 126,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 67666322,
+            "max_abs": 2.346932888031006e-06,
+            "l2": 1.1562424017904764e-05
+          },
+          "null_action_reward": {
+            "float32": 0.0,
+            "float64": 0.0
+          },
+          "reference_difference": {
+            "classification_loss_abs": 0.0,
+            "logits": {
+              "tensor_count": 1,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 2,
+              "max_abs": 0.0004353523254394531,
+              "l2": 0.0005845278697143676
+            }
+          },
+          "parameter_difference_from_manual_backward": {
+            "tensor_count": 126,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 3504670,
+            "max_abs": 7.386597644654103e-08,
+            "l2": 4.0918231294833495e-07
+          },
+          "adam_difference_from_manual_backward": {
+            "tensor_count": 378,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 66320637,
+            "max_abs": 2.3469328880310059e-07,
+            "l2": 1.1554353054121947e-06
+          }
+        }
+      },
+      {
+        "repeat": 2,
+        "raw_gradients": {
+          "tensor_count": 126,
+          "missing_mismatches": 0,
+          "layout_mismatches": 0,
+          "different_elements": 23282225,
+          "max_abs": 0.0023441314697265625,
+          "l2": 0.012195224621213623
+        },
+        "raw_gradients_by_module": {
+          "ext_net": {
+            "tensor_count": 42,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 561691,
+            "max_abs": 2.092123031616211e-05,
+            "l2": 0.00039036184198883996
+          },
+          "reg_net": {
+            "tensor_count": 28,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 6348664,
+            "max_abs": 0.0023441314697265625,
+            "l2": 0.01218897538807769
+          },
+          "seg_net": {
+            "tensor_count": 42,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 0,
+            "max_abs": 0.0,
+            "l2": 0.0
+          },
+          "feature_net": {
+            "tensor_count": 6,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 16345519,
+            "max_abs": 2.9802322387695312e-08,
+            "l2": 3.8772268457050944e-07
+          },
+          "gnn_pred": {
+            "tensor_count": 8,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 26351,
+            "max_abs": 2.9802322387695312e-08,
+            "l2": 1.8078010599644164e-07
+          }
+        },
+        "initial_repeated_forward_reward": {
+          "float32": 0.0,
+          "float64": 0.0
+        },
+        "initial_repeated_forward_difference": {
+          "classification_loss_abs": 0.0,
+          "logits": {
+            "tensor_count": 1,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 2,
+            "max_abs": 4.76837158203125e-07,
+            "l2": 6.743495761743046e-07
+          }
+        },
+        "null_action_reward": {
+          "float32": 0.0,
+          "float64": 0.0
+        },
+        "null_action_reference_difference": {
+          "classification_loss_abs": 0.0,
+          "logits": {
+            "tensor_count": 1,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 2,
+            "max_abs": 0.0003123283386230469,
+            "l2": 0.0004290776715675627
+          }
+        },
+        "stored_gradient_replay_reward": {
+          "float32": 0.0,
+          "float64": 0.0
+        },
+        "branches": {
+          "backward": {
+            "gradient_norm_before_clip": 1335.3604736328125,
+            "gradient_norm_after_clip": 1.0000000643233224,
+            "clipped_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "parameter_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "adam_difference_from_backward": {
+              "tensor_count": 378,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "repeated_forward_reward": {
+              "float32": 0.0,
+              "float64": 0.0
+            },
+            "repeated_forward_difference": {
+              "classification_loss_abs": 0.0,
+              "logits": {
+                "tensor_count": 1,
+                "missing_mismatches": 0,
+                "layout_mismatches": 0,
+                "different_elements": 2,
+                "max_abs": 4.76837158203125e-07,
+                "l2": 6.743495761743046e-07
+              }
+            }
+          },
+          "stored_gradient_replay": {
+            "gradient_norm_before_clip": 1335.3604736328125,
+            "gradient_norm_after_clip": 1.0000000643233224,
+            "clipped_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "parameter_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "adam_difference_from_backward": {
+              "tensor_count": 378,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 0,
+              "max_abs": 0.0,
+              "l2": 0.0
+            },
+            "repeated_forward_reward": {
+              "float32": 0.0,
+              "float64": 0.0
+            },
+            "repeated_forward_difference": {
+              "classification_loss_abs": 0.0,
+              "logits": {
+                "tensor_count": 1,
+                "missing_mismatches": 0,
+                "layout_mismatches": 0,
+                "different_elements": 1,
+                "max_abs": 4.76837158203125e-07,
+                "l2": 4.76837158203125e-07
+              }
+            }
+          },
+          "autograd": {
+            "gradient_norm_before_clip": 1335.36328125,
+            "gradient_norm_after_clip": 0.9999999620301894,
+            "clipped_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 67654160,
+              "max_abs": 1.7974525690078735e-06,
+              "l2": 8.91457254146302e-06
+            },
+            "parameter_difference_from_backward": {
+              "tensor_count": 126,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 1716131,
+              "max_abs": 1.7360980564262718e-07,
+              "l2": 4.1847306984421935e-07
+            },
+            "adam_difference_from_backward": {
+              "tensor_count": 378,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 54708743,
+              "max_abs": 1.7974525690078735e-07,
+              "l2": 8.914577783177977e-07
+            },
+            "repeated_forward_reward": {
+              "float32": 0.0,
+              "float64": 0.0
+            },
+            "repeated_forward_difference": {
+              "classification_loss_abs": 0.0,
+              "logits": {
+                "tensor_count": 1,
+                "missing_mismatches": 0,
+                "layout_mismatches": 0,
+                "different_elements": 1,
+                "max_abs": 4.76837158203125e-07,
+                "l2": 4.76837158203125e-07
+              }
+            }
+          }
+        },
+        "raw_gradient_difference_l2_relative_to_backward_norm": 9.13253377047835e-06,
+        "production_primitive": {
+          "scope": "Direct pinned reference-step null control; not a complete trainer replay",
+          "gradient_norm_before_clip": 1335.3626708984375,
+          "fresh_forward_clipped_difference_from_manual_backward": {
+            "tensor_count": 126,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 67638909,
+            "max_abs": 9.685754776000977e-07,
+            "l2": 5.696071938725952e-06
+          },
+          "null_action_reward": {
+            "float32": 1.1920201359316707e-07,
+            "float64": 1.1920139577892953e-07
+          },
+          "reference_difference": {
+            "classification_loss_abs": 1.1920565157197416e-07,
+            "logits": {
+              "tensor_count": 1,
+              "missing_mismatches": 0,
+              "layout_mismatches": 0,
+              "different_elements": 2,
+              "max_abs": 0.00157928466796875,
+              "l2": 0.0021257312803570957
+            }
+          },
+          "parameter_difference_from_manual_backward": {
+            "tensor_count": 126,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 1393805,
+            "max_abs": 1.448279363103211e-07,
+            "l2": 3.891378076258018e-07
+          },
+          "adam_difference_from_manual_backward": {
+            "tensor_count": 378,
+            "missing_mismatches": 0,
+            "layout_mismatches": 0,
+            "different_elements": 51668722,
+            "max_abs": 9.685754776000977e-08,
+            "l2": 5.691137507595523e-07
+          }
+        }
+      }
+    ],
+    "scope": "One fixed training sample pair, two numerical repetitions. Manual null rewards are zero. The direct pinned primitive has one zero and one positive null reward near 1.19202e-7. This reproduces a tiny nonzero null-control discrepancy, not its historical magnitude or a cause of performance differences. Private individual logits and scores omitted."
   }
 }
