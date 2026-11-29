@@ -54,6 +54,20 @@ The complete 2026-11-29 audit covered 1,719 subjects with zero metadata discrepa
 
 Ten synthetic tests cover label mapping, unresolved provenance, source-path containment, missing files, image-grid disagreement, corrupt tissue values and preservation of the training approval gate.
 
+`scripts/audit_hbn_alignment.py` consumes this manifest to measure every subject's pixels in batches. It uses one CPU worker and one numerical-library thread, pauses after each batch, and retains all cases. The default correlation threshold of 0.8 is a review heuristic. It never approves or excludes a subject automatically.
+
+```sh
+python scripts/audit_hbn_alignment.py \
+  --source "$HBN_SOURCE" \
+  --manifest "$PRIVATE_AUDIT_DIR/hbn_sources.json" \
+  --output "$PRIVATE_AUDIT_DIR/alignment_qc" \
+  --batch-size 100 --batch-pause-seconds 30
+```
+
+The private `subjects.jsonl` records brain-region raw/reference correlation, brain volumes, reference-mask coverage in the raw field of view, and tissue foreground inside the reference brain mask. Grid differences are handled through the recorded affines for measurement only. There is no independent raw-space brain mask in this delivery, so these overlap measurements do not establish brain-segmentation accuracy or anatomical alignment. Low-correlation, coverage and grid issues remain in `review_cases.json`; `summary.json` records completed batches. The command changes no source image or transform and keeps training approval false.
+
+Three measured cases took 4.61, 4.82 and 6.43 seconds, with peak memory approximately 343 MiB. The four required image roles total approximately 99.1 GB across the cohort. Full pixel QC is expected to take about 2.5 to 3.5 hours on one CPU worker plus batch pauses. A separate three-case executable pilot completed successfully in 15.0 seconds. Full-cohort pixel QC was started separately; metadata completeness is not evidence that this longer audit has finished.
+
 ## Measured cost and storage
 
 An unambiguous subject completed raw-image resampling, tissue remapping and AAL transformation in 7.90 seconds using one CPU thread. The AAL step took 6.28 seconds. Peak process memory was about 494 MiB; all 116 regions were retained, and 96.26% of atlas voxels lay inside the brain mask. A separate rigid-registration probe took 47.8 seconds and about 817 MiB.
