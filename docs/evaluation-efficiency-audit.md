@@ -57,6 +57,37 @@ values, checks label ranges and computes atlas unique values before copying the
 arrays. Training uses that same loader, so this alone does not explain a
 validation versus training difference.
 
+## Training-probe and timing asymmetry
+
+The campaign requests a fixed 64-subject training probe for each arm. After
+validation, `replacement_training.evaluate` also runs on this probe for Original,
+including anatomical overlap, registration MI/CC, losses and diagnostics. Anchored
+Agent instead calls `anchored_taskforce.classification_probe`, which collects
+classification predictions and CE only. Both paths execute the full model
+forward; Original additionally performs the expensive anatomical metrics.
+
+The epoch row is appended only after this training probe, and checkpoint writes
+follow it. Validation progress can therefore reach the full subject count while
+the report and checkpoint still describe the preceding epoch. That ordering is
+confirmed by code; a progress snapshot alone does not identify which operation
+is currently taking time or establish a stalled worker.
+
+Report `train_seconds` is accumulated worker wall time from the start of the
+training-loop envelope, not a model-optimizer timer. It includes validation,
+training probes, gradient diagnostics, policy work and checkpoint operations
+within that interval, plus recorded elapsed time retained across resumes. It
+excludes preparation before that timer and scheduler waiting between workers.
+Its difference between arms cannot isolate optimizer or coordination overhead,
+especially with these unequal training-probe costs. A cost comparison must time
+model updates, coordination, diagnostics, evaluation and checkpoint I/O separately,
+with appropriate device synchronization in an isolated measurement.
+
+A future explicitly versioned comparison could use the classification-only
+training probe for both arms with identical subjects and classification semantics.
+It would remove Original's extra probe anatomy metrics, so the reporting contract
+must record that change. Full validation metrics would remain intact. No current
+loop, metric or run was changed by this review.
+
 ## Proposed order of work
 
 First, collect per-class prediction counts, reference counts and matching counts
