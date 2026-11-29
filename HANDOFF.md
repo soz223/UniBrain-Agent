@@ -71,6 +71,10 @@ Start with [campaign commands](docs/curated-campaign.md) and
 machine-local configuration. Check the data registry and GPU availability before
 launch. Preserve the training release and checkpoint identity when continuing.
 An arm's `budget_exhausted` marks a scheduled handoff, not overall termination.
+Before a long deployment, read the [storage audit](docs/storage-capacity-audit.md).
+At the observed logging rate, the full 1000 epoch campaign has limited headroom
+on the current shared filesystem. Sparse dataset files can also occupy more
+space after migration than their current allocated disk blocks suggest.
 
 The [W&B project](https://forge.coreweave.com/wandb/soz223-lehigh-university/unibrain)
 uses names containing `curated-v2`, grouped by cohort and arm. Monitoring runs as
