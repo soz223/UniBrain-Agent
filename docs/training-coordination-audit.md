@@ -71,3 +71,71 @@ The full pipeline uses `grid_sample`. Its PyTorch 2.5.1 documentation explicitly
 On a separately allocated idle device, restore one immutable checkpoint and one fixed training sample. Force the residual to zero in the diagnostic harness only. Compare raw actual and shadow gradients, tensor layouts, clipping norms, clipped gradients, Adam states, updated parameters, reference logits and classification losses. Repeat from exactly the same checkpoint and random state. Also score the identical parameters twice without an optimizer update.
 
 This separates backward differences, clipping reductions, optimizer differences and reference forward variation. It must precede any claim that reduction order is the confirmed cause or that a change to reward precision or deterministic execution solves the issue. Current production optimization, recovery rules and gradient checks remain unchanged.
+
+## Isolated calibration tool
+
+`scripts/calibrate_reward.py` implements that check for a full paper-model resume
+checkpoint using prepared training data and classification-advantage coordination.
+It loads the implementation from the explicit `--code` directory, verifies every
+recorded implementation hash, the upstream source, checkpoint checksum, and
+prepared data identity. Keep this diagnostic script outside the immutable training
+release. Output must be a new directory outside the input code, data, and run.
+
+The diagnostic forces the residual to zero in its own objective. It compares
+`backward` and `autograd.grad` on the same forward graph, then independently replays
+the stored backward gradient twice and the autograd gradient once from the same
+model and Adam state. The replay and autograd branches use deep-copied Adam
+optimizers and temporary parameter-storage exchange, matching the production
+reference-step mechanism. Each branch reports gradient norms before and after clipping,
+gradient and parameter differences, Adam tensor-state differences, two consecutive
+reference scores, and rewards evaluated in float32 and float64. Two repetitions
+also compare raw-gradient hashes from the same checkpoint and RNG state. The
+reference subject comes from the training split and differs from the updated
+subject. The tool records no subject identifiers and performs no policy updates.
+Data auditing creates no fingerprint cache because its path records contain subject
+identifiers. It recomputes the prepared cohort fingerprints before calibration.
+The fixed image is used without augmentation; this isolates numerical behavior
+and does not reproduce the exact augmented sample in a historical training step.
+
+CPU execution requires two process-local adaptations because the pinned upstream
+constructors `get_batch_identity_theta_4_4` and `get_batch_identity_theta_3_4` call
+`.cuda()` directly. The diagnostic temporarily replaces only these identity
+constant allocations with equal float32 CPU tensors, and restores both functions
+afterward. This is recorded in the output. It does not establish native upstream
+CPU support or explain CUDA numerical variation. CUDA execution retains the
+original constructors and requires an explicitly named, idle GPU; availability is
+checked again immediately before model placement.
+
+On MAIR01, the stopped migration probe supplies the fixed checkpoint and copied
+inputs. Run from a separate maintenance checkout, using a new output name:
+
+```bash
+probe=/data/soz223/unibrain_agent/curated_20261129/migration_probe
+checkpoint="$probe/agent_restored/last.pt"
+checksum=$(sha256sum "$checkpoint" | cut -d ' ' -f 1)
+env CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 \
+  nice -n 15 /data/soz223/unibrain_agent/backend/.venv/bin/python \
+  scripts/calibrate_reward.py \
+  --code "$probe/code" --source "$probe/sources/reg_unibrain" \
+  --data "$probe/data/hcp" --checkpoint "$checkpoint" \
+  --checkpoint-sha256 "$checksum" --device cpu --threads 4 --repeats 1 \
+  --output /data/soz223/unibrain_agent/curated_20261129/reward_calibration_cpu_01
+```
+
+`progress.json` identifies the current phase; `report.json` is written only after
+successful completion and a second checkpoint checksum check. A nonzero exit or
+missing final report is not a passed calibration. Expect substantial host memory
+for the full 271 million parameter model, Adam clones, gradients and the 96³
+computation graph. An estimated 20 to 50 GiB is a planning bound, not a measured
+peak. Start with one repetition and four CPU threads. Increase to two repetitions
+only after checking actual resource use. CPU results cannot reproduce saved CUDA
+random draws and therefore do not recreate a historical CUDA step byte for byte.
+
+The focused spatial-fixture tests verify identical stored-gradient replay,
+detect a deliberately changed shadow gradient, restore caller model and Adam
+state after success or scoring failure, and check the CPU constant adaptation.
+They are not full-model execution results:
+
+```text
+python -m unittest tests.test_reward_calibration tests.test_reward_numerics -v
+```
