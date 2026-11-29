@@ -2,6 +2,7 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 import numpy as np
@@ -86,11 +87,13 @@ class AnchoredTests(unittest.TestCase):
         model = torch.nn.Sequential(torch.nn.BatchNorm1d(3), torch.nn.Dropout(.5))
         model.train()
         x = torch.randn(4, 3)
-        before = rng_state()
-        first = model(x)
-        buffers = [value.clone() for value in model.buffers()]
-        current = torch.get_rng_state().clone()
-        second = matched_forward(model, before, lambda: model(x))
+        with patch("torch.cuda.get_rng_state_all", return_value=[]), patch("torch.cuda.set_rng_state_all"), \
+             patch("torch.cuda._lazy_init", side_effect=AssertionError("CPU fixture must not initialize CUDA")):
+            before = rng_state()
+            first = model(x)
+            buffers = [value.clone() for value in model.buffers()]
+            current = torch.get_rng_state().clone()
+            second = matched_forward(model, before, lambda: model(x))
         torch.testing.assert_close(first, second)
         self.assertTrue(torch.equal(current, torch.get_rng_state()))
         for buffer, value in zip(model.buffers(), buffers):
