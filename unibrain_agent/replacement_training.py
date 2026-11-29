@@ -223,6 +223,17 @@ def preflight(args):
     if args.secondary_extraction:
         required.append("freesurfer_synthstrip")
     candidate_sources = verify(sorted(set(required))) if required else []
+    if getattr(args, 'prepared_data', False):
+        if not args.paper_original or args.split_id or args.plans:
+            raise ValueError('Prepared cohorts currently require the original paper pipeline and a numbered fold')
+        from .prepared_data import prepared_preflight
+        prepared = prepared_preflight(args.data, args.dataset, args.fold, cache_dir=args.data_cache)
+        if any(args.output.resolve() == p.resolve() or p.resolve() in args.output.resolve().parents
+               for p in (args.source, args.data)):
+            raise ValueError('Output must be separate from source and data')
+        return {**prepared, 'status': 'ready', 'source': source, 'candidate_sources': candidate_sources,
+                'plan_provenance': None, 'host_training_evidence': host_evidence,
+                'scope': 'Prepared cohort validation; not CUDA execution validation'}
     datasets = {split: OriginalDataset(args.data / f"adhd_{split}_sample.npy") for split in ("train", "val", "test")}
     ids = {split: set(str(v) for v in dataset.array["id"]) for split, dataset in datasets.items()}
     if any(len(ids[s]) != len(datasets[s]) for s in ids):
@@ -1069,7 +1080,11 @@ def _train(args, budget):
     if cross_subject:
         identity['coordination_reward'] = args.coordination_reward
         identity['implementation_hashes']['transfer_reward.py'] = hashlib.sha256(Path(__file__).with_name('transfer_reward.py').read_bytes().replace(b'\r\n', b'\n')).hexdigest()
-    if args.dataset == 'hcp':
+    prepared_mode = getattr(args, 'prepared_data', False)
+    if prepared_mode:
+        identity['data_format'] = 'prepared_indexed_v1'
+        identity['implementation_hashes']['prepared_data.py'] = hashlib.sha256(Path(__file__).with_name('prepared_data.py').read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+    if args.dataset == 'hcp' or prepared_mode:
         identity['reference_validity'] = 'partial_tissue_mask_v1'
         identity['implementation_hashes']['reference_validity.py'] = hashlib.sha256(Path(__file__).with_name('reference_validity.py').read_bytes().replace(b'\r\n', b'\n')).hexdigest()
     host_checkpoint = host_checkpoint_spec(args)
@@ -1097,19 +1112,25 @@ def _train(args, budget):
         from .full_candidates import build_candidate_model
         model, config, architecture = build_candidate_model(args.source, args.method, adapter=args.adapter, weights=args.weights, plans=args.plans, host_checkpoint=host_checkpoint)
     model = finalize_pipeline(model, architecture, args)
-    if args.dataset == 'hcp':
+    if args.dataset == 'hcp' or prepared_mode:
         from .reference_validity import initial_state_digest
         architecture['initial_state_sha256'] = initial_state_digest(model)
     model.cuda()
     from model import GCC
     from utils import train_aug
-    datasets = {split: OriginalDataset(args.data / f"adhd_{split}_sample.npy") for split in ("train", "val", "test")}
-    if args.dataset == 'hcp':
-        from .reference_validity import attach_validity
-        attach_validity(datasets, args.data)
-    template_image, template_scaling = normalize_template(np.load(args.data / "template_img_orig_96.npy"), args.template_normalization)
-    template_arrays = [template_image] + [np.load(args.data / name) for name in
-                                       ("template_img_gm_mask_orig_96.npy", "template_img_aal_mask_orig_96.npy")]
+    if prepared_mode:
+        from .prepared_data import prepared_datasets
+        datasets = prepared_datasets(args.data, args.fold)
+        template_paths = audit['template_paths']
+    else:
+        datasets = {split: OriginalDataset(args.data / f"adhd_{split}_sample.npy") for split in ("train", "val", "test")}
+        if args.dataset == 'hcp':
+            from .reference_validity import attach_validity
+            attach_validity(datasets, args.data)
+        template_paths = dict(zip(('image', 'tissue', 'atlas'),
+                                 (args.data / name for name in ('template_img_orig_96.npy', 'template_img_gm_mask_orig_96.npy', 'template_img_aal_mask_orig_96.npy'))))
+    template_image, template_scaling = normalize_template(np.load(template_paths['image']), args.template_normalization)
+    template_arrays = [template_image] + [np.load(template_paths[name]) for name in ('tissue', 'atlas')]
     templates = [torch.from_numpy(array).float().cuda().reshape(1, 1, 96, 96, 96) for array in template_arrays]
     probe_indices = training_probe_indices(datasets["train"].array["label"], args.train_probe_size, args.seed)
     training_probe = torch.utils.data.Subset(datasets["train"], probe_indices)
@@ -1186,7 +1207,7 @@ def _train(args, budget):
         update_budget = min(update_budget, args.max_steps)
     report = {"status": "running", "method": args.method, "setting": args.setting, "seed": args.seed, "config": settings,
               "architecture": architecture, "audit": audit, "gpu": gpu, "history": [], "steps": progress["steps"], "pretrain_steps": progress["pretrain_steps"]}
-    if args.dataset == 'hcp':
+    if args.dataset == 'hcp' or prepared_mode:
         report['reference_semantics'] = {'task': 'sex_classification', 'label_0': 'female', 'label_1': 'male',
             'tissue_metrics': 'annotated_voxels_only', 'tissue_training_loss': 'original_transferred_template_target',
             'family_disjoint_verified': bool(audit.get('cohort', {}).get('family_disjoint_verified')),
@@ -1550,6 +1571,8 @@ def parser():
     result.add_argument("--setting", choices=SETTINGS, default="joint")
     result.add_argument("--initialization", choices=("random", "official", "training_fold"), default="random")
     result.add_argument("--dataset")
+    result.add_argument('--prepared-data', action='store_true')
+    result.add_argument('--data-cache', type=Path)
     result.add_argument("--fold", type=int)
     result.add_argument("--split-id")
     result.add_argument("--weights-dataset")

@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -8,8 +9,21 @@ FIELDS = ("id", "label", "raw_img_np", "raw_img_brain_mask_np",
           "raw_img_gm_mask_np", "raw_img_aal_mask_np")
 
 
+def check_dataset_status(path):
+    for candidate in {Path(path).absolute(), Path(path).resolve()}:
+        if candidate.with_name(candidate.name + ".retired.json").exists():
+            raise ValueError(f"Retired dataset: {candidate}. Use a rebuilt dataset.")
+        for folder in (candidate, *candidate.parents):
+            if (folder / "DATASET_RETIRED.json").is_file():
+                raise ValueError(f"Retired dataset: {folder}. Use a rebuilt dataset.")
+            status = folder / "DATASET_STATUS.json"
+            if status.is_file() and json.loads(status.read_text(encoding="utf-8")).get("training_allowed") is not True:
+                raise ValueError(f"Dataset validation is not complete: {folder}")
+
+
 class OriginalDataset(torch.utils.data.Dataset):
     def __init__(self, path):
+        check_dataset_status(path)
         self.path = str(path)
         self.array = np.load(path, mmap_mode="r", allow_pickle=False)
         if self.array.ndim != 1 or self.array.dtype.names != FIELDS or not len(self.array):
@@ -36,6 +50,7 @@ def digest(path):
 
 
 def load_split(folder, split):
+    check_dataset_status(folder)
     path = Path(folder) / f"adhd_{split}_sample.npy"
     data = np.load(path, mmap_mode="r", allow_pickle=False)
     if data.dtype.names != FIELDS or data.ndim != 1 or len(data) == 0:
@@ -66,6 +81,7 @@ def batch(row, device="cpu"):
 
 
 def templates(folder, device="cpu"):
+    check_dataset_status(folder)
     names = {"image": "template_img_orig_96.npy", "tissue": "template_img_gm_mask_orig_96.npy",
              "atlas": "template_img_aal_mask_orig_96.npy"}
     result = {}

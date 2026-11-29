@@ -46,6 +46,8 @@ def original_environment(config):
 
 
 def check_original_runtime(config):
+    from .data import check_dataset_status
+    check_dataset_status(config["data"])
     verify_original(config["original_source"])
     probe = "import json, torch, torchvision, torch_geometric, SimpleITK, nibabel, sklearn, psutil; assert torch.cuda.is_available(), 'CUDA unavailable'; print(json.dumps({'torch': torch.__version__, 'device': torch.cuda.get_device_name(0)}))"
     result = subprocess.run([config["original_python"], "-c", probe], capture_output=True, text=True,
