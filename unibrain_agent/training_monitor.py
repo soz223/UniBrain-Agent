@@ -141,6 +141,36 @@ def health_record(folder):
                           'updated_at': supervisor.get('updated_at')}}
 
 
+def agent_state(folder, report, updates):
+    """Separate recorded policy learning, probe eligibility, and recovery artifacts."""
+    coordination = report.get('coordination') or {}
+    latest = next((row for row in reversed(updates) if isinstance(row.get('gradient_policy'), dict)), {})
+    if (report.get('config', {}).get('coordination') != 'taskforce'
+            and coordination.get('mode') != 'taskforce' and not latest):
+        return None
+    policy, source = coordination, 'report.json'
+    if latest and (number(latest.get('step')) or 0) >= (number(report.get('steps')) or 0):
+        policy, source = latest['gradient_policy'], 'updates.jsonl'
+    count = number(policy.get('policy_updates'))
+    count = int(count) if count is not None and count >= 0 and int(count) == count else None
+    history = [row for row in report.get('history', []) if isinstance(row, dict) and 'training_probe' in row]
+    row = history[-1] if history else {}
+    probe = numeric_map(row.get('training_probe'), ('classification_loss', 'predicted_positive_fraction'))
+    qualified = None
+    if len(probe) == 2 and all(value is not None for value in probe.values()):
+        from .training_stability import stable_probe
+        qualified = stable_probe(probe)
+    stable = Path(folder) / 'stable.pt'
+    return {'policy_learning': 'unreported' if count is None else 'updates_recorded' if count else 'no_updates_recorded',
+            'policy_updates': count, 'policy_counter_source': source,
+            'latest_training_probe': {'epoch': number(row.get('epoch')), 'qualified': qualified,
+                                     'metrics': probe, 'scope': 'training_subjects'},
+            'stable_checkpoint': {'present': stable.is_file(), 'contents_verified': False},
+            'current_model_stability': 'not_established',
+            'qualification_source': 'latest_recorded_training_probe',
+            'bootstrap_report_is_authoritative': False}
+
+
 def snapshot(folder, identifier, label=None):
     folder = Path(folder)
     mirror = folder / 'snapshot.json'
@@ -170,6 +200,7 @@ def snapshot(folder, identifier, label=None):
     files = [path for path in (report_path, updates_path) if path.is_file()]
     return {'id': identifier, 'label': label or identifier, 'source': 'training_files',
             'health': health_record(folder),
+            'agent_state': agent_state(folder, report, rows),
             'reported_status': report.get('status', 'no_records'),
             'stop_reason': report.get('stop_reason') if report.get('stop_reason') in
                            ('wall_time_budget', 'step_budget', 'termination_signal', 'validation_patience') else None,

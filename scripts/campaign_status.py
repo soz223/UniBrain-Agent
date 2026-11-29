@@ -8,6 +8,9 @@ from pathlib import Path
 import statistics
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from unibrain_agent.training_monitor import agent_state
+
 METRICS = ('auc', 'accuracy', 'balanced_accuracy', 'macro_f1', 'sensitivity', 'specificity',
            'brain_dice', 'brain_jaccard', 'tissue_dice', 'tissue_jaccard', 'atlas_dice', 'atlas_jaccard',
            'registration_dice', 'registration_mi', 'registration_cc', 'reference_loss',
@@ -132,6 +135,7 @@ def run_snapshot(job, pair, queue, campaign_alive):
     recent_gradient = update.get('gradient_verification') or {}
     files = [folder / name for name in ('report.json', 'health.json', 'updates.jsonl')]
     times = [path.stat().st_mtime for path in files if path.exists()]
+    agent = agent_state(folder, report, [update])
     return {'dataset': pair['dataset'], 'fold': pair['fold'], 'arm': job['name'], 'status': status,
         'worker_alive': alive, 'steps': steps, 'target_steps': target,
         'epoch': max(int(record.get('epoch', 0) or 0) for record in (health, update, latest)),
@@ -148,8 +152,7 @@ def run_snapshot(job, pair, queue, campaign_alive):
                                  'latest_verified_update': update.get('step') if recent_gradient else None},
         'validation_progress': {key: health[key] for key in ('completed_subjects', 'total_subjects')
                                 if health.get('phase') == 'validation' and isinstance(health.get(key), int)},
-        'policy_updates': max(int(record.get('policy_updates', 0) or 0) for record in
-                              (report.get('coordination', {}), update.get('gradient_policy') or {})),
+        'policy_updates': agent['policy_updates'] if agent else 0, 'agent_state': agent,
         'errors': errors}
 
 

@@ -115,6 +115,24 @@ identity, independently of saved `running` text. The master has no scheduler PID
 of its own when lanes run it. Pending folds remain pending; partial fold means
 are not final five-fold results.
 
+The monitor API and campaign status also return `agent_state`. Its policy counter
+comes from the newest report or update record; a positive counter establishes
+recorded policy optimization, not current worker liveness or improved accuracy.
+A newer zero counter is retained after a policy reset. The latest recorded
+training probe is evaluated with the trainer's eligibility rule: finite
+classification loss below 5 and predicted positive fraction strictly between
+0.05 and 0.95. This checks collapse on training subjects; it does not establish
+validation performance or convergence. Missing probe metrics remain unknown.
+
+`stable_checkpoint.present` only records that `stable.pt` exists. Monitoring does
+not load or validate that checkpoint, and its presence does not certify the
+current model as stable. Read the latest probe, gradient checks and live worker
+health separately. The raw `report.stability.bootstrap` field may retain an
+initial false value, or be absent after resume, even when policy updates and later
+eligible probes are recorded. The adapter preserves the report and does not use
+that field as an activation gate. Existing UI training animations use recorded
+gradient policy telemetry, not the raw bootstrap flag.
+
 ## Transfer results
 
 Use [portable bundles](portable-bundles.md) for checksummed private HF model and

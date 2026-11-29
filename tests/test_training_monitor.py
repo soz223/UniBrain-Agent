@@ -43,6 +43,75 @@ def check_mirror_preserves_source_timestamp_and_relative_config(tmp_path):
 
 
 class TrainingMonitorTests(unittest.TestCase):
+    def test_stale_bootstrap_does_not_hide_recorded_policy_learning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            report = {'config': {'coordination': 'taskforce'}, 'steps': 556,
+                'coordination': {'mode': 'taskforce', 'policy_updates': 492},
+                'stability': {'bootstrap': {'qualified': False}},
+                'history': [{'epoch': 1, 'training_probe': {
+                    'classification_loss': .356, 'predicted_positive_fraction': .516}}]}
+            raw = json.dumps(report)
+            (path / 'report.json').write_text(raw)
+            (path / 'stable.pt').write_bytes(b'existence is not checkpoint validation')
+            state = snapshot(path, 'agent')['agent_state']
+            self.assertEqual(state['policy_learning'], 'updates_recorded')
+            self.assertEqual(state['policy_updates'], 492)
+            self.assertTrue(state['latest_training_probe']['qualified'])
+            self.assertTrue(state['stable_checkpoint']['present'])
+            self.assertFalse(state['stable_checkpoint']['contents_verified'])
+            self.assertEqual(state['current_model_stability'], 'not_established')
+            self.assertEqual((path / 'report.json').read_text(), raw)
+
+    def test_later_failed_probe_is_separate_from_retained_recovery_file(self):
+        from unibrain_agent.training_monitor import agent_state
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / 'stable.pt').write_bytes(b'earlier checkpoint')
+            state = agent_state(path, {'config': {'coordination': 'taskforce'},
+                'stability': {'bootstrap': {'qualified': True}},
+                'history': [{'epoch': 1, 'training_probe': {
+                    'classification_loss': .3, 'predicted_positive_fraction': .5}},
+                    {'epoch': 2, 'training_probe': {
+                    'classification_loss': .3, 'predicted_positive_fraction': 1.}}]}, [])
+            self.assertEqual(state['latest_training_probe']['epoch'], 2)
+            self.assertFalse(state['latest_training_probe']['qualified'])
+            self.assertTrue(state['stable_checkpoint']['present'])
+            self.assertEqual(state['policy_learning'], 'unreported')
+
+    def test_checkpoint_existence_and_null_bootstrap_do_not_establish_qualification(self):
+        from unibrain_agent.training_monitor import agent_state
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / 'stable.pt').write_bytes(b'recovery file')
+            state = agent_state(path, {'coordination': {'mode': 'taskforce', 'policy_updates': 0},
+                                     'stability': {'bootstrap': None}}, [])
+            self.assertIsNone(state['latest_training_probe']['qualified'])
+            self.assertEqual(state['policy_learning'], 'no_updates_recorded')
+            self.assertIsNone(agent_state(path, {'config': {'coordination': 'none'}}, []))
+
+    def test_policy_counter_uses_latest_record_even_after_policy_reset(self):
+        from unibrain_agent.training_monitor import agent_state
+        with tempfile.TemporaryDirectory() as directory:
+            report = {'steps': 10, 'coordination': {'mode': 'taskforce', 'policy_updates': 8}}
+            state = agent_state(directory, report, [{'step': 11, 'gradient_policy': {'policy_updates': 0}}])
+            self.assertEqual(state['policy_updates'], 0)
+            self.assertEqual(state['policy_counter_source'], 'updates.jsonl')
+            state = agent_state(directory, report, [{'step': 9, 'gradient_policy': {'policy_updates': 3}}])
+            self.assertEqual(state['policy_updates'], 8)
+            self.assertEqual(state['policy_counter_source'], 'report.json')
+
+    def test_incomplete_probe_is_unknown_and_does_not_reuse_older_qualification(self):
+        from unibrain_agent.training_monitor import agent_state
+        with tempfile.TemporaryDirectory() as directory:
+            state = agent_state(directory, {'config': {'coordination': 'taskforce'},
+                'history': [{'epoch': 1, 'training_probe': {
+                    'classification_loss': .3, 'predicted_positive_fraction': .5}},
+                    {'epoch': 2, 'training_probe': {'classification_loss': float('nan')}}]}, [])
+            self.assertIsNone(state['latest_training_probe']['qualified'])
+            self.assertEqual(state['latest_training_probe']['epoch'], 2)
+            json.dumps(state, allow_nan=False)
+
     def test_advantage_reward_preserves_its_reference_without_private_metadata(self):
         from unibrain_agent.training_monitor import policy_record
         record = policy_record({'profile': 'unibrain_anchored',
