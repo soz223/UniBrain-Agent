@@ -173,8 +173,11 @@ def aggregate(rows):
     return result
 
 
-def snapshot(path):
+def snapshot(path, root=None):
     path = Path(path).resolve()
+    root = Path(root).resolve() if root is not None else path.parent
+    if root not in path.parents:
+        raise ValueError('Campaign must remain inside the trusted root')
     errors = []
     spec = read(path, errors)
     state = read(path.parent / 'campaign_status.json', errors)
@@ -182,20 +185,24 @@ def snapshot(path):
     rows = []
     for relative in spec.get('pairs', []):
         manifest = (path.parent / relative).resolve()
-        if path.parent not in manifest.parents:
-            raise ValueError('Pair manifest must remain inside its campaign')
+        if root not in manifest.parents:
+            raise ValueError('Pair manifest must remain inside the trusted root')
         pair = read(manifest, errors)
         queue = read(manifest.parent / 'queue.json', errors)
         if queue.get('error'):
             errors.append({'source': 'queue.json', 'kind': error_kind(queue['error'])})
         for job in pair.get('jobs', []):
+            if root not in Path(job['output']).resolve().parents:
+                raise ValueError('Run output must remain inside the trusted root')
             rows.append(run_snapshot(job, pair, queue, alive))
     if state.get('error'):
         errors.append({'source': 'campaign_status.json', 'kind': error_kind(state['error'])})
+    active_workers = sum(row['worker_alive'] is True for row in rows)
     status = ('complete' if rows and all(row['completed_fold'] for row in rows)
-              else 'running' if alive else 'inactive' if alive is False else 'liveness_unverified')
+              else 'running' if alive or active_workers else 'inactive' if alive is False else 'liveness_unverified')
     return {'checked_at': datetime.now(timezone.utc).isoformat(), 'status': status,
             'recorded_status': state.get('status'), 'scheduler_alive': alive, 'target_epochs': spec.get('epochs'),
+            'active_workers': active_workers,
             'excluded_datasets': sorted(spec.get('excluded', {})),
             'runs': rows, 'completed_fold_summary': aggregate(rows), 'errors': errors,
             'privacy': 'Aggregate metrics only; no subject identifiers, filesystem paths, or raw error text.'}
@@ -204,5 +211,6 @@ def snapshot(path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('campaign', type=Path)
+    parser.add_argument('--root', type=Path, help='Trusted common experiment root for lane manifests')
     args = parser.parse_args()
-    print(json.dumps(snapshot(args.campaign), indent=2, allow_nan=False))
+    print(json.dumps(snapshot(args.campaign, args.root), indent=2, allow_nan=False))

@@ -101,3 +101,33 @@ class CampaignStatusTests(unittest.TestCase):
                 result = snapshot(campaign)
             self.assertEqual(result['runs'][1]['status'], 'needs_attention')
             self.assertEqual(result['runs'][1]['errors'][0]['kind'], 'unreadable_or_invalid_json')
+
+    def test_lane_requires_an_explicit_common_root_and_still_rejects_escape(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            campaign, _ = self.fixture(root)
+            lane = root / 'lanes' / 'small'
+            lane.mkdir(parents=True)
+            path = lane / 'campaign.json'
+            spec = json.loads(campaign.read_text())
+            spec['pairs'] = ['../../hcp/round1/paired_manifest.json']
+            path.write_text(json.dumps(spec))
+            with self.assertRaisesRegex(ValueError, 'trusted root'):
+                snapshot(path)
+            with patch('scripts.campaign_status.process_matches', return_value=False):
+                self.assertEqual(len(snapshot(path, root)['runs']), 2)
+            spec['pairs'] = ['../../../outside.json']
+            path.write_text(json.dumps(spec))
+            with self.assertRaisesRegex(ValueError, 'trusted root'):
+                snapshot(path, root)
+
+    def test_aggregate_manifest_sees_workers_owned_by_another_scheduler(self):
+        with tempfile.TemporaryDirectory() as directory:
+            campaign, folder = self.fixture(Path(directory))
+            (folder / 'original').mkdir()
+            (folder / 'original' / 'supervisor.json').write_text('{"worker_pid":123}')
+            with patch('scripts.campaign_status.process_matches', side_effect=lambda pid, script, artifact: pid == 123):
+                result = snapshot(campaign)
+            self.assertFalse(result['scheduler_alive'])
+            self.assertEqual(result['active_workers'], 1)
+            self.assertEqual(result['status'], 'running')
