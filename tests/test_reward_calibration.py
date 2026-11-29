@@ -9,15 +9,63 @@ from unittest.mock import patch
 import torch
 from torch.nn import functional as F
 
-from scripts.calibrate_reward import calibrate, check_output, cpu_affine_constants, tensor_difference, tensor_leaves, validate_identity
+from scripts.calibrate_reward import calibrate, check_output, checkpoint_clip, clip_gradients, cpu_affine_constants, tensor_difference, tensor_leaves, validate_identity
 from tests.test_reward_numerics import SpatialFixture
 
 
 class RewardCalibrationTests(unittest.TestCase):
     def test_calibration_rejects_an_unmatched_clipping_contract(self):
         for limit in (0., .5, 2.):
-            with self.subTest(limit=limit), self.assertRaisesRegex(ValueError, 'norm-one'):
+            with self.subTest(limit=limit), self.assertRaisesRegex(ValueError, 'matching model clipping'):
                 validate_identity({'model_gradient_clip': limit}, Path('unused'), required_clip=1.)
+
+    def test_checkpoint_clip_retains_explicit_zero_and_rejects_invalid_values(self):
+        self.assertEqual(checkpoint_clip({}), 1.)
+        for limit in (0., .5, 2.):
+            self.assertEqual(checkpoint_clip({'model_gradient_clip': limit}), limit)
+        for limit in (None, True, -1., float('inf'), float('nan'), '0'):
+            with self.subTest(limit=limit), self.assertRaises(ValueError):
+                checkpoint_clip({'model_gradient_clip': limit})
+
+    def test_unclipped_calibration_keeps_real_gradient_and_restores_state(self):
+        model, optimizer, objective, score = self.fixture()
+        before = copy.deepcopy((model.state_dict(), optimizer.state_dict()))
+        with patch('torch.nn.utils.clip_grad_norm_', side_effect=AssertionError('Clipping disabled')):
+            result = calibrate(model, optimizer, objective, score, model_gradient_clip=0.)
+        self.assertEqual(result['gradient_clip'], 0.)
+        row = result['repetitions'][0]
+        for branch in row['branches'].values():
+            self.assertEqual(branch['gradient_norm_before_clip'], branch['gradient_norm_after_clip'])
+            self.assertEqual(branch['parameter_difference_from_backward']['max_abs'], 0)
+        self.assertEqual(row['null_action_reward']['float32'], 0)
+        self.assertEqual(tensor_difference(tensor_leaves(before), tensor_leaves(
+            (model.state_dict(), optimizer.state_dict())))['max_abs'], 0)
+
+    def test_disabling_clipping_still_rejects_nonfinite_gradients(self):
+        p = torch.nn.Parameter(torch.ones(2))
+        for value in (float('nan'), float('inf')):
+            p.grad = torch.full_like(p, value)
+            with self.assertRaisesRegex(ValueError, 'Nonfinite'):
+                clip_gradients([p], 0.)
+
+    def test_unclipped_production_primitive_matches_manual_optimizer_step(self):
+        from unibrain_agent.transfer_reward import step_against_reference
+        model, optimizer, objective, score = self.fixture()
+        observed = []
+        def reference(*args):
+            value = score()
+            observed.append(value)
+            return {'classification': torch.tensor(value['classification_loss'])}
+        def production(total):
+            with patch('unibrain_agent.transfer_reward.reference_losses', side_effect=reference):
+                step_against_reference(model, optimizer, total, None, None, model_gradient_clip=0.)
+            return observed[-2], observed[-1]
+        result = calibrate(model, optimizer, objective, score, production_step=production,
+                           model_gradient_clip=0.)
+        row = result['repetitions'][0]['production_primitive']
+        self.assertEqual(row['null_action_reward']['float32'], 0)
+        self.assertEqual(row['parameter_difference_from_manual_backward']['max_abs'], 0)
+        self.assertEqual(row['adam_difference_from_manual_backward']['max_abs'], 0)
 
     def fixture(self):
         from unibrain_agent.replacement_training import original_losses

@@ -1,0 +1,76 @@
+{
+  "checked_utc": "2026-11-29T23:29:38.130284+00:00",
+  "scope": "Matched epoch 1 descriptive telemetry; no causal attribution",
+  "runs": {
+    "old_agent": {
+      "updates": 646,
+      "fully_accepted": 518,
+      "partial": 19,
+      "rejected": 109,
+      "mean_weights": {
+        "extraction": 1.032360480181923,
+        "registration": 0.10079850347784355,
+        "segmentation": 0.9871313869548518,
+        "classification": 0.957972532211287
+      },
+      "mean_shares": {
+        "extraction": 0.37050420018172486,
+        "registration": 0.27906076054754825,
+        "segmentation": 0.231069018135868,
+        "classification": 0.119366014214815
+      },
+      "reward_positive_negative_zero": [
+        301,
+        332,
+        13
+      ],
+      "median_abs_reward": 1.141824759542942e-05,
+      "null_median_abs_reward": 5.130656063556671e-06,
+      "null_max_abs_reward": 0.0010050535202026367,
+      "policy_updates": 582,
+      "recorded_clipping_norm_count": 646,
+      "recorded_clipping_norm_median": 30.523873329162598,
+      "raw_gradient_norm_p95": {
+        "extraction": 21.73679485984178,
+        "registration": 57.04781908438166,
+        "segmentation": 47.41462137397443,
+        "classification": 2563.457081485496
+      }
+    },
+    "clipmatched_agent": {
+      "updates": 646,
+      "fully_accepted": 453,
+      "partial": 33,
+      "rejected": 160,
+      "mean_weights": {
+        "extraction": 1.0259755440460399,
+        "registration": 0.09932810036309694,
+        "segmentation": 0.9977334777391543,
+        "classification": 0.9809992698905046
+      },
+      "mean_shares": {
+        "extraction": 0.3462986507605842,
+        "registration": 0.2234708410183158,
+        "segmentation": 0.24874877587721997,
+        "classification": 0.18148173042933455
+      },
+      "reward_positive_negative_zero": [
+        297,
+        344,
+        5
+      ],
+      "median_abs_reward": 2.5412067770957947e-05,
+      "null_median_abs_reward": 1.67209655046463e-05,
+      "null_max_abs_reward": 0.0020678341388702393,
+      "policy_updates": 582,
+      "recorded_clipping_norm_count": 0,
+      "recorded_clipping_norm_median": null,
+      "raw_gradient_norm_p95": {
+        "extraction": 21.60601301252946,
+        "registration": 41.68335263344623,
+        "segmentation": 34.74074981879998,
+        "classification": 496.8602034327889
+      }
+    }
+  }
+}

@@ -98,3 +98,30 @@ validation gap or Agent performance to this effect. Augmentation, gradient
 auditing and actor processing are outside the primitive control, so it is not a
 complete trainer replay. The observations support measuring null controls before
 treating very small rewards as evidence that a coordination action helped.
+
+## Explicit clipping contract and new CPU control
+
+The calibrator now reads `model_gradient_clip` from the verified checkpoint and
+uses it for both manual optimizer branches and the pinned production primitive.
+Zero retains the finite-gradient check and leaves gradients unchanged. Legacy
+anchored checkpoints without the field retain their historical limit of one.
+The tool rejects an invalid value or a pinned primitive unable to reproduce that
+value. It does not provide a clipping override or rewrite checkpoint identity.
+Fifteen focused tests passed, including zero clipping, exact optimizer restoration,
+the production primitive, invalid values and nonfinite-gradient rejection.
+
+On November 29 at 23:41 UTC, one fixed training pair from the new HCP candidate's
+epoch 1 resume checkpoint completed this control on CPU. The full model contains
+271,483,811 parameters. Both the manual null action and direct production primitive
+returned zero reward in float32 and float64. Raw gradients, stored-gradient replay,
+updated parameters, Adam state and repeated reference outputs had zero measured
+differences. The [aggregate evidence](status/2026-11-29-reward-calibration-clip0-cpu.json)
+retains these differences and provenance while omitting case predictions.
+
+The run took 584.41 seconds with two CPU threads and peak resident memory
+26,151,784 KiB. CUDA was never initialized. A separately retained checkpoint was
+used, its checksum remained unchanged, and training continued on both GPUs.
+This verifies one CPU null control for explicit clipping zero. It neither
+reproduces CUDA execution nor explains the nonzero rejected-action rewards in
+the production trace. It also remains a primitive control rather than a full
+trainer replay including augmentation, gradient audits and actor execution.

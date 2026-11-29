@@ -1,5 +1,40 @@
 # HCP coordinator behavior after two epochs
 
+## Later clipping-matched candidate audit
+
+At 2026-11-29 23:29 UTC a separate read-only audit compared all 646 first-epoch
+updates from the historical and clipping-matched Agents. The
+[new aggregate record](status/2026-11-29-clipmatched-policy-epoch1.json) retains
+both groups and missing-field counts. Each group completed 582 policy updates.
+
+| Epoch 1 measurement | Historical Agent | Clipping-matched candidate |
+| :--- | ---: | ---: |
+| Fully accepted proposals | 518 / 646 | 453 / 646 |
+| Partly accepted proposals | 19 / 646 | 33 / 646 |
+| Rejected proposals | 109 / 646 | 160 / 646 |
+| Mean extraction coefficient | 1.032360 | 1.025976 |
+| Mean registration coefficient | 0.100799 | 0.099328 |
+| Mean segmentation coefficient | 0.987131 | 0.997733 |
+| Mean classification coefficient | 0.957973 | 0.980999 |
+| Median absolute reward | 0.00001142 | 0.00002541 |
+| Rejected-action median absolute reward | 0.00000513 | 0.00001672 |
+| Rejected-action maximum absolute reward | 0.00100505 | 0.00206783 |
+
+The candidate applies real coefficient changes and learns policies, but its null
+action discrepancies remain. Disabling model clipping has not removed that
+measurement uncertainty. Accepted and rejected updates involve different model
+states and subjects, so these summaries are not a matched noise experiment.
+The two Agents also follow different trajectories; their differences cannot
+isolate learning from exploration or state-dependent shielding.
+
+The candidate does not emit the old clipping-norm field because model clipping
+is disabled. This is recorded as zero observations and a null summary, not a
+gradient norm of zero. Raw per-task norms remain available. A separate diagnostic
+tool now reads the checkpoint clipping value and can test this exact configuration
+on an isolated copy; it does not change either running Agent.
+
+## Archived original two-epoch audit
+
 Observed November 29, 2026, 06:21 UTC. This read only review covers fold 1, with 646 updates per epoch for each method. It read 57,183,612 bytes of existing logs and saved only [aggregate statistics](status/2026-11-29-hcp-coordination-behavior.json). No model, checkpoint, participant prediction or test evaluation was used. The snapshot records the active `f10bbcf` implementation fingerprints.
 
 ## What the policy applied

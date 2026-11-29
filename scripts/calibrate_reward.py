@@ -4,6 +4,7 @@ import argparse
 import copy
 from contextlib import contextmanager
 import hashlib
+import inspect
 import json
 import math
 import os
@@ -125,7 +126,28 @@ def score_difference(left, right):
             'logits': tensor_difference([torch.tensor(left['logits'])], [torch.tensor(right['logits'])])}
 
 
-def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda value: None, production_step=None):
+def clip_gradients(params, limit):
+    import torch
+    if not math.isfinite(limit) or limit < 0:
+        raise ValueError('Model gradient clip must be finite and nonnegative')
+    if limit > 0:
+        return float(torch.nn.utils.clip_grad_norm_(params, limit, error_if_nonfinite=True))
+    norm = math.sqrt(sum(float(torch.linalg.vector_norm(p.grad, dtype=torch.float64)) ** 2
+                         for p in params if p.grad is not None))
+    if not math.isfinite(norm):
+        raise ValueError('Nonfinite model gradient')
+    return norm
+
+
+def checkpoint_clip(identity):
+    limit = identity.get('model_gradient_clip', 1.)
+    if type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0:
+        raise ValueError('Invalid checkpoint model gradient clip')
+    return float(limit)
+
+
+def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda value: None,
+              production_step=None, model_gradient_clip=1.):
     import torch
     params = [p for group in optimizer.param_groups for p in group['params']]
     initial_model = copy.deepcopy(model.state_dict())
@@ -175,7 +197,7 @@ def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda val
                 for param, grad in zip(trial_params, gradients):
                     param.grad = grad.detach().clone() if grad is not None else None
                 progress({'repeat': repeat + 1, 'phase': name})
-                norm = torch.nn.utils.clip_grad_norm_(trial_params, 1., error_if_nonfinite=True)
+                norm = clip_gradients(trial_params, model_gradient_clip)
                 clipped = [p.grad for p in trial_params]
                 post_norm = math.sqrt(sum(float(torch.linalg.vector_norm(g, dtype=torch.float64)) ** 2
                                           for g in clipped if g is not None))
@@ -217,7 +239,7 @@ def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda val
                 total = objective()
                 objective_value = float(total.detach())
                 total.backward(retain_graph=True)
-                norm = torch.nn.utils.clip_grad_norm_(params, 1., error_if_nonfinite=True)
+                norm = clip_gradients(params, model_gradient_clip)
                 clipped_difference = tensor_difference(reference_clipped, [p.grad for p in params])
                 baseline, actual = production_step(total)
                 del total
@@ -232,7 +254,7 @@ def calibrate(model, optimizer, objective, score, repeats=1, progress=lambda val
                         tensor_leaves(reference_optimizer['state']), tensor_leaves(optimizer.state_dict()['state']))}
             results.append(row)
         return {'scope': 'Isolated numerical diagnosis; no policy optimization or production update',
-                'residual': 0., 'gradient_clip': 1., 'repetitions': results}
+                'residual': 0., 'gradient_clip': model_gradient_clip, 'repetitions': results}
     finally:
         reset()
         for param, grad in zip(params, original_grads):
@@ -248,8 +270,8 @@ def check_output(args):
 
 
 def validate_identity(identity, code, required_clip=None):
-    if required_clip is not None and identity.get('model_gradient_clip', 1.) != required_clip:
-        raise ValueError('Reward calibration requires matching norm-one model clipping')
+    if required_clip is not None and checkpoint_clip(identity) != required_clip:
+        raise ValueError('Reward calibration requires matching model clipping')
     if (identity.get('method') != 'original' or identity.get('setting') != 'original'
             or identity.get('paper_original') is not True or identity.get('coordination') != 'taskforce'
             or identity.get('taskforce_gradient_normalization') != 'anchored'
@@ -301,7 +323,11 @@ def run(args):
     if payload.get('checkpoint_kind') != 'resume' or not payload.get('optimizer'):
         raise ValueError('A complete resume checkpoint with Adam state is required')
     identity = payload['identity']
-    validate_identity(identity, args.code, required_clip=1.)
+    model_gradient_clip = checkpoint_clip(identity)
+    validate_identity(identity, args.code, required_clip=model_gradient_clip)
+    supports_clip = 'model_gradient_clip' in inspect.signature(step_against_reference).parameters
+    if not supports_clip and model_gradient_clip != 1.:
+        raise ValueError('Pinned reference primitive cannot reproduce checkpoint clipping')
     if verify_original(args.source) != identity['source']:
         raise ValueError('Pinned upstream source differs from checkpoint')
     args.output.mkdir(parents=True, exist_ok=False)
@@ -365,7 +391,8 @@ def run(args):
         logits = []
         hook = model.register_forward_hook(lambda module, inputs, output: logits.append(output[-1].detach().cpu().tolist()))
         try:
-            before, after = step_against_reference(model, optimizer, total, reference, templates)
+            options = {'model_gradient_clip': model_gradient_clip} if supports_clip else {}
+            before, after = step_against_reference(model, optimizer, total, reference, templates, **options)
         finally:
             hook.remove()
         if len(logits) != 2:
@@ -374,15 +401,17 @@ def run(args):
                      for losses, values in zip((before, after), logits))
     if args.device == 'cpu':
         with cpu_affine_constants(upstream_model) as functions:
-            result = calibrate(model, optimizer, objective, score, args.repeats, progress, production_step)
+            result = calibrate(model, optimizer, objective, score, args.repeats, progress,
+                               production_step, model_gradient_clip)
         result['cpu_adaptation'] = {'functions': functions,
             'change': 'Allocate identical float32 affine identity constants on CPU in this process only',
             'scope': 'CPU diagnostic path; not native upstream CPU support or a CUDA noise explanation'}
     else:
-        result = calibrate(model, optimizer, objective, score, args.repeats, progress, production_step)
+        result = calibrate(model, optimizer, objective, score, args.repeats, progress,
+                           production_step, model_gradient_clip)
     if digest(args.checkpoint) != args.checkpoint_sha256:
         raise ValueError('Input checkpoint changed during calibration')
-    validate_identity(identity, args.code, required_clip=1.)
+    validate_identity(identity, args.code, required_clip=model_gradient_clip)
     if verify_original(args.source) != identity['source']:
         raise ValueError('Pinned upstream source changed during calibration')
     if args.device == 'cpu' and torch.cuda.is_initialized():
