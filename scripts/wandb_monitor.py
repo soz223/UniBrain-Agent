@@ -12,21 +12,22 @@ import wandb
 from wandb_metrics import read_batch
 
 
-def delta(command):
-    return subprocess.check_output(['ssh', '-S', str(Path.home() / '.ssh/unibrain_delta/master.sock'),
-        '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', 'szhao2@dt-login03.delta.ncsa.illinois.edu',
-        shlex.join(command)], text=True, timeout=60)
+def delta(command, spec):
+    options = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8']
+    if spec.get('ssh_socket'):
+        options.extend(['-S', str(Path(spec['ssh_socket']).expanduser())])
+    return subprocess.check_output([*options, spec['ssh_host'], shlex.join(command)], text=True, timeout=60)
 
 
 def gpu_stats(spec):
     query = ['nvidia-smi', '--query-gpu=utilization.gpu,memory.used,power.draw,temperature.gpu',
              '--format=csv,noheader,nounits']
     if spec.get('slurm_name'):
-        jobs = delta(['squeue', '--me', '--name', spec['slurm_name'], '-t', 'RUNNING', '-h', '-o', '%A']).split()
+        jobs = delta(['squeue', '--me', '--name', spec['slurm_name'], '-t', 'RUNNING', '-h', '-o', '%A'], spec).split()
         if len(jobs) != 1 or not jobs[0].isdigit():
             return {}
         output = delta(['srun', '--jobid='+jobs[0], '--overlap', '--immediate=3', '-N1', '-n1', '-c1',
-                        '--gpus-per-task=1', 'bash', '-c', 'exec "$@" -i "${CUDA_VISIBLE_DEVICES%%,*}"', 'bash', *query])
+                        '--gpus-per-task=1', 'bash', '-c', 'exec "$@" -i "${CUDA_VISIBLE_DEVICES%%,*}"', 'bash', *query], spec)
     else:
         folder = Path(spec['path'])
         state = folder / 'supervisor.json'
@@ -56,16 +57,18 @@ def monitor(spec, state):
     while True:
         if 'remote_reader' in spec:
             try:
-                batch = json.loads(delta(['python3',spec['remote_reader'],spec['path'],*map(str,cursor)]))
+                batch = json.loads(delta(['python3',spec['remote_reader'],spec['path'],*map(str,cursor)], spec))
             except (OSError, subprocess.SubprocessError):
                 time.sleep(60)
                 continue
         else:
             batch = read_batch(Path(spec['path']), *cursor)
         if batch['ready'] and run is None:
-            run = wandb.init(entity='soz223-lehigh-university', project='unibrain', name=spec['name'],
+            run = wandb.init(entity=spec.get('entity') or os.environ.get('WANDB_ENTITY'),
+                project=spec.get('project', 'unibrain'), group=spec.get('group'), name=spec['name'],
                 id=hashlib.sha256(spec['name'].encode()).hexdigest()[:16], resume='allow',
-                config={'dataset':spec['dataset'],'fold':1,'method':spec['method']},
+                config={'dataset':spec['dataset'],'fold':spec.get('fold', 1),'method':spec['method'],
+                        'data_version':spec.get('data_version')},
                 settings=wandb.Settings(x_disable_stats=True,disable_git=True,save_code=False,console='off'))
             for prefix, axis in [('train','optimizer_step'),('agent','optimizer_step'),('weight','optimizer_step'),
                                  ('val','epoch'),('probe','epoch'),('gpu','sample_time')]:
