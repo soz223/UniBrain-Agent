@@ -1,0 +1,21 @@
+{
+  "observed_at": "2026-11-29T21:56:50Z",
+  "training_candidate_commit": "d020b440608b831477731584fd7ecd2dfeb28b63",
+  "controller_commit": "c5b4fa9d07dc691db312f7043f923933b63d95a2",
+  "python_suite": {
+    "command": "python -m unittest discover -s tests -q",
+    "platform": "Windows",
+    "environment": "project .venv-upstream",
+    "tests": 630,
+    "skipped": 4,
+    "seconds": 387.186,
+    "status": "passed"
+  },
+  "frontend_suite": {
+    "command": "node --test tests/frontend.test.cjs tests/cycle_frontend.test.cjs tests/training_frontend.test.cjs tests/demo_backend.test.cjs tests/demo_connection.test.cjs",
+    "tests": 32,
+    "skipped": 0,
+    "status": "passed"
+  },
+  "scope": "Software checks. Full-model candidate GPU verification and sustained effectiveness require separate runtime evidence."
+}
