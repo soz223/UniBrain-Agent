@@ -1,6 +1,6 @@
 # Early curated-cohort training evidence
 
-Snapshot: 2026-11-29 06:17 UTC. These are full validation results from fold 1 of the approved `resample_v2_20261123` data. HCP has 646 training and 223 validation subjects; AOMIC has 556 training and 186 validation subjects. No test result is reported here. Each row represents one checkpoint, so these values are not five-fold means and have no fold SD.
+Snapshot: 2026-11-29 06:43 UTC. These are full validation results from fold 1 of the approved `resample_v2_20261123` data. HCP has 646 training and 223 validation subjects; AOMIC has 556 training and 186 validation subjects. No test result is reported here. Each row represents one checkpoint, so these values are not five-fold means and have no fold SD.
 
 Both arms retain the full UniBrain components, matched initialization and subject order. The Agent arm uses the existing anchored gradient coordinator. Training remains scheduled for 1000 epochs with patience 0. `budget_exhausted` at an epoch boundary means that arm yielded its scheduled time slice.
 
@@ -14,8 +14,12 @@ Both arms retain the full UniBrain components, matched initialization and subjec
 | HCP | Agent | 2 | 0.982308 | 0.892377 | 0.883745 | 0.458273 |
 | AOMIC | Original | 1 | 0.922738 | 0.795699 | 0.802270 | 0.470955 |
 | AOMIC | Agent | 1 | 0.918452 | 0.844086 | 0.845419 | 0.440841 |
+| AOMIC | Original | 2 | 0.971736 | 0.897849 | 0.896502 | 0.228088 |
+| AOMIC | Agent | 2 | 0.923781 | 0.827957 | 0.823468 | 0.644077 |
 
 The Agent's first-epoch AUC is slightly lower in both cohorts, while threshold-based accuracy is higher. In HCP epoch 2, the AUC difference is only 0.000243 in the Agent's favor; Original has higher accuracy and lower classification loss. The early results do not establish an overall Agent advantage or convergence.
+
+In AOMIC epoch 2, Original improves substantially while Agent improves only slightly in AUC and declines in accuracy. The matched AUC gap is 0.047956 in Original's favor. Both arms continue the scheduled training; these observations do not justify selecting a final method from two epochs.
 
 Training-probe AUC uses a fixed balanced sample of 64 training subjects. It is not a full-training-set AUC. The corresponding first-epoch values are HCP Original 0.992188, HCP Agent 0.989258, AOMIC Original 0.977539 and AOMIC Agent 0.940430.
 
@@ -29,8 +33,12 @@ Training-probe AUC uses a fixed balanced sample of 64 training subjects. It is n
 | HCP | Agent | 2 | 0.936217 | 0.345966 | 0.201147 | 0.925365 | 0.763847 |
 | AOMIC | Original | 1 | 0.963413 | 0.388115 | 0.397918 | 0.903943 | 0.860180 |
 | AOMIC | Agent | 1 | 0.966259 | 0.435831 | 0.522175 | 1.032980 | 0.919078 |
+| AOMIC | Original | 2 | 0.953930 | 0.426266 | 0.446825 | 0.953507 | 0.881606 |
+| AOMIC | Agent | 2 | 0.968865 | 0.423194 | 0.496824 | 1.041807 | 0.913151 |
 
 These scores compare predictions with processing-derived references. They do not measure agreement with manual annotations. HCP's first-epoch Agent improves brain and atlas Dice but lowers tissue Dice. AOMIC's first-epoch Agent improves all three Dice scores. Both HCP arms have lower atlas Dice in epoch 2; Agent's tissue and atlas Dice are then below Original.
+
+AOMIC's second-epoch Agent retains higher brain and atlas Dice and higher registration MI/CC, but slightly lower tissue Dice. Its classification deficit coexists with stronger results in several intermediate tasks, so the evaluation must retain all task metrics.
 
 ## Registration and segmentation diagnostics
 
@@ -46,6 +54,8 @@ Lower segmentation-objective loss does not imply better agreement with the subje
 At epoch 2, the diagnostic foreground-outside fraction is 0.039443 for Agent and 0.003582 for Original. Agent's lower segmentation-objective loss coincides with a smaller determinant, less target foreground and higher subject-foreground cross entropy. This is evidence of a task tradeoff or supervision-geometry problem requiring investigation, rather than evidence that lower loss alone establishes anatomical improvement.
 
 The approved builder defines `valid = (tissue > 0) | ~brain`. Consequently, positive tissue labels are valid by construction. A fresh check of nine previously audited subjects per cohort, 27 in total, found exact equality with that definition and zero invalid voxels carrying positive tissue labels. This is a construction argument plus sampled verification, not a new exhaustive scan of all 12,595 image volumes. Omitting an additional validity intersection from a diagnostic already restricted to `tissue > 0` cannot explain this discrepancy under that data contract.
+
+At AOMIC epoch 2, Original and Agent respectively have mean affine determinants 0.766744 and 0.599720, target foreground fractions 0.203878 and 0.159465, segmentation-objective losses 0.183770 and 0.128660, and subject-foreground cross entropies 1.299929 and 1.613008. The same lower-loss and smaller-target pattern therefore warrants tracking beyond HCP.
 
 ## Execution evidence
 

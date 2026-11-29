@@ -21,6 +21,10 @@ Every image array is 96 × 96 × 96. The input retains nonbrain tissue, but a so
 
 Brain, tissue and AAL references are processing-derived annotations. Tissue classes are 0 background or unannotated, 1 CSF, 2 GM and 3 WM. AAL retains the original noncontiguous 116-region vocabulary. The supplied templates contain the same vocabulary, with background as the additional value.
 
+The shared training templates use fixed public TemplateFlow MNI152NLin2009cAsym T1, brain-mask and tissue-probability images. `resample_v2_20261123/code/prepare_templates.py` computes their grid and intensity normalization from those public images only; it derives tissue labels by probability argmax. No cohort training, validation or test subject enters this template construction. Each cohort's `templates/resample_provenance.json` records the public URLs and source hashes, and all three cohorts have identical template-array hashes.
+
+The AAL spatial bridge uses public SPM Colin27 to public MNI152NLin6Asym registration, followed by the official TemplateFlow MNI6 to MNI2009c transform. The first bridge is recorded by `data_unibrain/hcp_rebuild_20261111/upgrade_template.py` and the shared `templates/template_provenance.json`; the current builder copies the resulting atlas and applies the second transform. The bridge does not fit a cohort-specific average. These fixed public templates are a preparation choice for the present experiments; equality with the original UniBrain repository's template bytes has not been established.
+
 Use each subject's `tissue_valid_mask.npy` when evaluating tissue predictions. Unannotated voxels inside the brain must not count as background. Training retains the original UniBrain transferred-template supervision; these reference masks do not introduce a new subject-level segmentation loss.
 
 ## Verification and boundaries
