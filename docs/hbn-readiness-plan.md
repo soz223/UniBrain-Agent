@@ -89,7 +89,21 @@ The private `subjects.jsonl` records brain-region raw/reference correlation, bra
 
 Visual inspection of three orthogonal central slices in six purpose-selected cases found clear spatial discrepancies in one matching-grid case with correlation 0.120 and in both grid-mismatch cases, whose correlations after header-based mapping were 0.138 and 0.110. Their reference-mask volume preservation and field-of-view coverage were still approximately one. Conversely, a matching-grid case with correlation 0.490 showed broadly coincident central-slice structures with prominent intensity differences; two controls near 0.900 also appeared broadly aligned in those slices. These observations support explicit registration review for spatial discrepancies and show why low correlation cannot serve as an automatic exclusion rule. They do not approve complete-volume or cohort-wide alignment. Images and subject mappings remain private.
 
-Three measured cases took 4.61, 4.82 and 6.43 seconds, with peak memory approximately 343 MiB. The four required image roles total approximately 99.1 GB across the cohort. Full pixel QC is expected to take about 2.5 to 3.5 hours on one CPU worker plus batch pauses. A separate three-case executable pilot completed successfully in 15.0 seconds. Full-cohort pixel QC was started separately; metadata completeness is not evidence that this longer audit has finished.
+Three measured cases took 4.61, 4.82 and 6.43 seconds, with peak memory approximately 343 MiB. The four required image roles total approximately 99.1 GB across the cohort. A separate three-case executable pilot completed successfully in 15.0 seconds.
+
+## Completed cohort pixel audit
+
+The full audit completed at 2026-11-29 08:07:13 UTC. All 1,719 selected raw/reference/brain/tissue image sets were read in 9,953.8 seconds, about 2 hours 46 minutes, using one CPU worker and batch pauses. There were no read or computation errors. All image sets passed finite-value, binary-mask and native tissue-code checks; every tissue volume contained the expected codes 0, 1, 2 and 3. Source images, annotations and training approval were unchanged. The [aggregate JSON](hbn-alignment-audit-20261129.json) records counts, distributions, timing and code fingerprints without participant identifiers.
+
+| Source-run provenance | Subjects | Raw/reference CC below 0.8 | Canonical-grid mismatch | Median brain-region CC |
+| :--- | ---: | ---: | ---: | ---: |
+| Unambiguous by available metadata | 1,618 | 28 | 0 | 0.893303 |
+| Unresolved run ambiguity | 101 | 55 | 2 | 0.698715 |
+| All selected subjects | 1,719 | 83 | 2 | 0.892410 |
+
+The 83 low-correlation cases constitute 4.83% of the cohort. Low correlation is more frequent in the unresolved group, 55/101 versus 28/1,618, but correlation alone does not establish the cause or justify exclusion. Both grid-mismatch cases also have low correlation. The private review list retains all 101 provenance-ambiguous cases plus the 28 additional low-correlation cases, including 46 ambiguous cases whose correlations exceed the threshold. No case is automatically approved or removed.
+
+The minimum reference-mask volume ratio and raw field-of-view coverage are both approximately 0.9998, and all tissue foreground lies inside the reference brain mask. Those favorable geometric coverage measures coexist with visually confirmed spatial discrepancies in selected cases. They cannot replace anatomical alignment checks. All subjects remain `alignment_approved=false` and `training_allowed=false`; the cohort still needs an explicitly chosen input version, reviewed alignment, AAL construction, a prepared master and audited folds.
 
 ## Measured cost and storage
 

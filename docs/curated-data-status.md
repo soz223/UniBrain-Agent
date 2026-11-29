@@ -45,7 +45,7 @@ AOMIC has no verified family metadata. Its subject split does not establish fami
 
 ## HBN preparation boundary
 
-All 13,752 selected HBN files have downloaded, approximately 227.1 GB. All 1,719 subject inventories and image headers have been checked, and their sex labels match the downloaded official phenotype metadata. Sampled pixel and registration probes have also been completed. Full-cohort pixel alignment QC is running separately. The download record still sets `training_allowed` to false; no approved master array or five-fold delivery exists. See the [executable HBN readiness plan](hbn-readiness-plan.md).
+All 13,752 selected HBN files have downloaded, approximately 227.1 GB. All 1,719 subject inventories and image headers have been checked, and their sex labels match the downloaded official phenotype metadata. Full pixel QC completed on 2026-11-29 at 08:07 UTC with zero read or computation errors. It found 83 cases below the heuristic raw/reference correlation threshold of 0.8 and two canonical-grid mismatches. Sampled visual and registration probes show why these flags require review instead of automatic exclusion. The download record still sets `training_allowed` to false; no approved master array or five-fold delivery exists. See the [executable HBN readiness plan](hbn-readiness-plan.md) and [aggregate audit](hbn-alignment-audit-20261129.json).
 
 Among the 1,719 selected subjects, 101 have an ambiguous raw run number in the derivative provenance. Reference-to-raw alignment must be reviewed before training. Native tissue codes GM=1, WM=2 and CSF=3 must be remapped to the project codes CSF=1, GM=2 and WM=3. These are preparation requirements, not reasons to silently exclude subjects.
 

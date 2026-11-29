@@ -1,0 +1,221 @@
+{
+  "checked_utc": "2026-11-29T08:07:56.112699+00:00",
+  "cohort": "HBN",
+  "source_version": "downloaded selected cohort, 2026-11-29 audit",
+  "training_allowed": false,
+  "alignment_approved": false,
+  "subjects": 1719,
+  "status_counts": {
+    "measured": 1636,
+    "review": 83
+  },
+  "review_reason_counts": {
+    "low_brain_region_correlation": 83,
+    "raw_reference_grid_mismatch": 2
+  },
+  "brain_cc": {
+    "n": 1719,
+    "min": 0.10972741986076748,
+    "p05": 0.8032975179534695,
+    "median": 0.8924104493887435,
+    "p95": 0.9378894347106981,
+    "max": 0.9559699731056974
+  },
+  "execution": {
+    "status": "complete",
+    "updated_utc": "2026-11-29T08:07:13.363282+00:00",
+    "completed": 1719,
+    "total": 1719,
+    "elapsed_seconds": 9953.796334279701,
+    "cpu_workers": 1,
+    "cpu_threads": 1,
+    "batch_size": 100,
+    "batch_pause_seconds": 30.0,
+    "source_files_modified": false,
+    "registration_fitted": false
+  },
+  "by_site": {
+    "CBIC": {
+      "subjects": 782,
+      "status_counts": {
+        "measured": 723,
+        "review": 59
+      },
+      "review_reason_counts": {
+        "low_brain_region_correlation": 59,
+        "raw_reference_grid_mismatch": 2
+      },
+      "brain_cc": {
+        "n": 782,
+        "min": 0.10972741986076748,
+        "p05": 0.5552433071495196,
+        "median": 0.9002316127146968,
+        "p95": 0.9258934371104259,
+        "max": 0.9392911161377081
+      }
+    },
+    "CUNY": {
+      "subjects": 197,
+      "status_counts": {
+        "review": 2,
+        "measured": 195
+      },
+      "review_reason_counts": {
+        "low_brain_region_correlation": 2
+      },
+      "brain_cc": {
+        "n": 197,
+        "min": 0.3278998679204784,
+        "p05": 0.8412187038076242,
+        "median": 0.891138003304299,
+        "p95": 0.9185461036306612,
+        "max": 0.9328668963959359
+      }
+    },
+    "RU": {
+      "subjects": 489,
+      "status_counts": {
+        "measured": 470,
+        "review": 19
+      },
+      "review_reason_counts": {
+        "low_brain_region_correlation": 19
+      },
+      "brain_cc": {
+        "n": 489,
+        "min": 0.6940098306184455,
+        "p05": 0.805857363403566,
+        "median": 0.856298522988611,
+        "p95": 0.8913975821827473,
+        "max": 0.9188253041257414
+      }
+    },
+    "SI": {
+      "subjects": 251,
+      "status_counts": {
+        "measured": 248,
+        "review": 3
+      },
+      "review_reason_counts": {
+        "low_brain_region_correlation": 3
+      },
+      "brain_cc": {
+        "n": 251,
+        "min": 0.7612736654744185,
+        "p05": 0.9027133598112813,
+        "median": 0.9337496289619197,
+        "p95": 0.9458486891806543,
+        "max": 0.9559699731056974
+      }
+    }
+  },
+  "by_source_run_ambiguity": {
+    "false": {
+      "subjects": 1618,
+      "status_counts": {
+        "measured": 1590,
+        "review": 28
+      },
+      "review_reason_counts": {
+        "low_brain_region_correlation": 28
+      },
+      "brain_cc": {
+        "n": 1618,
+        "min": 0.3278998679204784,
+        "p05": 0.8249817164443595,
+        "median": 0.8933033816197935,
+        "p95": 0.9380974612654164,
+        "max": 0.9559699731056974
+      }
+    },
+    "true": {
+      "subjects": 101,
+      "status_counts": {
+        "measured": 46,
+        "review": 55
+      },
+      "review_reason_counts": {
+        "low_brain_region_correlation": 55,
+        "raw_reference_grid_mismatch": 2
+      },
+      "brain_cc": {
+        "n": 101,
+        "min": 0.10972741986076748,
+        "p05": 0.15331439378021663,
+        "median": 0.6987149888229917,
+        "p95": 0.9234595817122971,
+        "max": 0.9317870224834911
+      }
+    }
+  },
+  "metrics": {
+    "reference_brain_volume_ml": {
+      "n": 1719,
+      "min": 734.5733747728514,
+      "p05": 1120.842567440309,
+      "median": 1339.047431969195,
+      "p95": 1551.3380545924272,
+      "max": 1848.7980697145633
+    },
+    "brain_volume_ratio": {
+      "n": 1719,
+      "min": 0.9998173276779087,
+      "p05": 1.0,
+      "median": 1.0,
+      "p95": 1.0,
+      "max": 1.0000004768384938
+    },
+    "brain_inside_raw_fov_fraction": {
+      "n": 1719,
+      "min": 0.9998191154938052,
+      "p05": 1.0,
+      "median": 1.0,
+      "p95": 1.0,
+      "max": 1.0
+    },
+    "raw_nonzero_fraction_within_reference_brain": {
+      "n": 1719,
+      "min": 0.992459242839169,
+      "p05": 0.9999930924466566,
+      "median": 1.0,
+      "p95": 1.0,
+      "max": 1.0
+    },
+    "tissue_foreground_inside_brain_fraction": {
+      "n": 1719,
+      "min": 1.0,
+      "p05": 1.0,
+      "median": 1.0,
+      "p95": 1.0,
+      "max": 1.0
+    },
+    "wall_seconds": {
+      "n": 1719,
+      "min": 1.8385495282709599,
+      "p05": 2.216090612858534,
+      "median": 4.273739183321595,
+      "p95": 11.795684376358986,
+      "max": 34.14980071038008
+    }
+  },
+  "review_threshold": {
+    "raw_reference_brain_cc_below": 0.8,
+    "correlation_stride": 5,
+    "automatic_exclusion": false
+  },
+  "scope": [
+    "All selected raw/reference/brain/tissue pixels were read; recorded source receipts were checked.",
+    "Image payload hashes were retained from receipts, not recomputed during this alignment audit.",
+    "Correlation is a sampled brain-region review measure, not an anatomical approval score.",
+    "Grid differences were mapped through headers only; no registration was fitted.",
+    "Mask volume preservation and field-of-view coverage do not establish anatomical correspondence.",
+    "Family isolation and temporal isolation remain unknown; no five-fold HBN package exists."
+  ],
+  "source_audit_code_sha256": "5b55488caffb3a6c6ea21b7c7d52fe5f604d99fd3484f5972f345fa830cf5335",
+  "alignment_audit_code_sha256": "bb0d2c3795520ce4654eaaadf9cda94dc928f69fce557b97e3e8811f5700cb4a",
+  "source_manifest_sha256": "891f347e628cbc94b2ab59a3e6a752508723cbe7a2021ee80bafb8cbc6b7581a",
+  "native_tissue_label_sets": {
+    "0,1,2,3": 1719
+  },
+  "private_subject_results_sha256": "2a64e90cbd795c8ddaf3b0dfc524e7a7bc7bd5a92f9ab6ef8169af5cd815a518"
+}
