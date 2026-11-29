@@ -76,6 +76,40 @@ class _Hashes:
             temporary.write_text(json.dumps(self.values), encoding="utf-8")
             temporary.replace(self.path)
 
+    def master(self, path, spans):
+        before = self.identity(path)
+        key = hashlib.sha256(str(path.resolve()).encode()).hexdigest()
+        saved = self.values.get(key, {})
+        ranges = [[start, stop] for start, stop, _ in spans]
+        if (os.name != "nt" and saved.get("identity") == before and checksum(saved.get("sha256"))
+                and saved.get("ranges") == ranges and len(saved.get("range_hashes", [])) == len(spans)
+                and all(checksum(value) for value in saved["range_hashes"])):
+            self.hits += 1
+            digest, observed = saved["sha256"], saved["range_hashes"]
+        else:
+            whole = hashlib.sha256()
+            parts = [hashlib.sha256() for _ in spans]
+            position, segment = 0, 0
+            with path.open("rb") as stream:
+                while block := stream.read(4 * 1024 * 1024):
+                    whole.update(block)
+                    end = position + len(block)
+                    while segment < len(spans) and spans[segment][1] <= position:
+                        segment += 1
+                    current = segment
+                    while current < len(spans) and spans[current][0] < end:
+                        start, stop, _ = spans[current]
+                        parts[current].update(block[max(start - position, 0):min(stop - position, len(block))])
+                        current += 1
+                    position = end
+            if before != self.identity(path):
+                raise ValueError("Prepared master changed while computing its fingerprint")
+            digest, observed = whole.hexdigest(), [part.hexdigest() for part in parts]
+            self.values[key] = {"identity": before, "sha256": digest, "ranges": ranges, "range_hashes": observed}
+        if any(value != expected for value, (_, _, expected) in zip(observed, spans)):
+            raise ValueError("Prepared master rows differ from their audited checksum")
+        return digest
+
 
 class IndexedArray:
     def __init__(self, master, indices):
@@ -253,9 +287,29 @@ def prepared_preflight(root, dataset, fold, cache_dir=None):
         validity_digest.update(json.dumps([sid, hashes.digest(path)], separators=(",", ":")).encode())
     data_hashes["tissue_validity_manifest"] = validity_digest.hexdigest()
     for name in ("DATASET_STATUS.json", "dataset.json", "delivery_check.json", "validation_report.json",
-                 "split_audit.json", "split_assignments.csv", "templates/resample_provenance.json", "unibrain_master.npy"):
+                 "split_audit.json", "split_assignments.csv", "templates/resample_provenance.json"):
         data_hashes[name] = hashes.digest(_inside(root, root / name))
     expected = validation.get("master_file_sha256")
+    spans = []
+    if validation.get("master_rows_sha256") is not None:
+        spans = [(master.offset, master.offset + master.nbytes, validation["master_rows_sha256"])]
+    elif validation.get("master_chunk_checksums") is not None:
+        position = 0
+        for chunk in validation["master_chunk_checksums"]:
+            start, stop = chunk.get("start"), chunk.get("stop")
+            if (type(start) is not int or type(stop) is not int or start != position or stop <= start or stop > count
+                    or chunk.get("rows") != stop - start):
+                raise ValueError("Prepared chunk checksums do not partition the master")
+            spans.append((master.offset + start * master.dtype.itemsize,
+                          master.offset + stop * master.dtype.itemsize, chunk.get("master_rows_sha256")))
+            position = stop
+        if position != count:
+            raise ValueError("Prepared chunk checksums omit master rows")
+    if any(not checksum(value) for _, _, value in spans):
+        raise ValueError("Prepared row checksum is missing or invalid")
+    if expected is None and not spans:
+        raise ValueError("Prepared data needs an audited file, row, or chunk checksum")
+    data_hashes["unibrain_master.npy"] = hashes.master(root / "unibrain_master.npy", spans)
     if expected is not None and (not checksum(expected) or data_hashes["unibrain_master.npy"] != expected):
         raise ValueError("Prepared master differs from its audited checksum")
     hashes.save()
@@ -267,6 +321,7 @@ def prepared_preflight(root, dataset, fold, cache_dir=None):
                        "prepared_version": info.get("version"), "array_hashes_verified": True},
             "master_integrity": {"file_sha256": data_hashes["unibrain_master.npy"],
                                  "matches_delivery_file_checksum": expected is not None,
+                                 "matches_delivery_row_checksums": bool(spans),
                                  "cache_hits": hashes.hits, "cache_enabled": os.name != "nt",
                                  "cache_identity": "path,size,mtime_ns,ctime_ns,inode,device"},
             "warnings": ["Brain-centered input preparation uses a source brain mask.",

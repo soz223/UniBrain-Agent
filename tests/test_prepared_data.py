@@ -56,7 +56,7 @@ class PreparedDataTests(unittest.TestCase):
                                    "selected_scans_per_subject": 1, "target_shape": list(self.shape), "version": "test"})
         self.write("delivery_check.json", {"status": "passed", "cohort": "hcp", "subjects": 10, "grouping": "family"})
         self.write("validation_report.json", {"status": "complete", "training_allowed": True, "checked": 10, "expected": 10,
-                                             "failed": [], "review": []})
+                                             "failed": [], "review": [], "master_file_sha256": prepared.file_hash(self.master)})
         self.write("split_audit.json", {"family_information_available": True})
         (self.root / "templates").mkdir()
         atlas = (np.arange(125) % 117).reshape(self.shape).astype("f4")
@@ -126,8 +126,8 @@ class PreparedDataTests(unittest.TestCase):
         data["raw_img_np"][0, 0, 0, 0] = .2
         data.flush()
         del data
-        third = self.audit()
-        self.assertNotEqual(first["data_hashes"]["unibrain_master.npy"], third["data_hashes"]["unibrain_master.npy"])
+        with self.assertRaisesRegex(ValueError, "audited checksum"):
+            self.audit()
         self.write("DATASET_RETIRED.json", {})
         with self.assertRaisesRegex(ValueError, "Retired dataset"):
             self.audit()
@@ -163,6 +163,35 @@ class PreparedDataTests(unittest.TestCase):
     def test_cache_must_not_write_into_data(self):
         with self.assertRaisesRegex(ValueError, "outside immutable data"):
             prepared.prepared_preflight(self.root, "hcp", 1, self.root / "cache")
+
+    def test_payload_and_chunk_audits_are_verified(self):
+        import hashlib
+        validation = json.loads((self.root / "validation_report.json").read_text())
+        validation.pop("master_file_sha256")
+        data = np.load(self.master, mmap_mode="r")
+        validation["master_rows_sha256"] = hashlib.sha256(data.tobytes()).hexdigest()
+        self.write("validation_report.json", validation)
+        self.assertTrue(self.audit()["master_integrity"]["matches_delivery_row_checksums"])
+        validation.pop("master_rows_sha256")
+        validation["master_chunk_checksums"] = [{"start": start, "stop": stop, "rows": stop-start,
+            "master_rows_sha256": hashlib.sha256(data[start:stop].tobytes()).hexdigest()}
+            for start, stop in ((0, 3), (3, 10))]
+        self.write("validation_report.json", validation)
+        self.assertTrue(self.audit()["master_integrity"]["matches_delivery_row_checksums"])
+        validation["master_chunk_checksums"][1]["master_rows_sha256"] = "0" * 64
+        self.write("validation_report.json", validation)
+        with self.assertRaisesRegex(ValueError, "master rows differ"):
+            self.audit()
+
+    def test_master_fingerprint_covers_multiple_read_blocks(self):
+        import hashlib
+        source = self.base / "large.bin"
+        content = bytes(range(256)) * 40000
+        source.write_bytes(content)
+        ranges = ((100, 5000000), (5000000, len(content)))
+        spans = [(start, stop, hashlib.sha256(content[start:stop]).hexdigest()) for start, stop in ranges]
+        digest = prepared._Hashes(None).master(source, spans)
+        self.assertEqual(digest, hashlib.sha256(content).hexdigest())
 
 
 if __name__ == "__main__":
