@@ -7,9 +7,11 @@ import os
 import signal
 import subprocess
 import time
+import uuid
 from pathlib import Path
 
 from .training_supervisor import atomic_json, gpu_available, option, read_json, supervise
+from .worker_lifecycle import GPUUnavailable, resource_wait, training_signature, worker_exit
 
 
 def budgets(steps_per_epoch, epochs):
@@ -18,16 +20,23 @@ def budgets(steps_per_epoch, epochs):
     return sorted(set([2] + [steps_per_epoch * epoch for epoch in range(1, epochs + 1)]))
 
 
-def run(spec, directory):
+def run(spec, directory, epoch_limit=None):
+    if epoch_limit is not None and (type(epoch_limit) is not int or not 1 <= epoch_limit <= spec['epochs']):
+        raise ValueError('Epoch limit must be between one and the configured total')
+    epochs = spec['epochs'] if epoch_limit is None else epoch_limit
     directory.mkdir(parents=True, exist_ok=True)
     jobs = spec['jobs']
-    if len(jobs) != 2 or len({job['output'] for job in jobs}) != 2:
+    if len(jobs) != 2 or len({Path(job['output']).resolve() for job in jobs}) != 2:
         raise ValueError('Two distinct experiment directories are required')
+    lock = directory / 'paired.lock'
+    fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    os.write(fd, str(os.getpid()).encode())
+    os.close(fd)
     stopping = []
     handlers = {sig: signal.signal(sig, lambda number, frame: stopping.append(number))
                 for sig in (signal.SIGINT, signal.SIGTERM)}
     try:
-        for limit in budgets(spec['steps_per_epoch'], spec['epochs']):
+        for limit in budgets(spec['steps_per_epoch'], epochs):
             for job in jobs:
                 if stopping:
                     atomic_json(directory / 'queue.json', {'status': 'stopped'})
@@ -52,27 +61,45 @@ def run(spec, directory):
                     while not stopping:
                         try:
                             gpu_available(job.get('environment', {}))
-                            break
-                        except RuntimeError:
-                            atomic_json(directory / 'queue.json', {'status': 'waiting_for_gpu', 'active': job['name']})
+                        except GPUUnavailable as error:
+                            atomic_json(directory / 'queue.json', {'status': 'waiting_for_gpu', 'active': job['name'],
+                                                                  'reason': str(error)})
                             time.sleep(5)
+                            continue
+                        with (directory / (job['name'] + '_initial.log')).open('ab', buffering=0) as log:
+                            log_offset = log.tell()
+                            before = training_signature(folder)
+                            attempt_id = uuid.uuid4().hex
+                            child = subprocess.Popen(current['command'], cwd=job['cwd'],
+                                env={**os.environ, **job.get('environment', {}), 'UNIBRAIN_WORKER_ATTEMPT': attempt_id},
+                                stdout=log, stderr=subprocess.STDOUT)
+                            atomic_json(directory / 'queue.json', {'status': 'running', 'active': job['name'],
+                                                                  'target_steps': limit, 'worker_pid': child.pid})
+                            requested_stop = None
+                            while child.poll() is None:
+                                if stopping and requested_stop is None:
+                                    child.terminate()
+                                    requested_stop = time.monotonic()
+                                if requested_stop is not None and time.monotonic() - requested_stop > 180:
+                                    child.kill()
+                                    child.wait()
+                                    raise RuntimeError('Initial worker did not checkpoint on termination: ' + job['name'])
+                                time.sleep(1)
+                            if stopping:
+                                break
+                            exit_record = worker_exit(log.name, log_offset, attempt_id)
+                            if resource_wait(child.returncode, exit_record, before, training_signature(folder)):
+                                atomic_json(directory / 'queue.json', {'status': 'waiting_for_gpu', 'active': job['name'],
+                                                                      'reason': exit_record.get('error')})
+                                time.sleep(5)
+                                continue
+                            if child.returncode:
+                                raise RuntimeError('Initial full-model check failed: ' + job['name'] + ': '
+                                                   + str(exit_record.get('error', child.returncode)))
+                            break
                     if stopping:
                         atomic_json(directory / 'queue.json', {'status': 'stopped'})
                         return
-                    with (directory / (job['name'] + '_initial.log')).open('ab') as log:
-                        child = subprocess.Popen(current['command'], cwd=job['cwd'],
-                            env={**os.environ, **job.get('environment', {})}, stdout=log, stderr=subprocess.STDOUT)
-                        signaled = False
-                        while child.poll() is None:
-                            if stopping and not signaled:
-                                child.terminate()
-                                signaled = True
-                            time.sleep(1)
-                        if stopping:
-                            atomic_json(directory / 'queue.json', {'status': 'stopped'})
-                            return
-                        if child.returncode:
-                            raise RuntimeError('Initial full-model check failed: ' + job['name'])
                 report = read_json(folder / 'report.json')
                 if report.get('status') not in ('budget_exhausted', 'complete') or report.get('steps', 0) < limit:
                     raise RuntimeError('Training did not reach its matched budget: ' + job['name'])
@@ -85,11 +112,13 @@ def run(spec, directory):
                 raise RuntimeError('Paired runs do not have identical initialized model states')
             atomic_json(directory / 'paired_acceptance.json', {'status': 'passed', 'matched_steps': limit,
                 'initial_state_sha256': hashes[0], 'test_evaluated': False})
-        atomic_json(directory / 'queue.json', {'status': 'complete'})
+        atomic_json(directory / 'queue.json', {'status': 'complete' if epochs == spec['epochs'] else 'waiting_for_turn',
+                                              'completed_epoch': epochs})
     except Exception as error:
         atomic_json(directory / 'queue.json', {'status': 'needs_attention', 'error': str(error)})
         raise
     finally:
+        lock.unlink(missing_ok=True)
         for sig, handler in handlers.items():
             signal.signal(sig, handler)
 

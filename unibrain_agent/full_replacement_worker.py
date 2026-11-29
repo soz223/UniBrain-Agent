@@ -9,6 +9,7 @@ import traceback
 from pathlib import Path
 
 from .full_replacement import AdapterFailure, write_json
+from .worker_lifecycle import GPUUnavailable
 
 
 def available_gpu(index):
@@ -26,7 +27,7 @@ def available_gpu(index):
         if os.name != "nt" or any(word in fields[2].lower() for word in ("python", "train", "torch", "jupyter")):
             occupied.append({"pid": fields[1], "name": fields[2]})
     if occupied or int(free.strip()) < 4500:
-        raise RuntimeError("Selected GPU is occupied or has less than 4500 MiB free")
+        raise GPUUnavailable("Selected GPU is occupied or has less than 4500 MiB free")
     return {"index": index, "uuid": uuid.strip(), "free_mib": int(free),
             "scope": "No compute clients on Linux; no detected training clients on Windows WDDM"}
 

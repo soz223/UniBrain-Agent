@@ -6,8 +6,11 @@ import os
 import signal
 import subprocess
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
+from .worker_lifecycle import GPUUnavailable, resource_wait, training_signature, worker_exit
 
 
 def read_json(path):
@@ -95,7 +98,9 @@ def gpu_available(environment):
                             check=True, capture_output=True, text=True, timeout=15)
     memory, utilization = (int(value.strip()) for value in result.stdout.strip().split(","))
     if memory > 256 or utilization > 10:
-        raise RuntimeError("Selected GPU is occupied; no worker launched")
+        raise GPUUnavailable("Selected GPU is occupied; no worker launched")
+    from .full_replacement_worker import available_gpu
+    available_gpu(device)
 
 
 def supervise(spec):
@@ -145,8 +150,8 @@ def supervise(spec):
                 break
             try:
                 gpu_available(spec.get("environment", {}))
-            except RuntimeError:
-                publish("waiting_for_gpu")
+            except GPUUnavailable as error:
+                publish("waiting_for_gpu", reason=str(error))
                 time.sleep(5)
                 continue
             launch = worker_command(command, remaining)
@@ -154,7 +159,11 @@ def supervise(spec):
             if state["restarts"]:
                 launch = option(launch, "--resume", state.get("resume_path", folder / "last.pt"))
             with (folder / "supervised_worker.log").open("ab", buffering=0) as log:
-                child = subprocess.Popen(launch, cwd=spec["cwd"], env={**os.environ, **spec.get("environment", {})},
+                log_offset = log.tell()
+                before = training_signature(folder)
+                attempt_id = uuid.uuid4().hex
+                child = subprocess.Popen(launch, cwd=spec["cwd"], env={**os.environ, **spec.get("environment", {}),
+                                         "UNIBRAIN_WORKER_ATTEMPT": attempt_id},
                                          stdout=log, stderr=subprocess.STDOUT)
                 event("launch", pid=child.pid, restart=state["restarts"])
                 publish("running", worker_pid=child.pid)
@@ -191,6 +200,20 @@ def supervise(spec):
                         event("validation_review", epoch=epoch, warnings=diagnosis["warnings"])
                     time.sleep(5)
                 report = read_json(folder / "report.json")
+                exit_record = worker_exit(log.name, log_offset, attempt_id)
+                waiting = resource_wait(child.returncode, exit_record, before, training_signature(folder))
+                if waiting:
+                    event("gpu_wait", pid=child.pid, returncode=child.returncode, details=exit_record)
+                    if stopped or (seconds is not None and time.monotonic() - started >= seconds):
+                        publish("stopped" if stopped else "budget_exhausted")
+                        break
+                    publish("waiting_for_gpu", reason=exit_record.get("error"), worker_pid=None)
+                    time.sleep(5)
+                    continue
+                if exit_record.get("error"):
+                    report = {**report, "error": exit_record["error"]}
+                elif child.returncode not in (0, -9) and not report.get("error"):
+                    report = {**report, "error": exit_record.get("error") or f"Worker exited with code {child.returncode}"}
                 reason = retry_reason(child.returncode, report, folder / "last.pt", was_stalled)
                 diagnosis = diagnose(folder, report, spec.get("targets", {}), child.returncode, was_stalled)
                 if report.get("steps", 0) >= attempt_step + 100:
@@ -218,7 +241,7 @@ def supervise(spec):
                     reason = "checkpoint_replay_to_verify_gradient_failure"
                 if diagnosis["kind"] == "gradient_path_failure":
                     state["last_gradient_failure"] = failure_key
-                event("worker_exit", code=child.returncode, reason=reason, report_status=report.get("status"))
+                event("worker_exit", code=child.returncode, reason=reason, report_status=report.get("status"), details=exit_record)
                 if stopped or (seconds is not None and time.monotonic() - started >= seconds):
                     publish("stopped" if stopped else "budget_exhausted")
                     break
@@ -231,6 +254,8 @@ def supervise(spec):
                         else "budget_exhausted" if child.returncode == 0 and report.get("status") == "budget_exhausted"
                         else "needs_attention", error=report.get("error"), returncode=child.returncode)
                 break
+        if stopped and state["status"] != "stopped":
+            publish("stopped")
     except Exception as error:
         publish("needs_attention", error=str(error))
         raise
