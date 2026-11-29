@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 17:59 EST (22:59 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 18:26 EST (23:26 UTC). Runtime facts below are dated observations.
 
 ## Current state
 
@@ -17,19 +17,22 @@ campaign stopped. A replacement controller now trains a separately recorded HCP
 Agent candidate and rotates with the existing AOMIC experiment. HCP Original is
 waiting after epoch 15 while the new candidate catches up; its existing results
 remain the matched reference. AOMIC Original completed epoch 17; its Agent saved
-a complete continuation checkpoint at step 8928 during epoch 17 and resumed to
-step 8967 on the next turn. ABCD Original is training epoch 4 on the second GPU; ABCD Agent completed
+a complete continuation checkpoint at step 8928 during epoch 17 and has since
+completed that epoch at step 9452. The controller then resumed HCP's candidate
+from step 646 into epoch 2, reaching step 669 with 605 policy updates and valid
+gradients. ABCD Original is training epoch 4 on the second GPU; ABCD Agent completed
 epoch 3. Old data, logs and
 checkpoints are retained. The recorded Delta ControlMaster socket was absent;
 no current Delta result is claimed.
 
 The latest matched complete validation results in the
-[recovery snapshot](docs/status/2026-11-29-curated-recovery-snapshot.json) are:
+[recovery snapshot](docs/status/2026-11-29-curated-recovery-snapshot.json) and
+[epoch rotation record](docs/status/2026-11-29-epoch-rotation.json) are:
 
 | Cohort | Matched epoch | Original AUC | Agent AUC | Original ACC | Agent ACC |
 |:--|--:|--:|--:|--:|--:|
 | HCP | 14 | 0.985392 | 0.959341 | 0.825112 | 0.547085 |
-| AOMIC | 16 | 0.994324 | 0.925518 | 0.951613 | 0.833333 |
+| AOMIC | 17 | 0.993977 | 0.937333 | 0.967742 | 0.844086 |
 | ABCD | 3 | 0.929968 | 0.857413 | 0.852601 | 0.752890 |
 
 These are full fold 1 validation results, not five-fold estimates or test scores.

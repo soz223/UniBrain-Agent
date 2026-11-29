@@ -1,6 +1,6 @@
 # Curated training recovery
 
-Updated 2026-11-29 22:59 UTC. These are execution observations and provisional
+Updated 2026-11-29 23:26 UTC. These are execution observations and provisional
 fold 1 results. No test set has been evaluated. The
 [aggregate snapshot](status/2026-11-29-curated-recovery-snapshot.json) retains full
 validation histories and compact latest-update evidence for these observations.
@@ -26,6 +26,28 @@ retained. Both arms have the same initial model SHA256:
 The candidate also contains a stable-checkpoint qualification repair. It is an
 engineering candidate, not a clean one-factor causal ablation. The original
 training release and existing Original checkpoints remain unchanged.
+
+## Verified return to the next HCP epoch
+
+At 23:26 UTC the controller had completed two turns. AOMIC Agent completed its
+remaining epoch 17 updates and all 186 validation subjects, with AUC 0.937333 and
+accuracy 0.844086. The controller then loaded the HCP candidate's step 646
+checkpoint, restored all 646 committed update records without discarding bytes,
+and continued to step 669 in epoch 2. Its policy counter advanced from 582 to 605.
+Required classification gradients remained finite and nonzero, and sampled
+parameters changed in all five trainable module groups. The
+[rotation evidence](status/2026-11-29-epoch-rotation.json) records this actual
+continuation. This establishes a full scheduling and checkpoint-resume cycle;
+it does not establish stability through the later epochs where the old Agent failed.
+
+The [operational audit](status/2026-11-29-operational-audit.json) also verifies
+the approved dataset registry, 30 original campaign job configurations with
+1000-epoch targets and patience 0, the new variant groups, preserved checkpoint,
+and exact equality of all 204 downloaded candidate model tensors. Latest code
+commit `ec2bca8` passed all three GitHub Core check jobs and frontend publishing.
+The transfer tool additionally recognizes variant and pair leases between worker
+turns; its 22 focused campaign tests passed, and live read-only inspection found
+the real controller leases. No running trainer was changed by that tooling fix.
 
 ## First complete epoch and actual continuation
 

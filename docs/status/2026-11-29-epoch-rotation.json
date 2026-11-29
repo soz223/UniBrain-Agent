@@ -1,0 +1,100 @@
+{
+  "checked_utc": "2026-11-29T23:26:41.516050+00:00",
+  "controller": {
+    "status": "running",
+    "turns": 2,
+    "cursor": 0,
+    "active_group": "hcp_agent_clipmatched_v2",
+    "quarantined_count": 0
+  },
+  "hcp_resume": {
+    "checkpoint_step": 646,
+    "committed_updates_restored": 646,
+    "archived_uncommitted_bytes": 0
+  },
+  "hcp_update": {
+    "step": 669,
+    "epoch": 2,
+    "policy_updates": 605,
+    "model_gradient_clip": 0.0,
+    "classification_gradients": {
+      "ext_net": {
+        "finite": true,
+        "nonzero": true
+      },
+      "reg_net": {
+        "finite": true,
+        "nonzero": true
+      },
+      "feature_net": {
+        "finite": true,
+        "nonzero": true
+      },
+      "gnn_pred": {
+        "finite": true,
+        "nonzero": true
+      }
+    },
+    "parameter_changes": {
+      "ext_net": true,
+      "reg_net": true,
+      "seg_net": true,
+      "feature_net": true,
+      "gnn_pred": true
+    }
+  },
+  "aomic": {
+    "status": "budget_exhausted",
+    "steps": 9452,
+    "last_history": {
+      "epoch": 17,
+      "validation": {
+        "accuracy": 0.8440860215053764,
+        "balanced_accuracy": 0.8384686667438896,
+        "macro_f1": 0.8396313364055299,
+        "auc": 0.9373334877794509,
+        "sensitivity": 0.7078651685393258,
+        "specificity": 0.9690721649484536,
+        "probability_mean": 0.35323996943837593,
+        "probability_std": 0.4665770223552516,
+        "predicted_positive_fraction": 0.3548387096774194,
+        "label_positive_fraction": 0.478494623655914,
+        "brain_dice": 0.9835945733131901,
+        "tissue_dice": 0.32604809217555547,
+        "atlas_dice": 0.2588702975421823,
+        "registration_dice": 0.32381497195331,
+        "reference_loss": 1.7975774974592271,
+        "brain_jaccard": 0.967729369799296,
+        "tissue_jaccard": 0.20781450950971214,
+        "atlas_jaccard": 0.16061266451593367,
+        "registration_mi": 0.8935043041780374,
+        "registration_cc": 0.7758274145664708,
+        "extraction_loss": 0.624971079890446,
+        "registration_loss": 0.224172519740238,
+        "segmentation_loss": 0.050439278565106854,
+        "classification_loss": 1.0997498875390908,
+        "diagnostic_target_subject_dice": 0.3179599299866666,
+        "diagnostic_target_foreground_fraction": 0.11355178903347703,
+        "diagnostic_subject_foreground_ce": 5.8011655205039565,
+        "diagnostic_foreground_outside_fraction": 0.0378203472392934,
+        "diagnostic_affine_determinant": 0.42693177538533367,
+        "diagnostic_tissue_1_dice": 0.09673237594305187,
+        "diagnostic_tissue_2_dice": 0.36720583772146576,
+        "diagnostic_tissue_3_dice": 0.5142060648049077
+      },
+      "training_probe": {
+        "accuracy": 0.953125,
+        "balanced_accuracy": 0.953125,
+        "macro_f1": 0.9530217763640813,
+        "auc": 1.0,
+        "sensitivity": 0.90625,
+        "specificity": 1.0,
+        "probability_mean": 0.4499361205192516,
+        "probability_std": 0.4830827659518888,
+        "predicted_positive_fraction": 0.453125,
+        "label_positive_fraction": 0.5,
+        "classification_loss": 0.12848245890494692
+      }
+    }
+  }
+}

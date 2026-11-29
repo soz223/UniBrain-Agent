@@ -1,0 +1,79 @@
+{
+  "checked_utc": "2026-11-29T23:14:34.874466+00:00",
+  "datasets": {
+    "hcp": {
+      "subjects": 1113,
+      "training_allowed": true,
+      "status": "complete"
+    },
+    "abcd": {
+      "subjects": 10554,
+      "training_allowed": true,
+      "status": "complete"
+    },
+    "aomic": {
+      "subjects": 928,
+      "training_allowed": true,
+      "status": "complete"
+    },
+    "abide": {
+      "subjects": null,
+      "training_allowed": false,
+      "status": "awaiting_replacement_sources"
+    },
+    "adhd": {
+      "subjects": null,
+      "training_allowed": false,
+      "status": "awaiting_replacement_sources"
+    }
+  },
+  "original_campaign_job_count": 30,
+  "all_targets_1000": true,
+  "patience_values": [
+    "0"
+  ],
+  "all_gradient_checks": true,
+  "variant_groups": [
+    {
+      "name": "hcp_agent_clipmatched_v2",
+      "pairs": 5
+    },
+    {
+      "name": "aomic_curated_v2",
+      "pairs": 5
+    }
+  ],
+  "service": [
+    "Restart=no",
+    "RuntimeMaxUSec=infinity",
+    "MainPID=1658811",
+    "ActiveState=active"
+  ],
+  "latest_export": {
+    "checked_utc": "2026-11-29T23:09:39.260431+00:00",
+    "tensor_count": 204,
+    "all_tensors_exact": true,
+    "model_gradient_clip": 0.0,
+    "source_checkpoint_sha256": "f0c69fd93184e03f59c437f2cf3c43ae7724f9643ce660f9fb137da1787901a2",
+    "cuda_initialized": false,
+    "manifest_sha256": "a818ceaa17db59e9941dabd0635101ac98ec6e8efcb87ed5fffbfd9723d6b2b1",
+    "scope": "Exact downloaded tensor comparison, not a new inference or convergence test"
+  },
+  "hf_download": {
+    "revision": "ef4cda331309ea156d2355cb3d39c6043f6f5820",
+    "manifest_sha256": "a818ceaa17db59e9941dabd0635101ac98ec6e8efcb87ed5fffbfd9723d6b2b1",
+    "status": "verified"
+  },
+  "hf_card": {
+    "checked_at": "2026-11-29T23:05:49.131224+00:00",
+    "repo_id": "fadefade/UniBrain-Agent",
+    "private": true,
+    "previous_revision": "ef4cda331309ea156d2355cb3d39c6043f6f5820",
+    "card_revision": "bd2c3fc4be45f164188c12d1a9a788e76e835766",
+    "readback_exact": true,
+    "manifest_sha256": "a818ceaa17db59e9941dabd0635101ac98ec6e8efcb87ed5fffbfd9723d6b2b1",
+    "model_gradient_clip": 0.0,
+    "export_revision": "ef4cda331309ea156d2355cb3d39c6043f6f5820"
+  },
+  "retained_aomic_checkpoint": true
+}
