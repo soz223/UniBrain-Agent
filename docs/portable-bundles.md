@@ -72,6 +72,12 @@ labeled `diagnostic`; missing provenance is `unverified_scope`.
 validation split. It does not mean training converged, all folds finished or test
 performance was established. Exported weights must match the report's dataset,
 fold and model configuration.
+When the training report explicitly records `config.model_gradient_clip`, the
+export retains that numeric value: zero disables model gradient clipping, while a
+positive value is the global L2 norm limit. Weight exports and continuation
+snapshots require agreement with the checkpoint identity. A missing or null field
+in an older export means the setting was not recorded; it does not imply zero or
+one. The exporter never infers it from the coordinator name.
 New exports use bundle schema 2. Earlier private snapshots can still be verified
 and restored, but model exports without the schema 2 experiment contract must be
 regenerated before upload.

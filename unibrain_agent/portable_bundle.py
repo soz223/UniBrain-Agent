@@ -50,8 +50,11 @@ def validate_experiment(value):
         "evaluation_limit_recorded", "partial_eval", "bounded_training", "scope", "split_counts",
         "expected_validation_count", "validation_count_source", "reference_labels",
     }
-    if set(value) != required:
+    if not required <= set(value) or set(value) - required - {"model_gradient_clip"}:
         raise ValueError("Unsupported experiment metadata fields")
+    clip = value.get("model_gradient_clip")
+    if clip is not None and (type(clip) not in (int, float) or not math.isfinite(clip) or clip < 0):
+        raise ValueError("Invalid experiment model_gradient_clip")
     for name, options in EXPERIMENT_ENUMS.items():
         if value[name] is not None and value[name] not in options:
             raise ValueError("Unsupported experiment " + name)
@@ -123,6 +126,8 @@ def experiment_contract(report):
         "validation_count_source": "config_and_audited_split" if known else "not_recorded",
         "reference_labels": "not_verified_as_manual",
     }
+    if "model_gradient_clip" in config:
+        result["model_gradient_clip"] = config["model_gradient_clip"]
     return validate_experiment(result)
 
 
@@ -241,6 +246,10 @@ def verify_checkpoint_experiment(state, experiment):
         recorded = experiment[name]
         if recorded is not None and identity.get(name, defaults.get(name)) != recorded:
             raise ValueError("Checkpoint and report experiment differ: " + name)
+    clip = identity.get("model_gradient_clip")
+    if (clip is not None and (type(clip) not in (int, float) or not math.isfinite(clip) or clip < 0)
+            or clip != experiment.get("model_gradient_clip")):
+        raise ValueError("Checkpoint and report experiment differ: model_gradient_clip")
 
 
 def export_weights(checkpoint, destination, code, experiment):

@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 
 from unibrain_agent.portable_bundle import (
     checksum, code_provenance, download_bundle, experiment_contract, export_bundle, restore_bundle, safe_relative,
-    upload_bundle, validate_experiment, verify_bundle, write_json,
+    upload_bundle, validate_experiment, verify_bundle, verify_checkpoint_experiment, write_json,
 )
 
 
@@ -88,6 +88,69 @@ class PortableBundleTests(unittest.TestCase):
         self.assertEqual(unknown["scope"], "unverified_scope")
         self.assertIsNone(unknown["partial_eval"])
         self.assertIsNone(unknown["expected_validation_count"])
+
+    def test_explicit_gradient_clip_is_preserved_without_legacy_inference(self):
+        report = self.configured_report()
+        self.assertNotIn("model_gradient_clip", experiment_contract(report))
+        for clip in (None, 0, 0.5, 1.0):
+            with self.subTest(clip=clip):
+                report["config"]["model_gradient_clip"] = clip
+                self.assertEqual(experiment_contract(report)["model_gradient_clip"], clip)
+
+    def test_gradient_clip_rejects_invalid_or_private_values(self):
+        report = self.configured_report()
+        for clip in (True, False, -1, float("inf"), float("nan"), "1", "/private/subject", {}):
+            with self.subTest(clip=clip), self.assertRaisesRegex(ValueError, "model_gradient_clip"):
+                report["config"]["model_gradient_clip"] = clip
+                experiment_contract(report)
+
+    def test_checkpoint_clipping_requires_matching_explicit_provenance(self):
+        experiment = experiment_contract(self.configured_report())
+        identity = {name: experiment[name] for name in (
+            "dataset", "fold", "method", "coordination", "paper_original",
+            "registration_normalization", "template_normalization")}
+        verify_checkpoint_experiment({"identity": identity}, experiment)
+        verify_checkpoint_experiment({"identity": {**identity, "model_gradient_clip": 0}},
+                                     {**experiment, "model_gradient_clip": 0.0})
+        for recorded, saved in ((0, 1), (None, 0), (0, None), (0, False), (1, float("nan"))):
+            with self.subTest(recorded=recorded, saved=saved):
+                configured = {**experiment, "model_gradient_clip": recorded}
+                checkpoint = {"identity": {**identity, "model_gradient_clip": saved}}
+                with self.assertRaisesRegex(ValueError, "model_gradient_clip"):
+                    verify_checkpoint_experiment(checkpoint, configured)
+
+    def test_export_manifest_retains_disabled_gradient_clip(self):
+        report = self.configured_report()
+        report["config"]["model_gradient_clip"] = 0.0
+        (self.run / "report.json").write_text(json.dumps(report), encoding="utf-8")
+        bundle = self.export()
+        self.assertEqual(verify_bundle(bundle)["experiment"]["model_gradient_clip"], 0.0)
+        self.assertFalse(upload_bundle(bundle, "owner/model")["executed"])
+        manifest = json.loads((bundle / "bundle.json").read_text())
+        del manifest["experiment"]["model_gradient_clip"]
+        write_json(bundle / "bundle.json", manifest)
+        self.assertNotIn("model_gradient_clip", verify_bundle(bundle)["experiment"])
+        self.assertFalse(upload_bundle(bundle, "owner/model")["executed"])
+
+    @unittest.skipUnless(importlib.util.find_spec("safetensors"), "Optional safetensors dependency")
+    def test_weights_export_preserves_checkpoint_clipping_contract(self):
+        import torch
+        report = self.configured_report()
+        report["config"]["model_gradient_clip"] = 0.0
+        identity = {name: report["config"][name] for name in (
+            "dataset", "fold", "method", "coordination", "paper_original",
+            "registration_normalization", "template_normalization", "model_gradient_clip")}
+        torch.save({"model": {"layer.weight": torch.ones(2)}, "identity": {**self.identity, **identity}},
+                   self.run / "last.pt")
+        report["config"]["model_gradient_clip"] = 1.0
+        (self.run / "report.json").write_text(json.dumps(report), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "model_gradient_clip"):
+            self.export(checkpoint="last.pt")
+        self.assertFalse((self.root / "bundle").exists())
+        report["config"]["model_gradient_clip"] = 0.0
+        (self.run / "report.json").write_text(json.dumps(report), encoding="utf-8")
+        bundle = self.export(checkpoint="last.pt")
+        self.assertEqual(verify_bundle(bundle)["experiment"]["model_gradient_clip"], 0.0)
 
     def test_legacy_integer_and_prepared_dict_counts_are_supported(self):
         report = self.configured_report()
