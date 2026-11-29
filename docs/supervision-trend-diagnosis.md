@@ -50,6 +50,29 @@ python scripts/review_training_diagnosis.py --report DIAGNOSTICS/supervision.jso
 
 Use `--backend configured` for the configured language model review. The deterministic rules mode is explicitly identified. Both modes receive aggregate diagnostics and verified evidence identifiers. Put outputs outside the source run directories. The utility rejects existing output files and output locations inside those directories.
 
+## Continuous independent observation
+
+The portable `monitor_supervision.py` process watches the campaign master manifest or a lane manifest. It uses Python's standard library and deterministic rules. It does not import PyTorch or a model provider. It reads the manifest and saved report aggregates, skips JSON values for test predictions without decoding them, and never opens images, checkpoints or optimizer state. The review records `backend: rules`, zero LLM calls, `advisory_only: true` and `never_mutates_training: true`.
+
+Run one sweep before starting the persistent process:
+
+```text
+python scripts/monitor_supervision.py EXPERIMENTS/campaign.json --root EXPERIMENTS --output MAINTENANCE/supervision --once
+python scripts/monitor_supervision.py EXPERIMENTS/campaign.json --root EXPERIMENTS --output MAINTENANCE/supervision --interval 60
+```
+
+Use an independent service or terminal multiplexer to keep the second command alive. `EXPERIMENTS` and `MAINTENANCE/supervision` must be disjoint directories. The output cannot be inside or contain the trusted experiment root. Pair manifests, run reports and a declared release manifest must resolve inside the trusted root. For a lane manifest that refers to another directory within the campaign, pass the common experiment root explicitly. The monitor never edits the active training snapshot or its scheduler.
+
+There are three event streams per pair: each Original validation epoch, each Agent validation epoch, and each epoch available in both arms. Individual trajectories remain observable when the other arm has not started or is temporarily unreadable. The paired stream compares Agent minus Original. The first sweep also records previously unseen complete validation epochs.
+
+Each immutable event in `events/` contains the aggregate diagnosis and deterministic review. Its identity covers the pair, stream, epoch, scientific configuration, data and source fingerprints, optional release manifest, diagnostic window and observer implementation. Runtime changes such as a new step cap, resume path or hash cache count do not create duplicate events. A changed scientific provenance, observer implementation or window creates a distinct record. Earlier events remain unchanged. Existing history is attributed to the current report's provenance; this cannot independently reconstruct unrecorded historical code changes.
+
+`state.json` records the latest sweep time, current errors, observed epochs and processed event identities. State updates are atomic. An operating system file lock prevents duplicate processes from using the same output, and releases automatically if the process exits. Restart with the same output to resume deduplication. A crash after an event was saved but before its state entry was saved recovers from that event. A missing or conflicting recorded artifact raises a diagnostic error instead of silently overwriting it. A malformed state file fails closed and requires operator inspection.
+
+One pair's read failure records a generic error and does not block other pairs. The next sweep retries it. Error exports contain hashed pair identifiers and error categories, not private paths or raw exception messages. `state.json` and standard output are monitoring records; a stale timestamp does not prove that the observer is alive. The interval is at least 30 seconds, with interruptible waiting and graceful signal handling.
+
+This process only observes and advises. A risk flag does not trigger a learning rate adjustment, target detachment, restart, loss change or checkpoint selection. It establishes continuous deterministic screening, not LLM diagnosis, autonomous repair or improved model performance.
+
 ## Interpretation rules
 
 1. A single saved epoch is marked `insufficient_longitudinal_evidence`. A matching second report can produce `cross_run_supervision_discordance`, which remains a comparison between model states. Dataset, fold, seed and all recorded data fingerprints must match for this comparison. Verify code release consistency separately.
