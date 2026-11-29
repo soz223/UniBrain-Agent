@@ -8,8 +8,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from unibrain_agent.portable_bundle import (
-    checksum, code_provenance, download_bundle, export_bundle, restore_bundle, safe_relative,
-    upload_bundle, verify_bundle, write_json,
+    checksum, code_provenance, download_bundle, experiment_contract, export_bundle, restore_bundle, safe_relative,
+    upload_bundle, validate_experiment, verify_bundle, write_json,
 )
 
 
@@ -55,6 +55,66 @@ class PortableBundleTests(unittest.TestCase):
         self.assertEqual(json.loads(text)["history"][0]["validation"], {"auc": .75, "accuracy": .7})
         self.assertFalse((bundle / "backend.env").exists())
         verify_bundle(bundle)
+
+    def configured_report(self, limit=None):
+        return {**self.report, "steps": 2, "config": {
+            "dataset": "hcp", "fold": 1, "method": "original", "paper_original": True,
+            "coordination": "taskforce", "registration_normalization": "per_image",
+            "template_normalization": "minmax", "eval_limit": limit, "epochs": 1000, "max_steps": None},
+            "reference_semantics": {"task": "sex_classification"},
+            "audit": {"cohort": {"prepared_version": "resample_v2_20261123",
+                      "split_counts": {"train": 646, "val": 223, "test": 244}}}}
+
+    def test_experiment_contract_marks_limited_smoke_evaluation(self):
+        report = self.configured_report(limit=2)
+        report["config"]["max_steps"] = 2
+        value = experiment_contract(report)
+        self.assertEqual(value["scope"], "diagnostic")
+        self.assertTrue(value["partial_eval"])
+        self.assertTrue(value["bounded_training"])
+        self.assertEqual(value["expected_validation_count"], 2)
+        self.assertEqual(value["split_counts"]["val"], 223)
+        self.assertEqual(value["validation_count_source"], "config_and_audited_split")
+        self.assertEqual(value["reference_labels"], "not_verified_as_manual")
+        with self.assertRaisesRegex(ValueError, "scope is inconsistent"):
+            validate_experiment({**value, "partial_eval": False, "scope": "full_validation_history"})
+
+    def test_full_validation_and_missing_metadata_remain_distinct(self):
+        value = experiment_contract(self.configured_report())
+        self.assertEqual(value["scope"], "full_validation_history")
+        self.assertFalse(value["partial_eval"])
+        self.assertEqual(value["expected_validation_count"], 223)
+        unknown = experiment_contract(self.report)
+        self.assertEqual(unknown["scope"], "unverified_scope")
+        self.assertIsNone(unknown["partial_eval"])
+        self.assertIsNone(unknown["expected_validation_count"])
+
+    def test_legacy_integer_and_prepared_dict_counts_are_supported(self):
+        report = self.configured_report()
+        report["audit"]["splits"] = {"train": 646, "val": 223, "test": 244}
+        self.assertEqual(experiment_contract(report)["split_counts"]["val"], 223)
+        del report["audit"]["cohort"]["split_counts"]
+        self.assertEqual(experiment_contract(report)["split_counts"]["val"], 223)
+        report["audit"]["splits"] = {name: {"count": count} for name, count in report["audit"]["splits"].items()}
+        self.assertEqual(experiment_contract(report)["split_counts"]["val"], 223)
+
+    def test_experiment_rejects_paths_identifiers_and_unbounded_metadata(self):
+        value = experiment_contract(self.configured_report())
+        for change in ({"data_version": "/private/hcp/subject"}, {"dataset": "private-subject"},
+                       {"fold": True}, {"eval_limit": 0}, {"subject_id": "private"}, {"method": "arbitrary/path"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate_experiment({**value, **change})
+
+    def test_observed_validation_counts_are_only_retained_when_recorded(self):
+        report = self.configured_report(limit=2)
+        report["history"][0].update(validation_sample_count=2, validation_full_split_count=223)
+        (self.run / "report.json").write_text(json.dumps(report))
+        bundle = self.export()
+        manifest = verify_bundle(bundle)
+        self.assertEqual(manifest["experiment"]["eval_limit"], 2)
+        metrics = json.loads((bundle / "metrics.json").read_text())
+        self.assertEqual(metrics["history"][0]["validation_sample_count"], 2)
+        self.assertNotIn("sample_count", metrics["history"][0]["validation"])
 
     def test_upload_defaults_to_offline_plan(self):
         api = Mock()
@@ -228,6 +288,18 @@ class PortableBundleTests(unittest.TestCase):
         torch.save({"model": {"layer.weight": torch.ones(1)}, "identity": self.identity}, self.run / "last.pt")
         (self.root / "unibrain_agent" / "replacement_training.py").write_text("changed")
         with self.assertRaisesRegex(ValueError, "training code differs"):
+            self.export(checkpoint="last.pt")
+
+    @unittest.skipUnless(importlib.util.find_spec("safetensors"), "Optional safetensors dependency")
+    def test_weights_export_rejects_mislabeled_experiment(self):
+        import torch
+        report = self.configured_report()
+        identity = {**self.identity, **{name: report["config"][name] for name in (
+            "dataset", "fold", "method", "coordination", "paper_original", "registration_normalization", "template_normalization")}}
+        identity["fold"] = 2
+        torch.save({"model": {"layer.weight": torch.ones(1)}, "identity": identity}, self.run / "last.pt")
+        (self.run / "report.json").write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "experiment differ: fold"):
             self.export(checkpoint="last.pt")
 
 

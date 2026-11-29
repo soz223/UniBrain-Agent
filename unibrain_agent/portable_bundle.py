@@ -31,8 +31,99 @@ MODEL_CARD = (
     "Read bundle.json for the exact code commit and file checksums.\n"
     "This export excludes optimizer, coordinator and RNG state and cannot resume training.\n"
     "Metrics are validation history, not a claim of five-fold test performance.\n"
+    "Read experiment.scope, partial_eval and sample counts before interpreting smoke or limited evaluations.\n"
+    "Reference masks are not certified manual ground truth by this export.\n"
     "Dataset access and permission to distribute trained weights remain the operator's responsibility.\n"
 )
+EXPERIMENT_ENUMS = {
+    "dataset": {"hcp", "abcd", "aomic", "abide", "adhd", "ixi", "sald", "nki", "ukb", "pnc"},
+    "method": {"original"}, "coordination": {"none", "taskforce"},
+    "registration_normalization": {"stored", "per_image"},
+    "template_normalization": {"none", "minmax"},
+    "task": {"sex_classification", "diagnosis"},
+}
+
+
+def validate_experiment(value):
+    required = set(EXPERIMENT_ENUMS) | {
+        "fold", "paper_original", "data_version", "steps", "target_epochs", "max_steps", "eval_limit",
+        "evaluation_limit_recorded", "partial_eval", "bounded_training", "scope", "split_counts",
+        "expected_validation_count", "validation_count_source", "reference_labels",
+    }
+    if set(value) != required:
+        raise ValueError("Unsupported experiment metadata fields")
+    for name, options in EXPERIMENT_ENUMS.items():
+        if value[name] is not None and value[name] not in options:
+            raise ValueError("Unsupported experiment " + name)
+    for name in ("fold", "steps", "target_epochs", "max_steps", "eval_limit", "expected_validation_count"):
+        item = value[name]
+        if item is not None and (type(item) is not int or item < (0 if name == "steps" else 1)):
+            raise ValueError("Invalid experiment " + name)
+    if value["fold"] is not None and value["fold"] > 5:
+        raise ValueError("Invalid experiment fold")
+    for name in ("paper_original", "partial_eval", "bounded_training"):
+        if value[name] is not None and type(value[name]) is not bool:
+            raise ValueError("Invalid experiment " + name)
+    if type(value["evaluation_limit_recorded"]) is not bool:
+        raise ValueError("Invalid evaluation limit provenance")
+    version = value["data_version"]
+    if version is not None and not re.fullmatch(r"(?:resample_v[1-9]\d*(?:_\d{8})?|delivery_family_v[1-9]\d*_\d{8}|v[1-9]\d*(?:\.\d+)*)", version):
+        raise ValueError("Unsupported dataset version label")
+    counts = value["split_counts"]
+    if (set(counts) != {"train", "val", "test"}
+            or any(count is not None and (type(count) is not int or count < 1) for count in counts.values())):
+        raise ValueError("Invalid audited split counts")
+    known = value["evaluation_limit_recorded"] and counts["val"] is not None
+    expected = min(value["eval_limit"] or counts["val"], counts["val"]) if known else None
+    partial = expected < counts["val"] if known else True if value["eval_limit"] else None
+    budget = value["max_steps"]
+    bounded = budget is not None if value["target_epochs"] is not None else None
+    small = budget is not None and counts["train"] is not None and budget < counts["train"]
+    scope = "diagnostic" if partial or small else "full_validation_history" if known and value["dataset"] and value["fold"] else "unverified_scope"
+    source = "config_and_audited_split" if known else "not_recorded"
+    if (value["expected_validation_count"] != expected or value["partial_eval"] is not partial
+            or value["bounded_training"] is not bounded or value["scope"] != scope
+            or value["validation_count_source"] != source or value["reference_labels"] != "not_verified_as_manual"):
+        raise ValueError("Experiment evaluation scope is inconsistent")
+    return value
+
+
+def experiment_contract(report):
+    config = report.get("config", {})
+    audit = report.get("audit", {})
+    cohort = audit.get("cohort", {})
+    counts = {}
+    for split in ("train", "val", "test"):
+        value = cohort.get("split_counts", {}).get(split)
+        if value is None:
+            value = audit.get("splits", {}).get(split)
+        counts[split] = value.get("count") if isinstance(value, dict) else value
+    limit = config.get("eval_limit")
+    known = "eval_limit" in config and counts["val"] is not None
+    expected = min(limit or counts["val"], counts["val"]) if known else None
+    partial = expected < counts["val"] if known else True if limit else None
+    budget = config.get("max_steps")
+    small = budget is not None and counts["train"] is not None and budget < counts["train"]
+    dataset = config.get("dataset", cohort.get("dataset"))
+    task = report.get("reference_semantics", {}).get("task", cohort.get("task"))
+    if task is None and dataset in {"abide", "adhd"}:
+        task = "diagnosis"
+    result = {
+        "dataset": dataset, "fold": config.get("fold", cohort.get("fold")),
+        "method": config.get("method", report.get("method")), "paper_original": config.get("paper_original"),
+        "coordination": config.get("coordination"),
+        "registration_normalization": config.get("registration_normalization", report.get("registration_normalization")),
+        "template_normalization": config.get("template_normalization"), "task": task,
+        "data_version": cohort.get("prepared_version"), "steps": report.get("steps"),
+        "target_epochs": config.get("epochs"), "max_steps": budget, "eval_limit": limit,
+        "evaluation_limit_recorded": "eval_limit" in config, "partial_eval": partial,
+        "bounded_training": budget is not None if config.get("epochs") is not None else None,
+        "scope": "diagnostic" if partial or small else "full_validation_history" if known and dataset and config.get("fold", cohort.get("fold")) else "unverified_scope",
+        "split_counts": counts, "expected_validation_count": expected,
+        "validation_count_source": "config_and_audited_split" if known else "not_recorded",
+        "reference_labels": "not_verified_as_manual",
+    }
+    return validate_experiment(result)
 
 
 def checksum(path):
@@ -119,6 +210,11 @@ def aggregate_history(report):
         for split in ("validation", "training_probe"):
             item[split] = {name: value for name, value in row.get(split, {}).items()
                            if name in METRICS and type(value) in (int, float) and math.isfinite(value)}
+        for name in ("validation_sample_count", "validation_full_split_count"):
+            if name in row:
+                if type(row[name]) is not int or row[name] < 1:
+                    raise ValueError("Invalid recorded validation sample count")
+                item[name] = row[name]
         rows.append(item)
     return rows
 
@@ -138,11 +234,21 @@ def verify_checkpoint_code(state, code):
             raise ValueError("Checkpoint training code differs: " + name)
 
 
-def export_weights(checkpoint, destination, code):
+def verify_checkpoint_experiment(state, experiment):
+    identity = state["identity"]
+    defaults = {"paper_original": False, "registration_normalization": "stored"}
+    for name in ("dataset", "fold", "method", "coordination", "paper_original", "registration_normalization", "template_normalization"):
+        recorded = experiment[name]
+        if recorded is not None and identity.get(name, defaults.get(name)) != recorded:
+            raise ValueError("Checkpoint and report experiment differ: " + name)
+
+
+def export_weights(checkpoint, destination, code, experiment):
     import torch
     from safetensors.torch import save_file
     state = torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
     verify_checkpoint_code(state, code)
+    verify_checkpoint_experiment(state, experiment)
     weights = state.get("model")
     if not isinstance(weights, dict) or not weights:
         raise ValueError("Expected a UniBrain model state dictionary")
@@ -160,11 +266,12 @@ def export_weights(checkpoint, destination, code):
                if type(progress.get(key)) is int}}
 
 
-def verify_resume_snapshot(folder, code):
+def verify_resume_snapshot(folder, code, experiment):
     import torch
     from .replacement_training import committed_update_trace, validate_report_selection
     state = torch.load(Path(folder) / "last.pt", map_location="cpu", weights_only=True, mmap=True)
     verify_checkpoint_code(state, code)
+    verify_checkpoint_experiment(state, experiment)
     if state.get("checkpoint_kind") != "resume" or not all(name in state for name in ("model", "optimizer", "rng", "identity", "coordination")):
         raise ValueError("A complete resume checkpoint is required")
     progress, snapshot = state["progress"], state["report_state"]
@@ -192,10 +299,11 @@ def export_bundle(run, output, code, checkpoint=None, private_resume=False, rele
     staging = Path(tempfile.mkdtemp(prefix=".unibrain-export-", dir=output.parent))
     try:
         before = {name: (path.stat().st_size, path.stat().st_mtime_ns) for name, path in regular_files(run).items()}
-        manifest = {"schema": 1, "kind": "private_resume" if private_resume else "model_export",
+        manifest = {"schema": 2, "kind": "private_resume" if private_resume else "model_export",
                     "created_at": datetime.now(timezone.utc).isoformat(), "code": provenance,
                     "resume_ready": private_resume, "contains_subject_data": private_resume,
                     "distribution": "authorized_private_transfer"}
+        manifest["experiment"] = experiment_contract(report)
         if private_resume:
             if checkpoint is not None:
                 raise ValueError("Private snapshots include last.pt automatically")
@@ -209,13 +317,13 @@ def export_bundle(run, output, code, checkpoint=None, private_resume=False, rele
                     target = staging / "run" / name
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(path, target)
-            verify_resume_snapshot(staging / "run", code)
+            verify_resume_snapshot(staging / "run", code, manifest["experiment"])
         else:
             write_json(staging / "metrics.json", {"scope": "aggregate_training_history", "history": aggregate_history(report)})
             if checkpoint is not None:
                 if checkpoint not in ("last.pt", "best.pt"):
                     raise ValueError("Choose last.pt or best.pt")
-                manifest["weights"] = export_weights(run / checkpoint, staging / "model.safetensors", code)
+                manifest["weights"] = export_weights(run / checkpoint, staging / "model.safetensors", code, manifest["experiment"])
                 manifest["weights"]["source_name"] = checkpoint
             (staging / "README.md").write_text(MODEL_CARD, encoding="utf-8")
         after = {name: (path.stat().st_size, path.stat().st_mtime_ns) for name, path in regular_files(run).items()}
@@ -238,7 +346,7 @@ def verify_bundle(root, manifest_sha256=None):
     if manifest_sha256 and checksum(root / "bundle.json") != manifest_sha256:
         raise ValueError("Bundle manifest checksum mismatch")
     manifest = json.loads((root / "bundle.json").read_text(encoding="utf-8"))
-    if manifest.get("schema") != 1 or manifest.get("kind") not in ("model_export", "private_resume"):
+    if manifest.get("schema") not in (1, 2) or manifest.get("kind") not in ("model_export", "private_resume"):
         raise ValueError("Unsupported bundle schema")
     expected = manifest.get("files", {})
     for name in expected:
@@ -258,10 +366,12 @@ def verify_bundle(root, manifest_sha256=None):
 
 def verify_model_export(bundle, manifest):
     allowed = {"README.md", "metrics.json", "model.safetensors"}
-    if not set(manifest["files"]) <= allowed or manifest.get("resume_ready") or manifest.get("contains_subject_data"):
+    if (manifest.get("schema") != 2 or not set(manifest["files"]) <= allowed
+            or manifest.get("resume_ready") or manifest.get("contains_subject_data")):
         raise ValueError("Only sanitized model exports can be uploaded")
-    if set(manifest) - {"schema", "kind", "created_at", "code", "resume_ready", "contains_subject_data", "distribution", "files", "weights"}:
+    if set(manifest) - {"schema", "kind", "created_at", "code", "resume_ready", "contains_subject_data", "distribution", "files", "weights", "experiment"}:
         raise ValueError("Unsupported export metadata")
+    validate_experiment(manifest["experiment"])
     datetime.fromisoformat(manifest["created_at"])
     code = manifest["code"]
     code_fields = {"git_commit", "repository", "source_pins_sha256", "python", "packages"}

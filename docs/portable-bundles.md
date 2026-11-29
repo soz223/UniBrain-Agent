@@ -60,6 +60,26 @@ records the source file name and checksum. `metrics.json` contains the complete
 available aggregate validation and training-probe history. No per-subject
 predictions or raw execution logs enter this export.
 
+The `experiment` section records a whitelisted dataset, task, fold, original-model
+configuration, coordinator, normalization, curated data version, completed steps,
+target epochs and evaluation limit. It also records audited split counts and
+whether evaluation is partial. A sub-epoch training check or capped validation is
+labeled `diagnostic`; missing provenance is `unverified_scope`.
+`full_validation_history` means the recorded configuration evaluates the complete
+validation split. It does not mean training converged, all folds finished or test
+performance was established. Exported weights must match the report's dataset,
+fold and model configuration.
+New exports use bundle schema 2. Earlier private snapshots can still be verified
+and restored, but model exports without the schema 2 experiment contract must be
+regenerated before upload.
+
+`expected_validation_count` is calculated from the recorded configuration and
+audited split size. It is not an observed count. Historical trainer reports omitted
+the evaluator's count from epoch history, so it cannot be recovered as a measured
+quantity. When a report explicitly records `validation_sample_count`,
+`validation_full_split_count` or a metric `sample_count`, the exporter retains it.
+No metadata field certifies automatically generated masks as manual ground truth.
+
 The model architecture and evaluation contract come from the pinned code and
 experiment configuration. Load `model.safetensors` into that same architecture;
 this artifact is not a generic Transformers model or a clinical inference package.
