@@ -66,6 +66,62 @@ Floating point reduction order can affect results even when two expressions are 
 
 The full pipeline uses `grid_sample`. Its PyTorch 2.5.1 documentation explicitly identifies possible nondeterminism in the CUDA backward operation. This makes repeated backward calculations a plausible source of different shadow and actual gradients. It is an unconfirmed explanation for this run; no occupied GPU was used to test it. [PyTorch 2.5.1 grid sampling source and documentation](https://github.com/pytorch/pytorch/blob/v2.5.1/torch/nn/functional.py#L4468-L4471).
 
+## Code review after the HCP registration warning
+
+Reviewed November 29, 2026 against training commit `f10bbcf` and the explicit
+clipping control in `d020b44`. The retained HCP configurations use the same four
+loss definitions and base coefficients `(1, 0.1, 1, 1)`, with regularization zero.
+No missing teacher loss was found in the shadow objective. The shadow optimizer
+copies the Agent's Adam state, exchanges parameter storage only for scoring, and
+restores that storage in `finally`. Reference scoring restores registered buffers,
+module training modes and Python, NumPy, Torch and CUDA random states. Eighteen
+existing CPU tests for these paths passed again with CUDA hidden. This review
+found no deterministic optimizer or state restoration defect.
+
+The historical Agent and its shadow both apply global norm-one clipping; the
+independent Original applies none. The shadow is therefore a local coefficient
+counterfactual from the Agent state, not a replay of the Original trajectory.
+`classification_advantage` uses only classification improvement on another
+training subject as its reward. Improvements to all anatomical losses are not
+part of that reward. The coefficient shield constrains current raw loss-gradient
+alignment and relative change; it does not constrain affine determinants, ROI
+support or the subsequent Adam parameter displacement. The connected transferred
+tissue target can also change through registration in both methods. These are
+verified design boundaries, not a causal attribution of the observed collapse.
+
+### A hidden input to the coefficient shield
+
+`AnchoredTaskForce.observe` exposes the normalized gradient Gram matrix and
+log-transformed losses. The shield instead uses the raw Gram matrix, whose
+gradient magnitudes are absent from the actor and critic inputs. The replay stores
+raw action logits, not the accepted coefficients or shield fraction. A CPU control
+confirmed that identical observed states and proposed actions can therefore
+produce different executed coefficients.
+
+The control used PyTorch 2.5.1, float64 parameters `theta = (0, 0)`, losses
+`L_i = 10 + g_i dot theta`, base coefficients `(1, 0.1, 1, 1)`, radius `0.1` and
+fixed logits `(-0.6, 0.8, -0.4, 0.5)`. Gradient directions were the unit-normalized
+rows of `[(1, 0), (-3, 0.1), (0.2, 1), (0, -1)]`. All gradient norms were one
+except registration. The control called the actual `observe` and
+`shield_coefficients` functions; actor learning and model optimization were not
+performed.
+
+| Registration gradient norm | Accepted fraction | Applied coefficients, EXT / REG / SEG / CLS |
+| :--- | :--- | :--- |
+| 0.1 | 1.0 | 0.943100 / 0.107478 / 0.952642 / 1.029479 |
+| 30.0 | 0.0 | 1.0 / 0.1 / 1.0 / 1.0 |
+
+The two observation tensors were exactly equal, with maximum difference zero;
+CUDA remained uninitialized. This demonstrates partial observability of the
+implemented shield. It does not show that this ambiguity caused the HCP failure
+or that exposing more state would improve validation performance. After the
+separate clipping comparison, a declared ablation could expose raw gradient
+norms or predict the shield fraction from state and proposed action. The fraction
+of the current action is not available before choosing that action, so it cannot
+simply be appended as an already observed input. Compare any such change with the
+unchanged coordinator on matched data and initialization; leave existing training
+releases intact.
+
 ## Calibration design and observed results
 
 On a separately allocated idle device, restore one immutable checkpoint and one fixed training sample. Force the residual to zero in the diagnostic harness only. Compare raw actual and shadow gradients, tensor layouts, clipping norms, clipped gradients, Adam states, updated parameters, reference logits and classification losses. Repeat from exactly the same checkpoint and random state. Also score the identical parameters twice without an optimizer update.
