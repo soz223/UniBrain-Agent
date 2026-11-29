@@ -9,11 +9,16 @@ from unittest.mock import patch
 import torch
 from torch.nn import functional as F
 
-from scripts.calibrate_reward import calibrate, check_output, cpu_affine_constants, tensor_difference, tensor_leaves
+from scripts.calibrate_reward import calibrate, check_output, cpu_affine_constants, tensor_difference, tensor_leaves, validate_identity
 from tests.test_reward_numerics import SpatialFixture
 
 
 class RewardCalibrationTests(unittest.TestCase):
+    def test_calibration_rejects_an_unmatched_clipping_contract(self):
+        for limit in (0., .5, 2.):
+            with self.subTest(limit=limit), self.assertRaisesRegex(ValueError, 'norm-one'):
+                validate_identity({'model_gradient_clip': limit}, Path('unused'), required_clip=1.)
+
     def fixture(self):
         from unibrain_agent.replacement_training import original_losses
         from unibrain_agent.taskforce import TASKS

@@ -247,7 +247,9 @@ def check_output(args):
         raise ValueError('Use a new diagnostic directory outside code, data and the checkpoint run')
 
 
-def validate_identity(identity, code):
+def validate_identity(identity, code, required_clip=None):
+    if required_clip is not None and identity.get('model_gradient_clip', 1.) != required_clip:
+        raise ValueError('Reward calibration requires matching norm-one model clipping')
     if (identity.get('method') != 'original' or identity.get('setting') != 'original'
             or identity.get('paper_original') is not True or identity.get('coordination') != 'taskforce'
             or identity.get('taskforce_gradient_normalization') != 'anchored'
@@ -299,7 +301,7 @@ def run(args):
     if payload.get('checkpoint_kind') != 'resume' or not payload.get('optimizer'):
         raise ValueError('A complete resume checkpoint with Adam state is required')
     identity = payload['identity']
-    validate_identity(identity, args.code)
+    validate_identity(identity, args.code, required_clip=1.)
     if verify_original(args.source) != identity['source']:
         raise ValueError('Pinned upstream source differs from checkpoint')
     args.output.mkdir(parents=True, exist_ok=False)
@@ -380,7 +382,7 @@ def run(args):
         result = calibrate(model, optimizer, objective, score, args.repeats, progress, production_step)
     if digest(args.checkpoint) != args.checkpoint_sha256:
         raise ValueError('Input checkpoint changed during calibration')
-    validate_identity(identity, args.code)
+    validate_identity(identity, args.code, required_clip=1.)
     if verify_original(args.source) != identity['source']:
         raise ValueError('Pinned upstream source changed during calibration')
     if args.device == 'cpu' and torch.cuda.is_initialized():
