@@ -136,8 +136,17 @@ step 152 to 211, reported 147 policy updates and had a 24-second heartbeat age.
 Old results remain separately accessible.
 
 The [private model repository](https://huggingface.co/fadefade/UniBrain-Agent)
-contains four checksum-verified exports. The most recent Original bundle contains
+contains five checksum-verified exports. The most recent Original bundle contains
 history through epoch 15 and selected weights from epoch 3. Safetensors exports
 provide model inference weights and aggregate history. Full training continuation
 requires the private optimizer, policy and RNG checkpoint snapshot described in
 the [portable bundle guide](portable-bundles.md).
+
+At 23:05 UTC the new candidate's epoch 1 model was uploaded and downloaded with
+full manifest and file verification. Its manifest is
+`a818ceaa17db59e9941dabd0635101ac98ec6e8efcb87ed5fffbfd9723d6b2b1`,
+pinned at Hub revision `ef4cda331309ea156d2355cb3d39c6043f6f5820`.
+The bundle explicitly preserves `model_gradient_clip=0.0`, selected epoch 1,
+step 646, and 204 model tensors. Its safetensors SHA256 is
+`f86b742aa1a02ec7c8d38b7686071b03a22c6f84397e2ebbf59e4f1d4bfb7aee`.
+The repository remains private and its updated model card was read back exactly.

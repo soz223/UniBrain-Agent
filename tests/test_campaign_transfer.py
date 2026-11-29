@@ -93,6 +93,23 @@ class CampaignTransferTests(unittest.TestCase):
         self.assertTrue(lock.exists())
         self.assertFalse(self.args.output.exists())
 
+    def test_variant_and_pair_leases_block_snapshot_between_worker_turns(self):
+        for name in ("controller.lock", ".original.controller.lock", "paired.lock"):
+            with self.subTest(lock=name):
+                lock = self.campaign / "lanes/small" / name
+                lock.write_text("owned")
+                with self.assertRaisesRegex(ValueError, "every campaign lane"):
+                    snapshot(self.args)
+                self.assertEqual(lock.read_text(), "owned")
+                self.assertFalse(self.args.output.exists())
+                lock.unlink()
+
+    def test_variant_manifest_has_explicit_transfer_boundary(self):
+        path = self.campaign / "variant.json"
+        write_json(path, {"version": 1, "groups": [{"name": "hcp_candidate"}]})
+        with self.assertRaisesRegex(ValueError, "per-run bundles"):
+            inspect_campaign(path, self.campaign)
+
     def test_all_folds_restore_with_unchanged_parameters_and_two_lanes(self):
         result = self.create_snapshot()
         self.assertEqual(result["pairs"], 15)

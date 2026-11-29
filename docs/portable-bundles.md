@@ -226,7 +226,10 @@ at a retired dataset or re-label an old checkpoint as a result on new data.
 
 ## Move a complete campaign across GPUs and servers
 
-Use the campaign transfer tool for all datasets, folds and both arms. It preserves
+Use the campaign transfer tool for a homogeneous release across datasets, folds
+and both arms. Mixed-release variant manifests require per-run continuation
+bundles and the [variant migration procedure](curated-campaign.md#transfer-results).
+The tool rejects those manifests explicitly. It preserves
 existing parameters and rewrites machine paths, rather than generating new defaults
 with `run_prepared_campaign.py prepare`. Start with a read-only inventory:
 
@@ -238,7 +241,8 @@ The explicit trusted root also allows lane manifests whose pair paths begin with
 `../../`. Prefer the master manifest to include all 15 pairs, or 30 arms, for the
 three-cohort five-fold campaign. The inventory reports existing checkpoints,
 unstarted runs and locks. A master without its own lock can still have active lanes;
-the snapshot command checks every lane and worker lock beneath the trusted root.
+the snapshot command checks every lane, pair, worker and variant-controller lease
+beneath the trusted root, including the interval between worker turns.
 
 Stop all lane owners gracefully and wait for complete checkpointing. Use a newer
 tools checkout for these commands while pointing `--code` at the unchanged training

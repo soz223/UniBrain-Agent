@@ -121,9 +121,10 @@ its backend connection is configured. Prepared cohorts currently launch through
 the campaign CLI; retired default data remain blocked.
 
 The private [HF repository](https://huggingface.co/fadefade/UniBrain-Agent) contains
-four verified HCP exports: a two-update Original diagnostic, epoch 1 Original and
+five verified HCP exports: a two-update Original diagnostic, epoch 1 Original and
 Agent models, and an Original export with history through epoch 15 whose selected
-weights are from epoch 3. The last export must not be described as epoch 15 weights.
+weights are from epoch 3, plus the new clipping-matched Agent at epoch 1.
+The history-through-15 export must not be described as epoch 15 weights.
 Pinned downloads and checksums passed; the diagnostic
 also passed strict reconstruction of all 204 model tensors. These are early model
 exports, not final converged releases. Full optimizer, policy and RNG snapshots

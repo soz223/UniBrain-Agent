@@ -30,6 +30,8 @@ def within(root, path):
 def inspect_campaign(manifest, root):
     manifest, root = within(root, manifest), Path(root).resolve()
     campaign = read(manifest)
+    if "groups" in campaign:
+        raise ValueError("Mixed-release variants require per-run bundles; see docs/variant-campaign.md")
     pairs, keys = [], set()
     for relative in campaign["pairs"]:
         path = within(root, manifest.parent / relative)
@@ -51,7 +53,8 @@ def inspect_campaign(manifest, root):
                 state = "active"
             runs[job["name"]] = {"path": str(folder), "state": state}
         pairs.append({"dataset": key[0], "fold": key[1], "manifest": str(path), "runs": runs})
-    locks = [str(path.relative_to(root)) for name in ("campaign.lock", "supervisor.lock") for path in root.rglob(name)]
+    patterns = ("campaign.lock", "supervisor.lock", "paired.lock", "controller.lock", ".*.controller.lock")
+    locks = {str(path.relative_to(root)) for pattern in patterns for path in root.rglob(pattern)}
     return {"campaign": str(manifest), "root": str(root), "pairs": pairs, "locks": sorted(locks)}
 
 
