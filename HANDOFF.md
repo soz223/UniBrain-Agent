@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 16:40 EST (21:40 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 17:46 EST (22:46 UTC). Runtime facts below are dated observations.
 
 ## Current state
 
@@ -13,21 +13,24 @@ has results; later folds are pending. No test evaluation has been performed.
 HCP Agent failed during epoch 15 after 9,250 completed updates. Replaying its
 checkpoint reproduced zero classification gradients to extraction, registration
 and the input. Its last completed validation is epoch 14. The original small
-campaign stopped, so HCP Original is waiting after epoch 15. A separate AOMIC
-lane resumed the existing checkpoints and unchanged configuration; its Original
-completed epoch 15 and its Agent is training. ABCD Agent continues in epoch 3 on
-the second GPU; ABCD Original is waiting after epoch 3. Old data, logs and
+campaign stopped. A replacement controller now trains a separately recorded HCP
+Agent candidate and rotates with the existing AOMIC experiment. HCP Original is
+waiting after epoch 15 while the new candidate catches up; its existing results
+remain the matched reference. AOMIC Original completed epoch 17; its Agent saved
+a complete continuation checkpoint at step 8928 during epoch 17 and awaits the
+next turn. ABCD Original is training epoch 4 on the second GPU; ABCD Agent completed
+epoch 3. Old data, logs and
 checkpoints are retained. The recorded Delta ControlMaster socket was absent;
 no current Delta result is claimed.
 
 The latest matched complete validation results in the
-[training record](docs/curated-early-training-20261129.md) are:
+[recovery snapshot](docs/status/2026-11-29-curated-recovery-snapshot.json) are:
 
 | Cohort | Matched epoch | Original AUC | Agent AUC | Original ACC | Agent ACC |
 |:--|--:|--:|--:|--:|--:|
 | HCP | 14 | 0.985392 | 0.959341 | 0.825112 | 0.547085 |
-| AOMIC | 14 | 0.992471 | 0.923433 | 0.962366 | 0.758065 |
-| ABCD | 2 | 0.910127 | 0.840041 | 0.789981 | 0.657996 |
+| AOMIC | 16 | 0.994324 | 0.925518 | 0.951613 | 0.833333 |
+| ABCD | 3 | 0.929968 | 0.857413 | 0.852601 | 0.752890 |
 
 These are full fold 1 validation results, not five-fold estimates or test scores.
 The Agent has higher brain-extraction Dice but poorer tissue, atlas and
@@ -37,7 +40,7 @@ ranking AUC. This is substantial degeneration, not convergence.
 
 ## Diagnosis and candidate repair
 
-The immutable active training release is
+The immutable original training release is
 `f10bbcfb4ca980c027a196afd5b25e47db2359e8`, tagged `curated-v2-20261129`.
 Its [release manifest](deploy/paired_continuation/releases/curated_20261129.json)
 pins code, upstream bytes and dependencies. Original training is unchanged.
@@ -59,11 +62,17 @@ alone does not detect earlier anatomical deterioration with normal classificatio
 The candidate release `d020b440608b831477731584fd7ecd2dfeb28b63` adds explicit
 model gradient clipping and records it in configuration, checkpoint identity,
 reports and updates. Defaults retain existing behavior. A separately named HCP
-Agent candidate will use clipping 0, matching the Original model optimizer recipe;
+Agent candidate uses clipping 0, matching the Original model optimizer recipe;
 its shadow step uses the same setting, while policy clipping and gradient checks
-remain enabled. Its complete data/code preflight passed. Full-model GPU validation
-and sustained training are pending. This is a controlled hypothesis, not a proven
-repair or superior method. Existing runs are not silently upgraded.
+remain enabled. Its complete data/code preflight and two-update full-model GPU
+check passed. At 22:46 UTC it had reached step 315, with 251 policy updates and
+finite, nonzero required classification gradients. All five trainable module
+groups changed parameters. The initial model hash matches Original exactly.
+First-epoch validation and longer stability remain pending. This candidate also
+includes the checkpoint qualification fix, so it is not a pure single-factor
+clipping ablation. No superiority or repair of the old collapse is established.
+Existing runs are not silently upgraded. See the
+[recovery record](docs/curated-recovery-20261129.md).
 
 [Reward calibration](docs/reward-calibration.md) found CUDA gradient variation and
 one tiny nonzero null reward, approximately 0.0000001192, through the production
@@ -99,7 +108,8 @@ before committing all 30 arms to the full budget; current log growth leaves limi
 filesystem headroom, and sparse data can expand during transfer.
 
 The [W&B project](https://forge.coreweave.com/wandb/soz223-lehigh-university/unibrain)
-uses names containing `curated-v2`. Independent monitor heartbeats are deployed.
+uses names containing `curated-v2`; the new HCP candidate uses `clipmatched-v2`.
+Independent monitor heartbeats are deployed.
 Cloud run state describes the logging process; read `execution/status` for actual
 training, validation, waiting or `needs_attention`. Worker liveness is checked;
 waiting runs do not claim GPU activity. The heartbeat and cloud state were checked
@@ -109,8 +119,10 @@ its backend connection is configured. Prepared cohorts currently launch through
 the campaign CLI; retired default data remain blocked.
 
 The private [HF repository](https://huggingface.co/fadefade/UniBrain-Agent) contains
-three verified early HCP exports: a two-update Original diagnostic and epoch 1
-Original and Agent models. Pinned downloads and checksums passed; the diagnostic
+four verified HCP exports: a two-update Original diagnostic, epoch 1 Original and
+Agent models, and an Original export with history through epoch 15 whose selected
+weights are from epoch 3. The last export must not be described as epoch 15 weights.
+Pinned downloads and checksums passed; the diagnostic
 also passed strict reconstruction of all 204 model tensors. These are early model
 exports, not final converged releases. Full optimizer, policy and RNG snapshots
 use private server-to-server transfer. An independent full-model continuation and

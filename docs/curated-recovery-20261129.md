@@ -1,0 +1,114 @@
+# Curated training recovery
+
+Updated 2026-11-29 22:46 UTC. These are execution observations and provisional
+fold 1 results. No test set has been evaluated. The
+[aggregate snapshot](status/2026-11-29-curated-recovery-snapshot.json) retains full
+validation histories and compact latest-update evidence for these observations.
+
+## Separate candidate and preserved reference
+
+The old HCP Agent failed after 9250 updates during epoch 15. Its failed gradient
+record and all checkpoints remain available. Its last complete checkpoint is
+step 9044, and its last complete validation is epoch 14. This run is excluded from
+automatic continuation; the new candidate has a different output directory and
+monitoring identity. The [earlier record](curated-early-training-20261129.md)
+preserves the failure and deterioration rather than replacing them with new data.
+
+Original and the old stabilized Agent had different model clipping settings:
+Original used 0 and Agent used 1. The new HCP candidate uses 0 in both the actual
+model step and the counterfactual Original shadow step. Policy clipping remains 1.
+Gradient connectivity and finite-value checks remain active. Original modules,
+the approved family-aware split, and the full 271,483,811-parameter model are
+retained. Both arms have the same initial model SHA256:
+
+`8dbddf7d6866350bcfbe4c54ea8a1574d6ac9a6e93f1a29567ada18537beb569`
+
+The candidate also contains a stable-checkpoint qualification repair. It is an
+engineering candidate, not a clean one-factor causal ablation. The original
+training release and existing Original checkpoints remain unchanged.
+
+## Verified handoff
+
+At 22:38 UTC a user systemd service completed a guarded handoff. AOMIC Original
+had finished epoch 17 normally. Only the old AOMIC Agent controller received the
+graceful stop request during its next training turn. The Agent saved step 8928
+with model, optimizer, policy, RNG and within-epoch progress; its previous complete
+epoch 16 checkpoint was retained separately. Worker and output leases were
+released before the new controller started.
+
+The new HCP candidate then passed two full-model optimizer updates. Required
+gradients were finite and nonzero after the documented zero-initialized affine
+head warmup, and sampled parameters changed in all five trainable module groups.
+This short check did not run full validation. Formal training resumed that exact
+checkpoint and reached step 315 at 22:46 UTC. The policy had completed 251 updates,
+with 1004 actor optimizer steps and 1004 critic optimizer steps across four roles.
+Classification gradients reached extraction, registration, ROI features, the
+graph classifier and the image input. Segmentation parameters also changed under
+their training objective. These are observed updates, not a UI-only animation.
+
+The new controller alternates the HCP candidate and AOMIC at independent epoch
+frontiers. HCP Original already completed epoch 15 and is skipped until the new
+Agent catches up; comparisons must use its historical result at the same epoch.
+AOMIC is scheduled to resume step 8928 in epoch 17 and complete the remaining 524
+updates on its next turn. ABCD continues on its existing controller and GPU.
+A failed pair is quarantined so it cannot starve unrelated cohorts. The controller
+runs as a user service independently of the PC, VS Code and SSH connection.
+
+The service has no runtime limit and user lingering is enabled. It is currently
+transient with `Restart=no`; server reboot or controller-process failure requires
+an explicit verified restart. Recoverable worker failures have bounded retries;
+the 1000-epoch target does not disable numerical or checkpoint safeguards.
+
+## Provenance
+
+| Artifact | Identity |
+| :--- | :--- |
+| Original training release | `f10bbcfb4ca980c027a196afd5b25e47db2359e8` |
+| Candidate training release | `d020b440608b831477731584fd7ecd2dfeb28b63` |
+| Candidate release manifest SHA256 | `d2985734f8fb0245f0978c0bad3d48256f32e91415b3151866cfc49e5f7508dd` |
+| Variant controller release | `c5b4fa9d07dc691db312f7043f923933b63d95a2` |
+| Campaign manifest SHA256 | `cf00049f9211cc8a9b6c2b2c52e40535aaef4349dd6ff2eda6bdd0733e7f8f04` |
+| Immutable upstream UniBrain | `f9f8d906b1725046d532f862a28876482aca2cfa` |
+
+The controller verifies both training releases and their dependencies before
+starting each turn. All five folds retain the 1000-epoch target and patience 0.
+Only fold 1 has observed outcomes. No five-fold mean or SD is available yet.
+The operational plan and portable commands are in the
+[campaign guide](curated-campaign.md).
+
+## Latest completed results
+
+At 22:43 UTC the new candidate had no completed validation epoch. Its effectiveness
+is therefore unknown. The existing arms have these latest full validation results:
+
+| Cohort | Arm | Epoch | AUC | Accuracy | Brain Dice | Tissue Dice | Atlas Dice |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| HCP | Original | 15 | 0.992939 | 0.901345 | 0.930263 | 0.407392 | 0.308977 |
+| HCP | Old Agent | 14 | 0.959341 | 0.547085 | 0.975722 | 0.000000002 | 0.000031 |
+| AOMIC | Original | 17 | 0.993977 | 0.967742 | 0.959238 | 0.436757 | 0.477546 |
+| AOMIC | Agent | 16 | 0.925518 | 0.833333 | 0.984033 | 0.314031 | 0.255816 |
+| ABCD | Original | 3 | 0.929968 | 0.852601 | 0.942637 | 0.432061 | 0.460414 |
+| ABCD | Agent | 3 | 0.857413 | 0.752890 | 0.971757 | 0.322206 | 0.230751 |
+
+Rows at different epochs are status reports, not matched-budget comparisons.
+Agent superiority is not supported by the existing matched results. The new
+candidate must complete validation and longer training before its quality and
+stability can be assessed. HCP's old anatomical collapse has not been proven fixed.
+
+## Monitoring and migration
+
+The [W&B project](https://forge.coreweave.com/wandb/soz223-lehigh-university/unibrain)
+records model updates, policy updates, validation, execution state and hardware.
+Use `execution/status` rather than the cloud process state to distinguish actual
+training from a monitor waiting for its turn. The
+[new candidate](https://forge.coreweave.com/wandb/soz223-lehigh-university/unibrain/runs/23712aace44b0392)
+has `clipmatched-v2` in its name. At 22:44 UTC the cloud record had advanced from
+step 152 to 211, reported 147 policy updates and had a 24-second heartbeat age.
+Old results remain separately accessible.
+
+The [private model repository](https://huggingface.co/fadefade/UniBrain-Agent)
+contains four checksum-verified exports. The most recent Original bundle contains
+history through epoch 15 and selected weights from epoch 3. Safetensors exports
+provide model inference weights and aggregate history. Full training continuation
+requires the private optimizer, policy and RNG checkpoint snapshot described in
+the [portable bundle guide](portable-bundles.md).
