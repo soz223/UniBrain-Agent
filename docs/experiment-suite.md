@@ -282,9 +282,10 @@ resolved relative to the manifest on Windows and Linux:
 python scripts/compare_predictions.py MATCHED_REPORTS.json --output NEW_COMPARISON.json
 ```
 
-This program matches subjects, labels, test hashes, dataset, fold and seed.
-It averages each subject's scores over matched seeds and repeated held out
-appearances, then computes pooled AUC, accuracy, balanced accuracy and macro
+This program matches subjects, labels, data fingerprints, dataset, fold and seed.
+It supports exported split arrays and prepared master arrays with fold indices.
+It averages each subject's scores over matched seeds within one held out fold,
+then computes pooled AUC, accuracy, balanced accuracy and macro
 F1. Its estimand is performance of these averaged predictions across the
 pooled subjects. It differs from the suite's mean of fold metrics and from the
 average performance of an individual trained model. Do not label it as mean
@@ -295,11 +296,14 @@ on the fitted models. They do not estimate retraining uncertainty, site-level
 sampling uncertainty or correction for multiple comparisons. Each dataset is
 analyzed separately. Submit the prespecified complete matched run set and
 keep each A and B method definition consistent across folds. The checker rejects
-mixed methods, budgets or interventions within a branch, different test hashes
-across seeds of one fold, and unequal matched seed sets across included folds.
+mixed methods, budgets or coordinator configurations within a branch, different data hashes
+across seeds of one fold, repeated test subjects across different folds, and unequal matched seed sets across included folds.
 The output lists included folds and seeds, source report hashes and per-subject
 repetition coverage; a supplied subset
 does not establish that the full planned experiment matrix is complete.
+
+For family clustered intervals and the required privacy and estimator boundaries,
+see [paired prediction analysis](paired-prediction-analysis.md).
 
 ## Retained failure and repair evidence
 
