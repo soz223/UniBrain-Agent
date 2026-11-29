@@ -94,7 +94,7 @@ function trainingRewardDescription(policy) {
   const terms=policy?.reward_terms;
   if(policy?.reward_scope==='other_training_subject_agent_vs_original_classification')return {
     label:'CLASSIFICATION ADVANTAGE',
-    details:'Shadow reference CE: '+trainingNumber(terms?.baseline_classification_loss)+'<br>Agent CE: '+trainingNumber(terms?.agent_classification_loss)+'<br>R = log(1 + CEref) − log(1 + CEagent)'};
+    details:'Shadow reference CE: '+trainingNumber(terms?.baseline_classification_loss,6)+'<br>Agent CE: '+trainingNumber(terms?.agent_classification_loss,6)+'<br>R = log(1 + CEref) − log(1 + CEagent)'};
   if(policy?.reward_scope==='other_training_subject_before_after_update')return {
     label:'OTHER TRAINING SUBJECT',details:'Cross-subject improvement: '+trainingNumber(terms?.cross_subject_improvement)};
   if(policy?.profile==='unibrain_anchored')return {
