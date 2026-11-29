@@ -1,0 +1,341 @@
+"""Checksum-verified model exports and private continuation snapshots."""
+
+import hashlib
+import importlib.metadata
+import json
+import math
+import platform
+import re
+import shutil
+import subprocess
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+
+
+METRICS = frozenset((
+    "accuracy", "balanced_accuracy", "macro_f1", "auc", "sensitivity", "specificity",
+    "brain_dice", "brain_jaccard", "tissue_dice", "tissue_jaccard", "atlas_dice",
+    "atlas_jaccard", "registration_dice", "registration_mi", "registration_cc",
+    "reference_loss", "extraction_loss", "registration_loss", "segmentation_loss",
+    "classification_loss", "sample_count",
+))
+PRIVATE_FILES = frozenset((
+    "last.pt", "best.pt", "stable.pt", "stable_best.pt", "report.json", "updates.jsonl",
+    "health.json", "supervisor.json", "supervisor_events.jsonl", "training_diagnosis.json",
+    "supervised_worker.log",
+))
+MODEL_CARD = (
+    "# UniBrain experiment export\n\n"
+    "Aggregate metrics and optional model tensors from a recorded experiment.\n"
+    "Read bundle.json for the exact code commit and file checksums.\n"
+    "This export excludes optimizer, coordinator and RNG state and cannot resume training.\n"
+    "Metrics are validation history, not a claim of five-fold test performance.\n"
+    "Dataset access and permission to distribute trained weights remain the operator's responsibility.\n"
+)
+
+
+def checksum(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(8 * 1024 ** 2), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_json(path, value):
+    Path(path).write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def safe_relative(value):
+    path = PurePosixPath(value)
+    if (not value or path.is_absolute() or path.as_posix() != value or "\\" in value
+            or any(part in (".", "..") or ":" in part or part.endswith((" ", "."))
+                   or re.fullmatch(r"(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", part)
+                   for part in path.parts)):
+        raise ValueError("Unsafe bundle path")
+    return path
+
+
+def regular_files(root):
+    if Path(root).is_symlink():
+        raise ValueError("Bundle root cannot be a symlink")
+    result = {}
+    for path in sorted(Path(root).rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Bundle files cannot be symlinks")
+        if path.is_file():
+            name = path.relative_to(root).as_posix()
+            safe_relative(name)
+            result[name] = path
+    if len({name.casefold() for name in result}) != len(result):
+        raise ValueError("Bundle contains case-colliding paths")
+    return result
+
+
+def stable_run(run):
+    run = Path(run).resolve()
+    if (run / "supervisor.lock").exists():
+        raise ValueError("Stop the owning trainer before taking a snapshot")
+    report = json.loads((run / "report.json").read_text(encoding="utf-8"))
+    if report.get("status") not in ("complete", "budget_exhausted", "failed", "stopped"):
+        raise ValueError("A stable stopped run is required")
+    return report
+
+
+def code_provenance(code, release=None, source=None, commit=None):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(code), *args], text=True).strip()
+    release_info = {}
+    if release is not None:
+        from scripts.verify_code_release import fingerprint, verify
+        if source is None or not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
+            raise ValueError("Release snapshots require the pinned source and full code commit")
+        verify(fingerprint(Path(code), Path(source)), json.loads(Path(release).read_text(encoding="utf-8")))
+        release_info["release_manifest_sha256"] = checksum(release)
+    else:
+        if source is not None or commit is not None:
+            raise ValueError("Source and commit overrides require a verified release manifest")
+        if git("status", "--porcelain", "--untracked-files=no"):
+            raise ValueError("Commit tracked code changes before exporting")
+        commit = git("rev-parse", "HEAD")
+    packages = {}
+    for name in ("torch", "torch-geometric", "numpy", "scipy", "scikit-learn", "safetensors", "huggingface-hub"):
+        try:
+            packages[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            pass
+    return {"git_commit": commit, "repository": "https://github.com/soz223/UniBrain-Agent",
+            "source_pins_sha256": checksum(Path(code) / "catalog" / "sources.json"),
+            "python": platform.python_version(), "packages": packages, **release_info}
+
+
+def aggregate_history(report):
+    rows = []
+    for row in report.get("history", []):
+        item = {"epoch": row["epoch"]}
+        if type(item["epoch"]) is not int:
+            raise ValueError("Invalid history epoch")
+        for split in ("validation", "training_probe"):
+            item[split] = {name: value for name, value in row.get(split, {}).items()
+                           if name in METRICS and type(value) in (int, float) and math.isfinite(value)}
+        rows.append(item)
+    return rows
+
+
+def export_weights(checkpoint, destination):
+    import torch
+    from safetensors.torch import save_file
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
+    weights = state.get("model")
+    if not isinstance(weights, dict) or not weights:
+        raise ValueError("Expected a UniBrain model state dictionary")
+    clean = {}
+    for name, value in weights.items():
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]*", name) or not isinstance(value, torch.Tensor):
+            raise ValueError("Unexpected model state entry")
+        if not torch.isfinite(value).all():
+            raise ValueError("Nonfinite model weights")
+        clean[name] = value.detach().cpu().contiguous().clone()
+    save_file(clean, str(destination))
+    progress = state.get("progress", {})
+    return {"source_checkpoint_sha256": checksum(checkpoint), "parameter_tensors": len(clean),
+            **{name: progress[key] for name, key in (("epoch", "epoch"), ("step", "steps"))
+               if type(progress.get(key)) is int}}
+
+
+def verify_resume_snapshot(folder):
+    import torch
+    from .replacement_training import committed_update_trace, validate_report_selection
+    state = torch.load(Path(folder) / "last.pt", map_location="cpu", weights_only=True, mmap=True)
+    if state.get("checkpoint_kind") != "resume" or not all(name in state for name in ("model", "optimizer", "rng", "identity", "coordination")):
+        raise ValueError("A complete resume checkpoint is required")
+    progress, snapshot = state["progress"], state["report_state"]
+    if snapshot.get("version") != 1 or snapshot.get("steps") != progress["steps"]:
+        raise ValueError("Invalid checkpoint-bound report")
+    gradient = snapshot["report"].get("gradient_verification", {})
+    if gradient.get("enabled") and gradient.get("verified_steps") != progress["steps"]:
+        raise ValueError("Checkpoint gradient verification count differs from its updates")
+    trace = committed_update_trace(Path(folder) / "updates.jsonl", progress["steps"], snapshot["updates"]["bytes"])
+    if trace != snapshot["updates"]:
+        raise ValueError("Checkpoint and update trace disagree")
+    validate_report_selection(snapshot["report"], progress)
+    best = snapshot.get("best_checkpoint_sha256")
+    if best and checksum(Path(folder) / "best.pt") != best:
+        raise ValueError("Selected checkpoint changed")
+
+
+def export_bundle(run, output, code, checkpoint=None, private_resume=False, release=None, source=None, commit=None):
+    run, output = Path(run).resolve(), Path(output).absolute()
+    report = stable_run(run)
+    provenance = code_provenance(code, release, source, commit)
+    if output.exists() or run == output or run in output.parents:
+        raise ValueError("Use a new bundle directory outside the run")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".unibrain-export-", dir=output.parent))
+    try:
+        before = {name: (path.stat().st_size, path.stat().st_mtime_ns) for name, path in regular_files(run).items()}
+        manifest = {"schema": 1, "kind": "private_resume" if private_resume else "model_export",
+                    "created_at": datetime.now(timezone.utc).isoformat(), "code": provenance,
+                    "resume_ready": private_resume, "contains_subject_data": private_resume,
+                    "distribution": "authorized_private_transfer"}
+        if private_resume:
+            if checkpoint is not None:
+                raise ValueError("Private snapshots include last.pt automatically")
+            for name in ("last.pt", "report.json", "updates.jsonl"):
+                if name not in before:
+                    raise ValueError("Missing continuation file: " + name)
+            for name, path in regular_files(run).items():
+                parts = PurePosixPath(name).parts
+                allowed = path.name in PRIVATE_FILES or re.fullmatch(r"recovery_\d+\.pt", path.name)
+                if allowed and (len(parts) == 1 or parts[0] == "resume_archive"):
+                    target = staging / "run" / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(path, target)
+            verify_resume_snapshot(staging / "run")
+        else:
+            write_json(staging / "metrics.json", {"scope": "aggregate_training_history", "history": aggregate_history(report)})
+            if checkpoint is not None:
+                if checkpoint not in ("last.pt", "best.pt"):
+                    raise ValueError("Choose last.pt or best.pt")
+                manifest["weights"] = export_weights(run / checkpoint, staging / "model.safetensors")
+                manifest["weights"]["source_name"] = checkpoint
+            (staging / "README.md").write_text(MODEL_CARD, encoding="utf-8")
+        after = {name: (path.stat().st_size, path.stat().st_mtime_ns) for name, path in regular_files(run).items()}
+        if before != after or (run / "supervisor.lock").exists():
+            raise ValueError("Run changed during export; stop its owner and retry")
+        manifest["files"] = {name: {"bytes": path.stat().st_size, "sha256": checksum(path)}
+                             for name, path in regular_files(staging).items()}
+        write_json(staging / "bundle.json", manifest)
+        verify_bundle(staging)
+        staging.rename(output)
+        return {"files": len(manifest["files"]), "kind": manifest["kind"], "manifest_sha256": checksum(output / "bundle.json")}
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+
+
+def verify_bundle(root, manifest_sha256=None):
+    root = Path(root)
+    files = regular_files(root)
+    if manifest_sha256 and checksum(root / "bundle.json") != manifest_sha256:
+        raise ValueError("Bundle manifest checksum mismatch")
+    manifest = json.loads((root / "bundle.json").read_text(encoding="utf-8"))
+    if manifest.get("schema") != 1 or manifest.get("kind") not in ("model_export", "private_resume"):
+        raise ValueError("Unsupported bundle schema")
+    expected = manifest.get("files", {})
+    for name in expected:
+        safe_relative(name)
+        if manifest["kind"] == "private_resume" and not name.startswith("run/"):
+            raise ValueError("Private snapshot files must remain inside run/")
+    if set(files) != set(expected) | {"bundle.json"}:
+        raise ValueError("Missing or unexpected bundle files")
+    for name, info in expected.items():
+        if files[name].stat().st_size != info["bytes"] or checksum(files[name]) != info["sha256"]:
+            raise ValueError("Bundle checksum mismatch: " + name)
+    return manifest
+
+
+def verify_model_export(bundle, manifest):
+    allowed = {"README.md", "metrics.json", "model.safetensors"}
+    if not set(manifest["files"]) <= allowed or manifest.get("resume_ready") or manifest.get("contains_subject_data"):
+        raise ValueError("Only sanitized model exports can be uploaded")
+    if set(manifest) - {"schema", "kind", "created_at", "code", "resume_ready", "contains_subject_data", "distribution", "files", "weights"}:
+        raise ValueError("Unsupported export metadata")
+    datetime.fromisoformat(manifest["created_at"])
+    code = manifest["code"]
+    code_fields = {"git_commit", "repository", "source_pins_sha256", "python", "packages"}
+    if (set(code) - {"release_manifest_sha256"} != code_fields
+            or code["repository"] != "https://github.com/soz223/UniBrain-Agent"
+            or not re.fullmatch(r"[0-9a-f]{40}", code["git_commit"])
+            or not re.fullmatch(r"[0-9a-f]{64}", code["source_pins_sha256"])
+            or not re.fullmatch(r"\d+\.\d+\.\d+", code["python"])
+            or manifest["distribution"] != "authorized_private_transfer"):
+        raise ValueError("Unsupported code provenance")
+    if "release_manifest_sha256" in code and not re.fullmatch(r"[0-9a-f]{64}", code["release_manifest_sha256"]):
+        raise ValueError("Invalid release checksum")
+    package_names = {"torch", "torch-geometric", "numpy", "scipy", "scikit-learn", "safetensors", "huggingface-hub"}
+    if not set(code["packages"]) <= package_names or any(not re.fullmatch(r"[0-9][A-Za-z0-9.+_-]*", version) for version in code["packages"].values()):
+        raise ValueError("Unsupported package provenance")
+    if "weights" in manifest:
+        weights = manifest["weights"]
+        if (set(weights) - {"source_checkpoint_sha256", "parameter_tensors", "epoch", "step", "source_name"}
+                or not re.fullmatch(r"[0-9a-f]{64}", weights["source_checkpoint_sha256"])
+                or weights["source_name"] not in ("last.pt", "best.pt")
+                or any(type(weights[key]) is not int for key in ("parameter_tensors", "epoch", "step") if key in weights)):
+            raise ValueError("Unsupported weights provenance")
+    bundle = Path(bundle)
+    if (bundle / "README.md").read_text(encoding="utf-8") != MODEL_CARD:
+        raise ValueError("Model card differs from the generated export")
+    metrics = json.loads((bundle / "metrics.json").read_text(encoding="utf-8"))
+    if metrics != {"scope": "aggregate_training_history", "history": aggregate_history(metrics)}:
+        raise ValueError("Metrics contain unsupported fields")
+    if (bundle / "model.safetensors").is_file():
+        from safetensors import safe_open
+        with safe_open(bundle / "model.safetensors", framework="pt", device="cpu") as weights:
+            if weights.metadata() or any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]*", key) for key in weights.keys()):
+                raise ValueError("Weights contain unsupported metadata")
+
+
+def restore_bundle(bundle, destination, manifest_sha256=None):
+    manifest = verify_bundle(bundle, manifest_sha256)
+    destination = Path(destination).absolute()
+    if destination.exists():
+        raise ValueError("Restore requires a new destination")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".unibrain-restore-", dir=destination.parent))
+    try:
+        source = Path(bundle) / "run" if manifest["kind"] == "private_resume" else Path(bundle)
+        shutil.copytree(source, staging, dirs_exist_ok=True)
+        for name, info in manifest["files"].items():
+            relative = PurePosixPath(name).relative_to("run") if manifest["kind"] == "private_resume" else name
+            if checksum(staging / relative) != info["sha256"]:
+                raise ValueError("Bundle changed during restore")
+        staging.rename(destination)
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+    return {"kind": manifest["kind"], "resume_requires": "matching code, authorized data and trainer preflight"}
+
+
+def upload_bundle(bundle, repo_id, execute=False, api=None):
+    manifest = verify_bundle(bundle)
+    if manifest["kind"] != "model_export":
+        raise ValueError("Private continuation snapshots cannot be uploaded by this tool")
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo_id):
+        raise ValueError("Expected an owner/repository ID")
+    verify_model_export(bundle, manifest)
+    plan = {"repo_id": repo_id, "private": True, "files": sorted(manifest["files"]) + ["bundle.json"], "executed": False}
+    if not execute:
+        return plan
+    if api is None:
+        from huggingface_hub import HfApi
+        api = HfApi()
+    api.create_repo(repo_id=repo_id, repo_type="model", private=True, exist_ok=True)
+    info = api.repo_info(repo_id=repo_id, repo_type="model")
+    if not info.private:
+        raise ValueError("Existing Hugging Face repository must be private")
+    result = api.upload_folder(repo_id=repo_id, repo_type="model", folder_path=str(bundle),
+                               path_in_repo="exports/" + checksum(Path(bundle) / "bundle.json"),
+                               allow_patterns=plan["files"], commit_message="Add verified UniBrain model export")
+    return {**plan, "executed": True, "revision": result.oid}
+
+
+def download_bundle(repo_id, revision, manifest_sha256, output):
+    from huggingface_hub import snapshot_download
+    if not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{64}", manifest_sha256):
+        raise ValueError("Pin a full Hub commit and manifest checksum")
+    output = Path(output).absolute()
+    if output.exists():
+        raise ValueError("Download requires a new destination")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".unibrain-download-", dir=output.parent) as temporary:
+        snapshot_download(repo_id=repo_id, repo_type="model", revision=revision, local_dir=temporary,
+                          allow_patterns=["exports/" + manifest_sha256 + "/*"])
+        bundle = Path(temporary) / "exports" / manifest_sha256
+        manifest = verify_bundle(bundle, manifest_sha256)
+        if manifest["kind"] != "model_export":
+            raise ValueError("Only model exports are downloaded by this tool")
+        verify_model_export(bundle, manifest)
+        bundle.rename(output)
+    return {"revision": revision, "manifest_sha256": manifest_sha256, "status": "verified"}

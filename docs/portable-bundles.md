@@ -1,0 +1,134 @@
+# Portable experiment bundles
+
+Updated: 2026-11-29 UTC. These commands support Windows and Linux. They do not
+start training or upload anything unless the corresponding command is invoked.
+
+GitHub holds code, source pins, release checks, tests and operator documentation.
+Keep MRI arrays, subject identifiers, access tokens and original checkpoints out
+of Git. Each bundle records the exact committed code revision and dependency
+versions, uses relative file names and has a SHA256 inventory.
+
+There are two distinct transfers:
+
+1. A model export contains aggregate curves and, optionally, tensor-only weights
+   in `safetensors` format. It excludes subject records, original paths, optimizer,
+   coordinator and RNG state. It cannot resume the same training experiment.
+2. A private continuation snapshot preserves checkpoint, trace and diagnostic
+   bytes. These can contain restricted identifiers or old machine paths. Transfer
+   it only between authorized storage locations. The HF uploader rejects this type.
+
+Dataset authorization is separate from repository privacy. HCP and ABCD access
+does not imply permission to redistribute images or trained artifacts. Use an
+approved location and recipient list. A private HF repository is not a substitute
+for that review. This tool never uploads datasets or makes a repository public.
+
+## Export a model and aggregate curves
+
+Install optional dependencies in the training environment:
+
+```bash
+python -m pip install -r requirements-hub.txt
+```
+
+Use a stopped, consistent copy of the run. The exporter rejects a live supervisor
+lock, a running report, changing files, symlinks and uncommitted tracked code.
+Pass `--code` for the actual training checkout, not an unrelated current checkout.
+The source checkpoint must be trusted; the loader uses PyTorch `weights_only=True`
+and exports only the `model` tensor dictionary.
+
+```bash
+python scripts/portable_bundle.py export RUN MODEL_BUNDLE --code TRAINING_CHECKOUT --checkpoint best.pt
+python scripts/portable_bundle.py verify MODEL_BUNDLE
+```
+
+For an immutable server deployment without `.git`, provide its recorded release
+manifest, pinned upstream source and full code commit. The exporter verifies code
+bytes, upstream files and installed training dependencies against that manifest:
+
+```bash
+python scripts/portable_bundle.py export RUN MODEL_BUNDLE --code CODE_SNAPSHOT --release RELEASE_JSON --source PINNED_UNIBRAIN_SOURCE --commit FULL_CODE_COMMIT --checkpoint best.pt
+```
+
+The code commit must come from the deployment record; the release digest verifies
+the actual snapshot and does not infer a Git commit from file hashes.
+
+Omit `--checkpoint` to export aggregate curves only. Use `last.pt` when the last
+weights are intended; best and last are not interchangeable. `bundle.json`
+records the source file name and checksum. `metrics.json` contains the complete
+available aggregate validation and training-probe history. No per-subject
+predictions or raw execution logs enter this export.
+
+The model architecture and evaluation contract come from the pinned code and
+experiment configuration. Load `model.safetensors` into that same architecture;
+this artifact is not a generic Transformers model or a clinical inference package.
+Check the dataset version and selected checkpoint before interpreting any metric.
+
+## Optional private Hugging Face storage
+
+Authenticate using your own account with `hf auth login`; do not copy another
+operator's token or place one in command arguments, Git or the bundle. The upload
+defaults to an offline plan and does not access the network:
+
+```bash
+python scripts/portable_bundle.py upload MODEL_BUNDLE --repo OWNER/unibrain-models
+```
+
+After checking artifact distribution permissions, explicitly execute:
+
+```bash
+python scripts/portable_bundle.py upload MODEL_BUNDLE --repo OWNER/unibrain-models --execute
+```
+
+The uploader creates a private model repository or checks that an existing one
+is private. It uploads only verified export files into a content-addressed
+`exports/MANIFEST_SHA256` folder, without deleting earlier experiments. Preserve
+the returned full Hub revision and the export's manifest SHA256. To download:
+
+```bash
+python scripts/portable_bundle.py download NEW_MODEL_BUNDLE --repo OWNER/unibrain-models --revision HUB_COMMIT --manifest-sha256 MANIFEST_SHA256
+```
+
+The downloader requires a full commit rather than a moving branch, verifies all
+file hashes, and refuses to overwrite an existing destination. Checksums detect
+corruption; obtain the revision and manifest hash from the trusted operator.
+The underlying API uses the local HF login or `HF_TOKEN` environment variable.
+See the official [upload guide](https://huggingface.co/docs/huggingface_hub/guides/upload)
+and [repository API](https://huggingface.co/docs/huggingface_hub/package_reference/hf_api).
+
+## Move a complete training state
+
+Gracefully stop the owner, wait for checkpointing and keep the original directory.
+Do not remove a live lock or export a half-written checkpoint. Use a new bundle:
+
+```bash
+python scripts/portable_bundle.py export RUN PRIVATE_BUNDLE --code TRAINING_CHECKOUT --private-resume
+python scripts/portable_bundle.py verify PRIVATE_BUNDLE
+```
+
+The snapshot checks the committed update trace against `last.pt` and verifies the
+validation-selected checkpoint. It includes best/stable/recovery files and retained
+resume records when present. It excludes credentials, imaging arrays, predictions,
+temporary files and supervisor locks. These exclusions do not sanitize the private
+checkpoint or logs; do not distribute the snapshot as a model export.
+
+Copy the entire bundle with SSH, rsync or your institution's approved transfer
+service. Record its manifest hash outside the transfer. On the destination:
+
+```bash
+python scripts/portable_bundle.py verify PRIVATE_BUNDLE --manifest-sha256 MANIFEST_SHA256
+python scripts/portable_bundle.py restore PRIVATE_BUNDLE NEW_RUN --manifest-sha256 MANIFEST_SHA256
+```
+
+Restore preserves exact bytes and creates a new directory. Then install the
+recorded code and dependencies, obtain the authorized data separately, render a
+manifest with new machine paths, and run the existing trainer preflight. Keep
+method, split, data hashes and training options unchanged when continuing the
+same experiment. Changing the dataset version requires a separately named run
+and an explicit initialization decision. A checksum-valid copy alone does not
+establish CUDA compatibility or convergence. Perform a bounded save/resume check
+before assigning a long job. See [the execution runbook](handoff-runbook.md).
+
+For datasets, transfer only the approved prepared master, split indices,
+templates, validity masks and provenance to approved storage. Preserve the
+cohort's validation report and retirement markers. Never point a new experiment
+at a retired dataset or re-label an old checkpoint as a result on new data.
