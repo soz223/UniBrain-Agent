@@ -16,7 +16,53 @@ def scalars(values, keys, prefix):
             if type(values.get(key)) in (int, float) and math.isfinite(values[key])}
 
 
-def read_batch(folder, offset, previous_step, previous_epoch):
+def read_json(path):
+    try:
+        value = json.loads(path.read_text())
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def worker_alive(pid, folder, proc_root=None):
+    proc_root = Path('/proc') if proc_root is None else Path(proc_root)
+    if not sys.platform.startswith('linux') or not proc_root.is_dir():
+        return None
+    if type(pid) is not int or pid <= 0:
+        return False
+    process = proc_root / str(pid)
+    try:
+        args = (process / 'cmdline').read_bytes().decode(errors='replace').split('\0')
+        cwd = (process / 'cwd').resolve(strict=True)
+        if not any(Path(arg).name == 'train_replacement.py' for arg in args if arg):
+            return False
+        return '--output' in args and (cwd / args[args.index('--output') + 1]).resolve() == folder.resolve()
+    except (FileNotFoundError, IndexError):
+        return False
+    except OSError:
+        return None
+
+
+def execution_status(folder, report, verify_process=True):
+    supervisor = read_json(folder / 'supervisor.json')
+    health = read_json(folder / 'health.json')
+    alive = worker_alive(supervisor.get('worker_pid'), folder) if verify_process else None
+    recorded = supervisor.get('status')
+    if alive is True:
+        status = 'validating' if health.get('phase') == 'validation' else 'training'
+        source = 'verified_worker_process'
+    elif report.get('status') == 'failed' or recorded == 'needs_attention':
+        status, source = 'needs_attention', 'saved_diagnostics'
+    elif recorded in ('waiting_for_turn', 'waiting_for_gpu', 'stopped', 'recovering'):
+        status, source = recorded, 'supervisor_record'
+    elif report.get('status') == 'complete':
+        status, source = 'complete', 'saved_report'
+    else:
+        status, source = ('inactive' if alive is False else 'unverified'), 'worker_process_check'
+    return {'status': status, 'source': source, 'worker_alive': alive}
+
+
+def read_batch(folder, offset, previous_step, previous_epoch, verify_process=True):
     report_path = folder / 'report.json'
     report = json.loads(report_path.read_text()) if report_path.exists() else {}
     events = []
@@ -52,8 +98,10 @@ def read_batch(folder, offset, previous_step, previous_epoch):
             previous_epoch = epoch
     return {'events': events, 'cursor': [offset, previous_step, previous_epoch],
             'status': report.get('status'), 'ready': bool(report),
+            'execution': execution_status(folder, report, verify_process),
             'more': path.exists() and offset < path.stat().st_size}
 
 
 if __name__ == '__main__':
-    print(json.dumps(read_batch(Path(sys.argv[1]), *map(int, sys.argv[2:5]))))
+    print(json.dumps(read_batch(Path(sys.argv[1]), *map(int, sys.argv[2:5]),
+                               verify_process='--shared-filesystem' not in sys.argv[5:])))

@@ -91,6 +91,22 @@ from a separate process. Its JSON config specifies `path`, `name`, `dataset`,
 `method`, `fold`, `group`, `entity` and optional `project`. Credentials remain in
 the server's W&B login. It requires no persistent PC connection.
 
+The monitor emits a separate heartbeat every polling interval, including while a
+recorded run waits for its turn. `execution/status` distinguishes training,
+validation, recorded waiting, missing source access, and diagnostics requiring
+attention. A live monitor does not establish a live trainer. Linux worker checks
+match the PID's trainer script and output directory; unavailable process evidence
+on Windows or a remote shared filesystem remains unknown. GPU metrics require a
+verified live worker. Future folds with no report do not create W&B runs. The
+heartbeat uses wall time and never advances the optimizer or epoch axes.
+
+Cloud `crashed` status was observed for waiting runs while the monitor service
+remained active and uploaded completed validation metrics. The old monitor had no
+application logs between events when no GPU worker was present. This is evidence
+of a monitoring gap, not confirmation of the cloud timeout mechanism. After
+deployment, verify cloud heartbeat timestamps and `execution/status` separately
+from training liveness and failures.
+
 Test evaluation is opt-in and never drives coordinator rewards or selection.
 Report five-fold means and sample SD only after all relevant folds have results.
 Early two-update smoke checks establish execution, not convergence or accuracy.
