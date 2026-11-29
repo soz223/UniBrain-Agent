@@ -43,6 +43,20 @@ def check_mirror_preserves_source_timestamp_and_relative_config(tmp_path):
 
 
 class TrainingMonitorTests(unittest.TestCase):
+    def test_advantage_reward_preserves_its_reference_without_private_metadata(self):
+        from unibrain_agent.training_monitor import policy_record
+        record = policy_record({'profile': 'unibrain_anchored',
+            'reward_scope': 'other_training_subject_agent_vs_original_classification',
+            'reward_terms': {'classification_advantage': 1e-6, 'baseline_classification_loss': .4,
+                            'agent_classification_loss': .39999, 'validation_used': False,
+                            'reference_subject': 'private-id', 'file': '/private/scan'}})
+        self.assertEqual(record['reward_scope'], 'other_training_subject_agent_vs_original_classification')
+        self.assertEqual(record['reward_terms']['classification_advantage'], 1e-6)
+        self.assertEqual(record['reward_terms']['baseline_classification_loss'], .4)
+        self.assertEqual(record['reward_terms']['agent_classification_loss'], .39999)
+        self.assertFalse(record['validation_used'])
+        self.assertNotIn('private', json.dumps(record))
+
     def test_curated_cohort_names_survive_telemetry(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)

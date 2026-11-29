@@ -82,3 +82,23 @@ test('cross-subject reward is distinguished from self-fitting feedback',()=>{
   assert.match(view.method,/different training subject/);
   assert.match(view.method,/Validation and test are excluded/);
 });
+
+test('classification advantage shows its shadow reference and recorded losses',()=>{
+  const policy={profile:'unibrain_anchored',reward_scope:'other_training_subject_agent_vs_original_classification',
+    reward_terms:{baseline_classification_loss:.4,agent_classification_loss:.39,classification_advantage:1e-6}};
+  const view=context.trainingPolicyDescription(policy),reward=context.trainingRewardDescription(policy);
+  assert.match(view.method,/same Agent state/);
+  assert.match(view.method,/does not compare independent/);
+  assert.equal(reward.label,'CLASSIFICATION ADVANTAGE');
+  assert.match(reward.details,/Shadow reference CE: 0.400/);
+  assert.match(reward.details,/Agent CE: 0.390/);
+  assert.doesNotMatch(reward.details,/Gradient penalty/);
+  assert.equal(context.trainingNumber(1e-6),'1.0e-6');
+});
+
+test('reward details follow the recorded profile and preserve missing values',()=>{
+  assert.match(context.trainingRewardDescription({profile:'unibrain_anchored',
+    reward_scope:'other_training_subject_before_after_update',reward_terms:{cross_subject_improvement:.2}}).details,/0.200/);
+  assert.match(context.trainingRewardDescription({profile:'unibrain_anchored'}).details,/Same-subject improvement: N\/A/);
+  assert.match(context.trainingRewardDescription(null).details,/Gradient penalty: N\/A/);
+});

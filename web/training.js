@@ -6,7 +6,7 @@ const trainingPhases = {
   observe:'Each actor receives its own training loss and one row of the gradient Gram matrix. Shared parameters reveal how tasks interact.',
   act:'Four actor logits become policy shares through one softmax. The recorded profile determines the coefficients applied to the model losses.',
   backward:'The weighted task losses backpropagate into connected UniBrain modules. Arrows show computational paths, not gradient vectors in physical space.',
-  learn:'On the next training sample, loss improvement and the previous mixed gradient produce a shared reward. Replay trains four actors and four centralized critics.'
+  learn:'Recorded training rewards enter shared replay with observations and actions. Four centralized critics train the actors. The run profile specifies the reward measurement; validation and test are excluded.'
 };
 const trainingState = {packet:null, latestPacket:null, current:null, selected:null, task:'classification', phase:'observe', follow:true, playing:false, timer:null, poll:null, source:'current', generation:0, error:null};
 const experimentState = {items:[],selected:null,poll:null,generation:0};
@@ -81,13 +81,25 @@ function trainingPolicyDescription(policy) {
   if(policy.profile==='unibrain_anchored')return {label:'UNIBRAIN ANCHORED AGENTS',
     formula:'Applied λⱼ = original λⱼ × [1 + sρ clip(4 softmax(a)ⱼ − 1, −1, 1)].',
     scope:'All trainable parameters. Original task coefficients with a gradient alignment safeguard. Trust radius ρ = '+trainingNumber(policy.trust_radius)+'.',
-    method:(policy.reward_scope==='other_training_subject_before_after_update'?'Actors and critics learn from loss changes on a different training subject, measured before and after the update. Validation and test are excluded. ':'Local actors and centralized critics learn from matched training-subject rewards before and after each update. Random state is replayed. ')+ 'The safeguard contracts the action using the full gradient Gram matrix; s = '+trainingNumber(policy.accepted_action_fraction)+'. This is a UniBrain adaptation.',action:'a'};
+    method:(policy.reward_scope==='other_training_subject_agent_vs_original_classification'?'Actors and critics learn from classification advantage on a different training subject. The reference is a clipped shadow step from the same Agent state using original coefficients. This reward does not compare independent Original and Agent training runs. Validation and test are excluded. ':policy.reward_scope==='other_training_subject_before_after_update'?'Actors and critics learn from loss changes on a different training subject, measured before and after the update. Validation and test are excluded. ':'Local actors and centralized critics learn from matched training-subject rewards before and after each update. Random state is replayed. ')+ 'The safeguard contracts the action using the full gradient Gram matrix; s = '+trainingNumber(policy.accepted_action_fraction)+'. This is a UniBrain adaptation.',action:'a'};
   if(policy.profile==='paper_core')return {label:'TASKFORCE CORE · FULL GRADIENTS',
     formula:policy.gradient_normalization==='none'?'w = softmax(a) · Applied λ = w.':'w = softmax(a) · Applied λⱼ = wⱼ / ‖∇Lⱼ‖₂. Zero norms use scale 1.',
     scope:'Every trainable parameter is included. '+(policy.gradient_normalization==='none'?'Raw gradient Gram matrix.':'L2 normalized gradient Gram matrix.'),
     method:'TaskForce core profile: local actors, centralized critics, raw action replay, shared loss and gradient reward, OU exploration, and policy learning after the model update. Normalization choices are recorded in the run.'+(Number.isFinite(policy.action_bound)?' This run bounds actor outputs and exploration to ±'+policy.action_bound+' before softmax. This is an explicit stability setting.':''),action:'a'};
   return {label:'TASKFORCE INSPIRED · LEGACY PROFILE',formula:'w = softmax(a) · Applied λ = T × w × base coefficient.',
     scope:'Sampled, base-weighted parameter gradients.',method:'Legacy profile: sampled parameter gradients, UniBrain base coefficients, normalized action replay and policy learning before the next model update. This run was not upgraded to the core profile.',action:'w'};
+}
+
+function trainingRewardDescription(policy) {
+  const terms=policy?.reward_terms;
+  if(policy?.reward_scope==='other_training_subject_agent_vs_original_classification')return {
+    label:'CLASSIFICATION ADVANTAGE',
+    details:'Shadow reference CE: '+trainingNumber(terms?.baseline_classification_loss)+'<br>Agent CE: '+trainingNumber(terms?.agent_classification_loss)+'<br>R = log(1 + CEref) − log(1 + CEagent)'};
+  if(policy?.reward_scope==='other_training_subject_before_after_update')return {
+    label:'OTHER TRAINING SUBJECT',details:'Cross-subject improvement: '+trainingNumber(terms?.cross_subject_improvement)};
+  if(policy?.profile==='unibrain_anchored')return {
+    label:'MATCHED TRAINING SUBJECT',details:'Same-subject improvement: '+trainingNumber(terms?.same_subject_improvement)};
+  return {label:'RECORDED SHARED REWARD',details:'Loss improvement: '+trainingNumber(terms?.training_loss_improvement)+'<br>Gradient penalty: '+trainingNumber(terms?.gradient_norm_penalty)};
 }
 
 function trainingNumber(value, digits=3) {
@@ -220,12 +232,12 @@ function renderTraining() {
   byId('trainingGraph').innerHTML=trainingDiagram(objective,trainingState.task);
   byId('trainingActors').innerHTML=trainingTasks.map((task,i)=>{
     const share=policy?.actions?.[task],loss=row?.losses?.[task]??policy?.task_losses?.[task];
-    return '<button class="training-actor" data-training-task="'+task+'" aria-pressed="'+(task===trainingState.task)+'" style="--task-color:'+trainingColors[i]+'"><span class="actor-label">ACTOR '+(i+1)+'</span><strong>'+titleCase(task)+'</strong><span class="actor-io">Gram row + L → a → w</span><span class="actor-values"><span>L '+trainingNumber(loss)+'</span><span>w '+trainingNumber(share)+'</span></span><span class="actor-bar"><i style="width:'+(Number.isFinite(share)?Math.max(0,Math.min(100,share*100)):0)+'%"></i></span></button>';
+    return '<button class="training-actor" data-training-task="'+task+'" aria-pressed="'+(task===trainingState.task)+'" style="--task-color:'+trainingColors[i]+'"><span class="actor-label">ACTOR '+(i+1)+'</span><strong>'+titleCase(task)+'</strong><span class="actor-io">Gram row + L → a → w → λ</span><span class="actor-values"><span>L '+trainingNumber(loss)+'</span><span>λ '+trainingNumber(policy?.weights?.[task])+'</span></span><span class="actor-bar" title="Policy share w: '+trainingNumber(share)+'"><i style="width:'+(Number.isFinite(share)?Math.max(0,Math.min(100,share*100)):0)+'%"></i></span></button>';
   }).join('');
   byId('trainingActors').querySelectorAll('button').forEach(button=>button.onclick=()=>{trainingState.task=button.dataset.trainingTask;renderTraining();});
   byId('trainingCritics').innerHTML=trainingCritics(policy);
-  const reward=policy?.reward_terms;
-  byId('trainingCooperation').innerHTML='<article><span class="source-tag">JOINT ACTION</span><strong>G = Σ λⱼ ∇Lⱼ</strong><small>4 actors → softmax → 1 model update<br>Training loss: '+trainingNumber(row?.total_loss??row?.weighted_loss)+'</small></article><article><span class="source-tag">SHARED REWARD · PREVIOUS TRANSITION</span><strong>R '+trainingNumber(policy?.reward)+'</strong><small>Loss improvement: '+trainingNumber(reward?.training_loss_improvement)+'<br>Gradient penalty: '+trainingNumber(reward?.gradient_norm_penalty)+'</small></article><article><span class="source-tag">REPLAY → 4 CENTRALIZED CRITICS</span><strong>'+trainingNumber(policy?.policy_updates,0)+' policy updates</strong><small>Replay: '+trainingNumber(policy?.replay_size,0)+' transitions<br>Actor / critic steps: '+trainingNumber(policy?.actor_optimizer_steps,0)+' / '+trainingNumber(policy?.critic_optimizer_steps,0)+'</small></article>';
+  const reward=trainingRewardDescription(policy);
+  byId('trainingCooperation').innerHTML='<article><span class="source-tag">JOINT ACTION</span><strong>G = Σ λⱼ ∇Lⱼ</strong><small>Actor logits → policy shares → applied coefficients<br>Training loss: '+trainingNumber(row?.total_loss??row?.weighted_loss)+'</small></article><article><span class="source-tag">'+reward.label+'</span><strong>R '+trainingNumber(policy?.reward)+'</strong><small>'+reward.details+'</small></article><article><span class="source-tag">REPLAY → 4 CENTRALIZED CRITICS</span><strong>'+trainingNumber(policy?.policy_updates,0)+' policy updates</strong><small>Replay: '+trainingNumber(policy?.replay_size,0)+' transitions<br>Actor / critic steps: '+trainingNumber(policy?.actor_optimizer_steps,0)+' / '+trainingNumber(policy?.critic_optimizer_steps,0)+'</small></article>';
   byId('trainingStep').disabled=!frames.length;byId('trainingStep').max=Math.max(0,frames.length-1);byId('trainingStep').value=Math.max(0,frames.indexOf(row));
   byId('trainingStepLabel').textContent=row?'#'+row.step+(Number.isFinite(row.epoch)?' · epoch '+row.epoch:'')+(trainingState.follow?' · latest':' · replay'):'No records';
   byId('trainingLatest').disabled=trainingState.follow;

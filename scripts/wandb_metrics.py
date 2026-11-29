@@ -36,7 +36,11 @@ def read_batch(folder, offset, previous_step, previous_epoch):
                 event = {'optimizer_step': step, **scalars(row['losses'], TASKS, 'train/')}
                 event.update(scalars(row, ('total_loss',), 'train/'))
                 policy = row.get('gradient_policy') or {}
-                event.update(scalars(policy, ('reward', 'accepted_action_fraction', 'trust_radius'), 'agent/'))
+                event.update(scalars(policy, ('reward', 'accepted_action_fraction', 'trust_radius',
+                    'policy_updates', 'actor_optimizer_steps', 'critic_optimizer_steps', 'replay_size'), 'agent/'))
+                event.update(scalars(policy.get('reward_terms', {}), ('classification_advantage',
+                    'baseline_classification_loss', 'agent_classification_loss',
+                    'same_subject_improvement', 'cross_subject_improvement'), 'agent/'))
                 event.update(scalars(policy.get('weights', {}), TASKS, 'weight/'))
                 events.append(event)
                 previous_step = step
