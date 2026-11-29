@@ -41,10 +41,12 @@ AOMIC has no verified family metadata. Its subject split does not establish fami
 
 ## HBN preparation boundary
 
-All 13,752 selected HBN files have downloaded, approximately 227.1 GB. The download record still sets `training_allowed` to false. Only one spatial pilot has been checked; no approved master array or five-fold delivery exists.
+All 13,752 selected HBN files have downloaded, approximately 227.1 GB. All 1,719 subject inventories and image headers have been checked, and their sex labels match the downloaded official phenotype metadata. Sampled pixel and registration probes have also been completed. Full-cohort pixel alignment QC is running separately. The download record still sets `training_allowed` to false; no approved master array or five-fold delivery exists. See the [executable HBN readiness plan](hbn-readiness-plan.md).
 
 Among the 1,719 selected subjects, 101 have an ambiguous raw run number in the derivative provenance. Reference-to-raw alignment must be reviewed before training. Native tissue codes GM=1, WM=2 and CSF=3 must be remapped to the project codes CSF=1, GM=2 and WM=3. These are preparation requirements, not reasons to silently exclude subjects.
 
 ## Transfer
 
 Keep the approved master, folds, templates, status and audit records, assignment metadata, and per-subject validity masks together. The indexed loader does not require duplicate full image arrays for each fold. Keep subject and family metadata and controlled-access source images in authorized storage. Public code and aggregate results belong in GitHub; model bundles and private artifact transfers follow the separate migration workflow.
+
+The [early training evidence](curated-early-training-20261129.md) records the first full validation checkpoints and registration-target diagnostics. These early values are separate from data readiness and final five-fold performance.
