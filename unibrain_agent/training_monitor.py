@@ -171,7 +171,7 @@ def snapshot(folder, identifier, label=None):
             'stop_reason': report.get('stop_reason') if report.get('stop_reason') in
                            ('wall_time_budget', 'step_budget', 'termination_signal', 'validation_patience') else None,
             'training_probe_size': number(report.get('training_probe', {}).get('size')),
-            'dataset': config.get('dataset') if config.get('dataset') in ('abide', 'adhd', 'hcp') else None,
+            'dataset': config.get('dataset') if config.get('dataset') in ('abide', 'adhd', 'hcp', 'abcd', 'aomic') else None,
             'fold': number(config.get('fold')), 'epochs': number(config.get('epochs')),
             'paper_original': config.get('paper_original') is True,
             'coordination': 'taskforce' if config.get('coordination') == 'taskforce' else 'none',

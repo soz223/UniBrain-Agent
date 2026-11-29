@@ -1,0 +1,80 @@
+# Curated cohort campaign
+
+Updated 2026-11-28 EST. The current campaign uses the approved
+`resample_v2_20261123` packages. Old data and old checkpoints remain archived.
+Do not resume an old checkpoint against a different image version.
+
+HCP (1113), ABCD (10554) and AOMIC (928) are eligible. ABIDE and ADHD await
+replacement sources. HBN has downloaded images but has no approved training
+package. See [the data audit](curated-data-status.md) for evidence boundaries.
+
+## Start on another server
+
+Clone this repository, check out the recorded training commit and install
+`requirements-upstream.txt` in Python 3.10. Bootstrap the pinned original source
+with `python scripts/bootstrap.py --source reg_unibrain`. Copy the authorized
+prepared dataset trees, including `dataset_registry.json`, templates, masks and
+all five original index sets. The registry uses paths relative to its own folder.
+
+```bash
+python scripts/run_prepared_campaign.py prepare \
+  --registry /DATA/dataset_registry.json --output /RUNS/new_campaign \
+  --source /CODE/sources/reg_unibrain --gpu GPU_UUID --epochs 1000
+python scripts/run_prepared_campaign.py run /RUNS/new_campaign/campaign.json
+```
+
+Use an actual UUID from `nvidia-smi --query-gpu=uuid --format=csv,noheader`.
+`prepare` creates a new directory and fifteen pair manifests. It does not start
+training. Launch `run` in a persistent server session or scheduler allocation.
+Within each fold, HCP, AOMIC and ABCD alternate matched epoch budgets. Fold 2
+begins after fold 1 reaches its configured target. Each pair has Original and
+Agent arms on the same GPU, with identical initial model weights, subject order,
+data and validation rules. The default target is 1000 epochs, with patience 0.
+For an independent allocation restricted to particular folds, use `--folds 2 3`
+when preparing a separate campaign output.
+
+The original arm uses the full paper implementation and per-image registration
+normalization. The Agent arm retains those modules and adds the existing anchored
+gradient coordinator, training-subject classification-advantage reward, bounded
+actions, clipping and bootstrap. This compares the full coordinator configuration;
+it is not an isolated ablation of one learned scalar. Better Agent performance
+has not been established.
+
+The loader maps the master array and reads the retained indices. It validates
+source checksums, family or subject separation, label mapping, templates and
+reference validity. A Linux hash cache outside the data avoids rereading the
+entire master on every epoch restart. Windows performs fresh hashes. Keep the
+audited dataset and metadata immutable after launch; changing either intentionally
+invalidates checkpoint identity. Updating a dataset requires a new experiment.
+
+## Continue and monitor
+
+Run the same campaign command to continue from each arm's `last.pt`. Optimizer,
+RNG, coordinator and progress state are preserved. Live process locks reject a
+second scheduler. Investigate a stale lock against its recorded PID before
+removing it. GPU contention waits without changing model settings; a genuine
+training error preserves its diagnostics and triggers bounded recovery.
+
+`campaign_status.json` identifies the active dataset and fold. Each pair has
+`queue.json`; each arm has `report.json`, `updates.jsonl`, `health.json`,
+`supervisor_events.jsonl`, `last.pt` and a validation-selected `best.pt`.
+An arm's `budget_exhausted` means it yielded its matched epoch budget.
+`needs_attention` is a real failure, not success or convergence.
+
+`scripts/wandb_monitor.py` publishes allowlisted aggregate curves and GPU usage
+from a separate process. Its JSON config specifies `path`, `name`, `dataset`,
+`method`, `fold`, `group`, `entity` and optional `project`. Credentials remain in
+the server's W&B login. It requires no persistent PC connection.
+
+Test evaluation is opt-in and never drives coordinator rewards or selection.
+Report five-fold means and sample SD only after all relevant folds have results.
+Early two-update smoke checks establish execution, not convergence or accuracy.
+
+## Transfer results
+
+Use [portable bundles](portable-bundles.md) for checksummed private HF model and
+aggregate-curve exports, or private server-to-server continuation snapshots.
+HF model exports deliberately omit optimizer and coordinator state. To continue
+the exact experiment, transfer the private run snapshot, immutable code release,
+approved data, and regenerate machine-local path manifests. Never mix data
+versions or disable identity checks to force a resume.

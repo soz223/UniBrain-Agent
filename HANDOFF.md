@@ -1,5 +1,28 @@
 # Research handoff
 
+## Current handoff: 2026-11-28 EST
+
+The active implementation now supports the new approved HCP, ABCD and AOMIC
+cohorts through indexed master arrays. See [campaign commands and plan](docs/curated-campaign.md),
+[independent data audit](docs/curated-data-status.md), and
+[GitHub / private Hugging Face migration](docs/portable-bundles.md).
+The training snapshot is commit `f10bbcfb4ca980c027a196afd5b25e47db2359e8`;
+later documentation and export-only changes do not change that running release.
+
+The old HCP pair stopped at continuation epoch 109 after a GPU startup conflict.
+Its latest validation AUC was 0.989369 Original and 0.962222 Agent. Old data have
+since been retired by the data preparation workflow. Those checkpoints and logs
+remain intact; the new campaign uses fresh matched initialization and separate
+outputs. ABIDE/ADHD are not approved for training yet. HBN download completion
+does not establish training readiness. Delta's authenticated connection is absent;
+no current Delta job status is claimed.
+
+New campaign validation is in progress. Do not interpret configured 1000-epoch
+targets or generated five-fold manifests as completed experiments. Current model
+quality and convergence must be read from the recorded run reports.
+
+## Historical snapshot: 2026-11-22
+
 Document updated: **2026-11-22 13:20 EST (America/New_York), 18:20 UTC**.
 Experiment status verified: **2026-11-22 13:14 EST, 18:14 UTC**.
 This is a dated snapshot, not a live status page.

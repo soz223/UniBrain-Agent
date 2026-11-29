@@ -43,6 +43,13 @@ def check_mirror_preserves_source_timestamp_and_relative_config(tmp_path):
 
 
 class TrainingMonitorTests(unittest.TestCase):
+    def test_curated_cohort_names_survive_telemetry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            for dataset in ('abcd', 'aomic'):
+                (path / 'report.json').write_text(json.dumps({'config': {'dataset': dataset}}))
+                self.assertEqual(snapshot(path, 'run')['dataset'], dataset)
+
     def test_health_exposes_recovery_without_private_details(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
