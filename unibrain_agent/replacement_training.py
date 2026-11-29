@@ -433,7 +433,7 @@ def evaluate(model, dataset, templates, limit=None, output_dir=None, progress_ca
                             diagnostic_affine_determinant=float(torch.det(output[3][-1][:, :, :3]).mean()))
                 for label_index in range(1, 4):
                     prediction = tissue_prediction == label_index
-                    reference_mask = tissue[:, 0] == label_index
+                    reference_mask = tissue_reference[:, 0] == label_index
                     intersection = (prediction & reference_mask).sum()
                     case[f"diagnostic_tissue_{label_index}_dice"] = float((2 * intersection + 1e-5) / (prediction.sum() + reference_mask.sum() + 1e-5))
             if any(not torch.isfinite(torch.tensor(v)) for k, v in case.items() if k != "id"):
