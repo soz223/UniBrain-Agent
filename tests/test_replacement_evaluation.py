@@ -13,6 +13,22 @@ from unibrain_agent.replacement_training import parser as training_parser
 
 
 class ReplacementEvaluationTests(unittest.TestCase):
+    def test_recorded_model_clipping_must_match_checkpoint(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            args, payload, report, report_path = self.fixture(Path(temporary))
+            payload['identity']['model_gradient_clip'] = .25
+            report['config']['model_gradient_clip'] = .25
+            restored, _ = evaluation.recorded_arguments(args, payload, report, report_path)
+            self.assertEqual(restored.model_gradient_clip, .25)
+            for value in (0., None, float('nan')):
+                report['config']['model_gradient_clip'] = value
+                with self.assertRaisesRegex(ValueError, 'model_gradient_clip'):
+                    evaluation.recorded_arguments(args, payload, report, report_path)
+            del payload['identity']['model_gradient_clip']
+            report['config']['model_gradient_clip'] = 0.
+            with self.assertRaisesRegex(ValueError, 'model_gradient_clip'):
+                evaluation.recorded_arguments(args, payload, report, report_path)
+
     def fixture(self, root, method="brainnetcnn"):
         data, source = root / "data", root / "source"
         data.mkdir()

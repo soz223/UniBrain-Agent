@@ -1,6 +1,7 @@
 """Training-only cross-subject feedback for the anchored coordinator."""
 
 import copy
+import math
 
 import numpy as np
 
@@ -60,17 +61,22 @@ def step_with_reference(model, optimizer, sample, templates):
     return before, reference_losses(model, sample, templates)
 
 
-def step_against_reference(model, optimizer, baseline_loss, sample, templates):
+def step_against_reference(model, optimizer, baseline_loss, sample, templates, model_gradient_clip=1.):
     """Evaluate the original weights and the proposed weights from identical Adam state."""
     import torch
 
+    if not math.isfinite(model_gradient_clip) or model_gradient_clip < 0:
+        raise ValueError('Model gradient clip must be finite and nonnegative')
     params = [p for group in optimizer.param_groups for p in group['params']]
     grads = torch.autograd.grad(baseline_loss, params, allow_unused=True)
+    if any(not torch.isfinite(grad).all() for grad in grads if grad is not None):
+        raise ValueError('Nonfinite reference gradient')
     trial = copy.deepcopy(optimizer)
     copies = [p for group in trial.param_groups for p in group['params']]
     for param, grad in zip(copies, grads):
         param.grad = grad
-    torch.nn.utils.clip_grad_norm_(copies, 1., error_if_nonfinite=True)
+    if model_gradient_clip > 0:
+        torch.nn.utils.clip_grad_norm_(copies, model_gradient_clip, error_if_nonfinite=True)
     trial.step()
     # Exchange parameter storage while scoring the shadow update. Optimizer state stays separate.
     with torch.no_grad():

@@ -11,7 +11,7 @@ from unibrain_agent.replacement_training import configure_boundaries, configure_
 from unibrain_agent.replacement_training import rng_state, restore_rng, train_mode, original_losses
 from unibrain_agent.replacement_training import checkpoint_state, check_checkpoint_space, trained_host_evidence, write_checkpoint
 from unibrain_agent.replacement_training import classification_gradients, classification_gradient_paths, total_candidate_gradients, atlas_class_indices
-from unibrain_agent.replacement_training import resume_identity_matches, selection_value, LEGACY_REFERENCE_TRAINER
+from unibrain_agent.replacement_training import resume_identity_matches, selection_value, LEGACY_REFERENCE_TRAINER, resolve_model_gradient_clip
 from unibrain_agent.full_connectivity import connect_model
 from unibrain_agent.full_model import host_file_hash
 
@@ -25,6 +25,29 @@ class Toy(nn.Module):
 
 
 class ReplacementTrainingTests(unittest.TestCase):
+    def test_model_clipping_defaults_and_explicit_controls(self):
+        argv = ['--source', 'source', '--data', 'data', '--output', 'output']
+        for coordination, normalization, expected in [('none', 'l2', 0.), ('pcgrad', 'l2', 0.),
+                ('taskforce', 'l2', 0.), ('taskforce', 'bounded_l2', 1.), ('taskforce', 'anchored', 1.)]:
+            command = argv + ['--coordination', coordination, '--taskforce-gradient-normalization', normalization]
+            with self.subTest(coordination=coordination, normalization=normalization):
+                self.assertEqual(resolve_model_gradient_clip(parser().parse_args(command)), expected)
+                for value in (0., .25, 2.):
+                    args = parser().parse_args(command + ['--model-gradient-clip', str(value)])
+                    self.assertEqual(resolve_model_gradient_clip(args), value)
+                for value in (-1., float('nan'), float('inf')):
+                    args = parser().parse_args(command + ['--model-gradient-clip', str(value)])
+                    with self.assertRaisesRegex(ValueError, 'Model gradient clip'):
+                        preflight(args)
+
+    def test_clipping_change_and_legacy_missing_identity_cannot_resume(self):
+        original = {'dataset': 'hcp', 'fold': 1, 'model_gradient_clip': 1.}
+        self.assertFalse(resume_identity_matches(original, dict(original)))
+        with self.assertRaisesRegex(ValueError, 'Resume configuration'):
+            resume_identity_matches(original, {**original, 'model_gradient_clip': 0.})
+        with self.assertRaisesRegex(ValueError, 'Resume configuration'):
+            resume_identity_matches({'dataset': 'hcp', 'fold': 1}, original)
+
     def test_selection_defaults_to_diagnosis_loss(self):
         args = parser().parse_args(["--source", "source", "--data", "data", "--output", "output"])
         self.assertEqual(args.selection_metric, "classification_loss")

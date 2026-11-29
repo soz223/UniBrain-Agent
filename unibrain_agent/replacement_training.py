@@ -75,6 +75,15 @@ def selection_value(metrics, name):
     return value
 
 
+def resolve_model_gradient_clip(args):
+    value = getattr(args, 'model_gradient_clip', None)
+    if value is None:
+        return 1. if args.coordination == 'taskforce' and args.taskforce_gradient_normalization in ('bounded_l2', 'anchored') else 0.
+    if not math.isfinite(value) or value < 0:
+        raise ValueError('Model gradient clip must be finite and nonnegative')
+    return float(value)
+
+
 def finalize_pipeline(model, architecture, args):
     if args.connect_paths or args.setting == "original_completed":
         from .full_connectivity import connect_model
@@ -97,6 +106,7 @@ def trained_host_evidence(args):
 
 
 def preflight(args):
+    resolve_model_gradient_clip(args)
     if getattr(args, 'resume_normalization_upgrade', False) and (
             not args.resume or args.registration_normalization != 'per_image'
             or args.resume_reward_upgrade or args.resume_coordination_upgrade or args.resume_stability_upgrade):
@@ -1008,6 +1018,7 @@ def _train(args, budget):
 
     from .training_stability import check_training_loss, stable_probe, qualify_probe, upgrade_identity, retained_copy
 
+    model_gradient_clip = resolve_model_gradient_clip(args)
     anchored = args.taskforce_gradient_normalization == "anchored"
     if not 0 <= args.coordination_bootstrap_epochs <= 3 or (args.coordination_bootstrap_epochs and not anchored):
         raise ValueError('At most three bootstrap epochs are supported for fresh anchored training')
@@ -1039,8 +1050,10 @@ def _train(args, budget):
         raise ValueError("Output exists; use a new directory or an explicit resume checkpoint")
     args.output.mkdir(parents=True, exist_ok=True)
     settings = {k: str(v.resolve()) if isinstance(v, Path) else v for k, v in vars(args).items()}
+    settings['model_gradient_clip'] = model_gradient_clip
     identity = {k: settings[k] for k in ("method", "setting", "initialization", "seed", "epochs", "pretrain_epochs", "trainable", "cut_extraction", "loss_scale", "regularization", "dataset", "fold", "split_id", "weights_origin", "connect_paths", "cut_boundary", "repair_strategy", "undo_repair", "patience", "coordination", "coordination_batch_size", "probe_budget", "probe_modules", "verify_gradients", "checkpoint_mode")}
     identity["selection_metric"] = args.selection_metric
+    identity['model_gradient_clip'] = model_gradient_clip
     identity.update(template_normalization=args.template_normalization, train_probe_size=args.train_probe_size)
     if args.coordination == "taskforce":
         identity.update(taskforce_profile=args.taskforce_profile, taskforce_gradient_normalization=args.taskforce_gradient_normalization)
@@ -1213,6 +1226,9 @@ def _train(args, budget):
             'family_disjoint_verified': bool(audit.get('cohort', {}).get('family_disjoint_verified')),
             'scope': 'family_grouped_learning_check' if audit.get('cohort', {}).get('family_disjoint_verified') else 'exploratory_learning_check'}
     report["execution_budget"] = budget.describe()
+    report['optimization'] = {'model_gradient_clip': model_gradient_clip,
+                              'model_gradient_clip_scope': 'global_l2',
+                              'shadow_model_gradient_clip': model_gradient_clip if paired_reward else None}
     if args.resume_gradient_audit_upgrade:
         report["gradient_audit_upgrade"] = {"previous_trainer": resumed["identity"]["implementation_hashes"]["replacement_training.py"] if resumed else None,
                                             "current_trainer": identity["implementation_hashes"]["replacement_training.py"],
@@ -1278,7 +1294,7 @@ def _train(args, budget):
 
             if stability:
                 report["stability"] = {"normalization": args.taskforce_gradient_normalization, "coefficient_upper_bound": 1.1 if anchored else 1.,
-                                       "model_gradient_clip": 1., "policy_gradient_clip": 1.,
+                                       "model_gradient_clip": model_gradient_clip, "policy_gradient_clip": 1.,
                                        "learning_rates": [group["lr"] for group in optimizer.param_groups],
                                        "migration": progress.get("stability_migration"),
                                        "recovery": progress.get("stability_recovery"), "test_used": False}
@@ -1407,8 +1423,10 @@ def _train(args, budget):
                         if module not in probes and parameter.grad is not None and torch.count_nonzero(parameter.grad):
                             indices, before = parameter_probe(parameter)
                             probes[module] = (parameter, indices, before, name)
-                    if stability:
-                        norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
+                    if policy_record is not None:
+                        policy_record['model_gradient_clip'] = model_gradient_clip
+                    if model_gradient_clip > 0:
+                        norm = torch.nn.utils.clip_grad_norm_(model.parameters(), model_gradient_clip, error_if_nonfinite=True)
                         if policy_record is not None:
                             policy_record["model_gradient_norm_before_clip"] = float(norm)
                     if cross_subject:
@@ -1418,7 +1436,8 @@ def _train(args, budget):
                         if paired_reward:
                             from .transfer_reward import step_against_reference
                             baseline_loss = sum(base_weights[t] * losses[t] for t in base_weights)
-                            reference_before, reference_after = step_against_reference(model, optimizer, baseline_loss, reference_sample, templates)
+                            reference_before, reference_after = step_against_reference(
+                                model, optimizer, baseline_loss, reference_sample, templates, model_gradient_clip=model_gradient_clip)
                         else:
                             reference_before, reference_after = step_with_reference(model, optimizer, reference_sample, templates)
                     else:
@@ -1462,7 +1481,7 @@ def _train(args, budget):
                         save_json(args.output / "health.json", {"phase": "training", "step": progress["steps"],
                                   "epoch": epoch + 1, **progress.get("gradient_health", {})})
                     event = {"phase": phase, "epoch": epoch + 1, "step": progress["steps"], "losses": {k: float(v.detach()) for k, v in losses.items()}, "total_loss": float(total.detach()),
-                             "sampled_parameter_updates": observed, "objective": objective}
+                             "sampled_parameter_updates": observed, "objective": objective, 'model_gradient_clip': model_gradient_clip}
                     objective["gradient_verification"] = gradient_record
                     report["objective"] = objective
                     if policy_record is not None:
@@ -1596,6 +1615,8 @@ def parser():
     result.add_argument("--gpu", type=int, default=0)
     result.add_argument("--threads", type=int, default=2)
     result.add_argument("--coordination", choices=("none", "taskforce", "pcgrad"), default="none")
+    result.add_argument('--model-gradient-clip', type=float,
+                        help='Global model gradient norm limit; 0 disables clipping, omitted preserves the method default')
     result.add_argument("--coordination-batch-size", type=int, default=64)
     result.add_argument("--taskforce-profile", choices=("paper", "legacy"), default="paper")
     result.add_argument("--taskforce-gradient-normalization", choices=("l2", "bounded_l2", "anchored", "none"), default="l2")

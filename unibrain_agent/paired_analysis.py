@@ -19,7 +19,7 @@ SETTINGS = ("method", "setting", "initialization", "trainable", "cut_extraction"
             "paper_registration_weight", "registration_normalization", "template_normalization", "selection_metric",
             "coordination", "coordination_batch_size", "taskforce_profile", "taskforce_action_bound",
             "taskforce_gradient_normalization", "coordination_reward", "coordination_bootstrap_epochs", "weights_origin",
-            "probe_budget", "probe_modules", "split_id")
+            "probe_budget", "probe_modules", "split_id", "model_gradient_clip")
 
 
 def split_count(record, split):

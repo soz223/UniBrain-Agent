@@ -141,6 +141,13 @@ def recorded_arguments(args, payload, report, report_path):
     for name in IDENTITY_FIELDS:
         if name not in identity or name not in declared or not same_value(identity[name], declared[name]):
             raise ValueError("Checkpoint and training configuration disagree: " + name)
+    if 'model_gradient_clip' in identity or declared.get('model_gradient_clip') is not None:
+        clip = identity.get('model_gradient_clip')
+        declared_clip = declared.get('model_gradient_clip')
+        if (type(clip) not in (int, float) or not math.isfinite(clip) or clip < 0
+                or type(declared_clip) not in (int, float) or not math.isfinite(declared_clip)
+                or clip != declared_clip):
+            raise ValueError('Checkpoint and training configuration disagree: model_gradient_clip')
     for name in ("taskforce_profile", "taskforce_gradient_normalization", "taskforce_action_bound", "template_normalization", "train_probe_size", "coordination_reward", "coordination_bootstrap_epochs"):
         if name in identity and not same_value(identity[name], declared.get(name)):
             raise ValueError("Checkpoint and training configuration disagree: " + name)

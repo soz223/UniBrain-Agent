@@ -16,6 +16,48 @@ from unibrain_agent.transfer_reward import PREVIOUS, reference_index, reference_
 
 
 class TransferRewardTests(unittest.TestCase):
+    def test_shadow_and_actual_use_the_same_explicit_clip(self):
+        from unibrain_agent.transfer_reward import step_against_reference
+        for limit in (0., .25, 2.):
+            with self.subTest(limit=limit):
+                model = torch.nn.Linear(2, 1, bias=False)
+                optimizer = torch.optim.Adam(model.parameters(), lr=.01)
+                (model.weight * torch.tensor([[2., -1.]])).sum().backward()
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
+                baseline, baseline_opt = copy.deepcopy((model, optimizer))
+                actual, actual_opt = copy.deepcopy((model, optimizer))
+                base_direction, action_direction = torch.tensor([[100., 1.]]), torch.tensor([[-50., 4.]])
+                (baseline.weight * base_direction).sum().backward()
+                (actual.weight * action_direction).sum().backward()
+                (model.weight * action_direction).sum().backward()
+                if limit:
+                    for network in (baseline, actual, model):
+                        torch.nn.utils.clip_grad_norm_(network.parameters(), limit, error_if_nonfinite=True)
+                baseline_opt.step()
+                actual_opt.step()
+                with patch('unibrain_agent.transfer_reward.reference_losses',
+                           side_effect=lambda network, *unused: network.weight.detach().clone()):
+                    before, after = step_against_reference(model, optimizer,
+                        (model.weight * base_direction).sum(), None, None, model_gradient_clip=limit)
+                torch.testing.assert_close(before, baseline.weight, rtol=0, atol=0)
+                torch.testing.assert_close(after, actual.weight, rtol=0, atol=0)
+                for key, value in actual_opt.state[actual.weight].items():
+                    torch.testing.assert_close(optimizer.state[model.weight][key], value, rtol=0, atol=0)
+
+    def test_disabled_shadow_clipping_still_rejects_nonfinite_gradients(self):
+        from unibrain_agent.transfer_reward import step_against_reference
+        model = torch.nn.Linear(1, 1, bias=False)
+        optimizer = torch.optim.Adam(model.parameters(), lr=.01)
+        value = model.weight.detach().clone()
+        for limit in (-1., float('nan'), float('inf')):
+            with self.assertRaisesRegex(ValueError, 'Model gradient clip'):
+                step_against_reference(model, optimizer, model.weight.sum(), None, None, limit)
+        with self.assertRaisesRegex(ValueError, 'Nonfinite reference gradient'):
+            step_against_reference(model, optimizer, (model.weight * float('inf')).sum(), None, None, 0.)
+        torch.testing.assert_close(model.weight, value, rtol=0, atol=0)
+        self.assertFalse(optimizer.state)
+
     def test_shadow_update_matches_independent_adam_and_preserves_agent_state(self):
         from unibrain_agent.transfer_reward import step_against_reference
 

@@ -78,6 +78,17 @@ class PairedAnalysisTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mix methods"):
             paired_cases([self.paths, second])
 
+    def test_clipping_mix_within_branch_is_rejected(self):
+        self.record['config']['model_gradient_clip'] = 1.
+        for path in self.paths.values():
+            path.write_text(json.dumps(self.record))
+        second = self.additional_pair('second', fold=2, seed=17)
+        record = json.loads(second['a'].read_text())
+        record['config']['model_gradient_clip'] = 0.
+        second['a'].write_text(json.dumps(record))
+        with self.assertRaisesRegex(ValueError, 'mix methods'):
+            paired_cases([self.paths, second])
+
     def test_changed_test_data_across_seeds_is_rejected(self):
         second = self.additional_pair("second")
         for path in second.values():
