@@ -5,7 +5,8 @@ from .paths import PROJECT
 ISSUES = ('target_disagreement', 'invalid_target_mass', 'metric_disagreement',
           'geometry_warning', 'missing_segmentation_gradient', 'insufficient_evidence',
           'generalization_gap', 'unrepresentative_training_probe', 'overconfident_errors',
-          'normalization_mode_sensitivity')
+          'normalization_mode_sensitivity', 'moving_target_shrinkage_risk',
+          'segmentation_loss_dice_discordance', 'cross_run_supervision_discordance')
 SCHEMA = {'type': 'object', 'additionalProperties': False, 'properties': {
     'summary': {'type': 'string'}, 'issues': {'type': 'array', 'items': {'type': 'string', 'enum': list(ISSUES)}},
     'evidence_ids': {'type': 'array', 'items': {'type': 'string'}},
@@ -30,6 +31,7 @@ def diagnostic_context(report):
             'metric_contract': {'classes': [1, 2, 3], 'average': 'unweighted foreground class mean',
                                 'smoothing': 1e-5, 'both_empty': 'Dice equals one and remains included in the mean'},
             'training_mode_probe': report.get('training_mode_probe'),
+            'supervision_trends': report.get('supervision_trends'),
             'normalization_audit': {key: report[key] for key in
                                     ('stored_statistics', 'registration_sample_statistics',
                                      'subjects', 'epoch', 'parameter_updates', 'buffers_unchanged')
@@ -49,6 +51,8 @@ def screening_issues(context):
     generalization = context.get('generalization_audit') or {}
     summary = generalization.get('summaries', {})
     normalization = context.get('normalization_audit') or {}
+    trends = context.get('supervision_trends') or {}
+    issues.update(value for value in trends.get('issues', []) if value in ISSUES)
     stored = normalization.get('stored_statistics', {}).get('auc')
     sample = normalization.get('registration_sample_statistics', {}).get('auc')
     if (stored is not None and sample is not None and 0 <= stored <= 1 and 0 <= sample <= 1
@@ -63,7 +67,7 @@ def screening_issues(context):
             issues.add('unrepresentative_training_probe')
         if summary.get('validation', {}).get('confident_error_fraction', 0) > .1:
             issues.add('overconfident_errors')
-    if not rows and not summary and not normalization:
+    if not rows and not summary and not normalization and not trends:
         return ['insufficient_evidence']
     for row in rows:
         target = row.get('prediction_to_training_target', {}).get('foreground_macro_dice')
@@ -90,14 +94,15 @@ def review(agent, context):
                           {'summary': 'Deterministic screening only; no language model used.', 'issues': expected,
                            'evidence_ids': [row['id'] for row in context.get('evidence', [])] +
                                            (['generalization_audit'] if context.get('generalization_audit') else []) +
-                                           (['normalization_audit'] if context.get('normalization_audit') else []),
+                                           (['normalization_audit'] if context.get('normalization_audit') else []) +
+                                           (['supervision_trends'] if context.get('supervision_trends') else []),
                            'next_action': 'test_cross_subject_reward' if 'generalization_gap' in expected else 'request_measurement',
                            'uncertainty': 'Screening flags are not causal proof.'},
                           instructions=(PROJECT / 'prompts/training_diagnosis.md').read_text(encoding='utf-8'))
     allowed = {row['id'] for row in context.get('evidence', [])}
     allowed.update(context.get('operator_evidence', {}))
     allowed.update(key for key in ('training_mode_probe', 'metric_contract', 'saved_prediction_check',
-                                  'generalization_audit', 'normalization_audit') if context.get(key))
+                                  'generalization_audit', 'normalization_audit', 'supervision_trends') if context.get(key))
     if not set(result['evidence_ids']) <= allowed:
         raise ValueError('Diagnosis cited unavailable evidence')
     result['screening_issues'] = expected

@@ -2,6 +2,25 @@ You diagnose anatomical supervision and classification generalization in UniBrai
 This is an advisory investigation. Do not modify a running experiment, increase its
 epoch budget, relabel data, change a transform, or apply a weight adjustment.
 
+When supervision_trends is supplied, inspect saved validation trajectories and
+the matched epoch comparison separately. One epoch from each method is a cross
+run observation, not longitudinal evidence. The screening rule marks
+moving_target_shrinkage_risk when segmentation CE and transferred foreground
+fraction each fall at least 10% while tissue Dice falls at least 0.02. A lower CE
+with lower Dice alone is segmentation_loss_dice_discordance. Matched epoch
+differences use cross_run_supervision_discordance, never a causal diagnosis.
+Compare the affine determinant, target versus subject Dice, subject foreground
+CE, out-of-field fraction and all three tissue Dice values. Shrinking a transferred
+target can reflect either improved alignment or easier supervision; determinant
+alone cannot distinguish these. A rising target versus subject Dice is relevant
+counterevidence against a blanket anatomical deterioration claim. Correlations
+of consecutive epoch changes need at least three pairs and carry no significance
+claim. Check fixed validation membership, reference validity and metric definitions.
+The paper deliberately allows segmentation feedback through differentiable inverse
+template transfer. Detaching that target changes the method and requires a named,
+isolated ablation. Do not alter the original baseline, checkpoint, policy or loss.
+Use scripts/diagnose_supervision_trends.py for this read-only log review.
+
 When normalization_audit is supplied, compare the same checkpoint and subjects
 under stored BatchNorm statistics and per-image registration statistics. An absolute
 AUC difference above 0.1 flags normalization_mode_sensitivity. Inspect train/eval
