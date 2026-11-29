@@ -123,6 +123,32 @@ needed for continuation, not for this unchanged model's evaluation forward.
 
 ## Optional private Hugging Face storage
 
+### Verified export inventory
+
+Checked 2026-11-29 21:49 UTC in the private `fadefade/UniBrain-Agent` repository.
+All four exports use training commit `f10bbcfb4ca980c027a196afd5b25e47db2359e8`.
+The weights and curve history can come from different epochs within the same run.
+
+| HCP fold 1 export | Weight epoch / update | Validation history | Pinned revision and manifest SHA256 |
+| :--- | :--- | :--- | :--- |
+| Original smoke | 0 / 2 | No completed evaluation | `115002eb740dd0c9852ca09b0d2bca7f389208c4` / `c3a0d31cb1a9f2b6de66544b341507e47dc7fd13ae6f77302f9ff2fba0b3ef60` |
+| Original first epoch | 1 / 646 | Epoch 1 | `8e8f09f08265818675940cf2eca79394d6bfc8b9` / `b653c466fc4ccb1f18eb9ebf747df321e50e5d89e4835cd8d3c0b4c8b1d695f7` |
+| Agent first epoch | 1 / 646 | Epoch 1 | `b5420d8e5c570a056de2710891afcbc9b0ad2f34` / `042fd94d60ecb37ccfc864e8ccb5a494a013ec4721e6ba4727d88c7010e3306a` |
+| Original selected weights | 3 / 1,938 | Epochs 1 to 15, ending at update 9,690 | `2190a509fdd285d4095f4e7487d7e140ffea3a60` / `8591176929b79c8b406ea36d484f2b4a584cb946420a78c78104c3151c9d8e72` |
+
+The fourth export's selected epoch 3 weights have recorded validation AUC 0.985879
+and accuracy 0.923767. Its epoch 15 history row has AUC 0.992939 and accuracy
+0.901345; those later metrics do not describe the exported model weights.
+The configured validation split contains 223 subjects. Its count is derived from
+configuration and the audited split, not an observed count recorded per epoch.
+These exports establish neither convergence nor test or five-fold performance.
+Their historical configurations do not explicitly record model gradient clipping.
+
+The fourth pinned download passed manifest verification. The root model card was
+updated separately at `65f36c26ad720742ec976fdf2304fcb0a38b2bbf`; exact readback,
+repository privacy, its three earlier entries and YAML metadata were verified.
+Aggregate receipts are in [the verification record](status/2026-11-29-curated-verification.json).
+
 Authenticate using your own account with `hf auth login`; do not copy another
 operator's token or place one in command arguments, Git or the bundle. The upload
 defaults to an offline plan and does not access the network:

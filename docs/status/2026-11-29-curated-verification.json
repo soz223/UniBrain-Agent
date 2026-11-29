@@ -239,6 +239,56 @@
     "test_evaluated": false,
     "scope": "First validation epoch export; validation count is configuration-derived; not convergence or final performance"
   },
+  "hf_original_selected_epoch3_history15_export": {
+    "receipt_checked_at": "2026-11-29T21:49:11.536565+00:00",
+    "repository": "fadefade/UniBrain-Agent",
+    "private": true,
+    "dataset": "hcp",
+    "arm": "original",
+    "fold": 1,
+    "code_commit": "f10bbcfb4ca980c027a196afd5b25e47db2359e8",
+    "data_version": "resample_v2_20261123",
+    "selected_weights": {
+      "source_name": "best.pt",
+      "epoch": 3,
+      "step": 1938,
+      "parameter_tensors": 204,
+      "source_checkpoint_sha256": "bc969bf8a10140f7dd770a05d5c7acfa355370a024bafab876c4ef8b0c01df58",
+      "safetensors_sha256": "0b563b14ae7c9e773b4cb669581df17e188746ab14009256f99913fd26ab840d",
+      "recorded_validation_auc": 0.9858789157604285,
+      "recorded_validation_accuracy": 0.9237668161434978
+    },
+    "history": {
+      "completed_validation_epochs": 15,
+      "first_epoch": 1,
+      "last_epoch": 15,
+      "completed_updates": 9690,
+      "last_validation_auc": 0.9929394578802143,
+      "last_validation_accuracy": 0.9013452914798207,
+      "last_row_describes_exported_weights": false
+    },
+    "manifest_sha256": "8591176929b79c8b406ea36d484f2b4a584cb946420a78c78104c3151c9d8e72",
+    "revision": "2190a509fdd285d4095f4e7487d7e140ffea3a60",
+    "pinned_download_verified": true,
+    "downloaded_manifest_matches_export": true,
+    "expected_validation_count_from_contract": 223,
+    "validation_count_source": "config_and_audited_split",
+    "observed_per_epoch_validation_count_recorded": false,
+    "partial_eval": false,
+    "test_evaluated": false,
+    "model_gradient_clip_recorded": false,
+    "scope": "Selected epoch 3 weights with 15 validation epochs of history; not convergence, test performance or five-fold results",
+    "root_card": {
+      "revision": "65f36c26ad720742ec976fdf2304fcb0a38b2bbf",
+      "previous_sha256": "26a6004faa3d5133e3dca51feb5fee6c0d60d07845e5c86d52c49f634a0f8e9a",
+      "sha256": "1fb60f72c75db175c7776d7a3a11b5a27e903e7ce474d32f6f3d0033925ef4b7",
+      "readback_exact": true,
+      "prior_export_rows_preserved": 3,
+      "export_rows": 4,
+      "front_matter_unchanged": true,
+      "repository_private_after_update": true
+    }
+  },
   "full_model_cpu_reward_calibration": {
     "checked_at": "2026-11-29T06:50:45.906635+00:00",
     "training_code_commit": "f10bbcfb4ca980c027a196afd5b25e47db2359e8",
