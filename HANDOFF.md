@@ -1,107 +1,121 @@
 # Research handoff
 
-Updated 2026-11-29 01:51 EST (06:51 UTC). This is a dated operator handoff.
+Updated 2026-11-29 16:40 EST (21:40 UTC). Runtime facts below are dated observations.
 
-## Active experiments
+## Current state
 
 The approved `resample_v2_20261123` delivery contains HCP (1,113 subjects), AOMIC
-ID1000 (928) and ABCD (10,554), all for sex classification. Each has five retained
-folds. HCP and ABCD isolate families; AOMIC has subject isolation only.
-See the [data audit](docs/curated-data-status.md) for preparation and annotation
-boundaries. ABIDE and ADHD await replacement sources. HBN requires the
-[source alignment checks](docs/hbn-readiness-plan.md) before training.
+ID1000 (928) and ABCD (10,554), all for sex classification with five retained folds.
+HCP and ABCD isolate supplied families; AOMIC has subject isolation only. Thirty
+Original and Agent run configurations target 1000 epochs with patience 0. Fold 1
+has results; later folds are pending. No test evaluation has been performed.
 
-Thirty run configurations compare full Original UniBrain and the Agent across
-the three cohorts and five folds. Both arms start with matched model weights,
-use the same subjects and evaluator, and target 1000 epochs with patience 0.
-This is a target, not a completed result. Fold 1 is active; later folds are queued.
+HCP Agent failed during epoch 15 after 9,250 completed updates. Replaying its
+checkpoint reproduced zero classification gradients to extraction, registration
+and the input. Its last completed validation is epoch 14. The original small
+campaign stopped, so HCP Original is waiting after epoch 15. A separate AOMIC
+lane resumed the existing checkpoints and unchanged configuration; its Original
+completed epoch 15 and its Agent is training. ABCD Agent continues in epoch 3 on
+the second GPU; ABCD Original is waiting after epoch 3. Old data, logs and
+checkpoints are retained. The recorded Delta ControlMaster socket was absent;
+no current Delta result is claimed.
 
-MAIR01 runs two independent lanes. One GPU alternates HCP and AOMIC pairs; the
-second runs the ABCD pair. Each pair alternates matched epoch budgets on one GPU.
-Old checkpoints, logs and retired data remain intact. No old-data checkpoint was
-resumed against these new images. The Delta authenticated connection was absent
-at this check; no current Delta result is claimed.
+The latest matched complete validation results in the
+[training record](docs/curated-early-training-20261129.md) are:
 
-The immutable training snapshot is
+| Cohort | Matched epoch | Original AUC | Agent AUC | Original ACC | Agent ACC |
+|:--|--:|--:|--:|--:|--:|
+| HCP | 14 | 0.985392 | 0.959341 | 0.825112 | 0.547085 |
+| AOMIC | 14 | 0.992471 | 0.923433 | 0.962366 | 0.758065 |
+| ABCD | 2 | 0.910127 | 0.840041 | 0.789981 | 0.657996 |
+
+These are full fold 1 validation results, not five-fold estimates or test scores.
+The Agent has higher brain-extraction Dice but poorer tissue, atlas and
+classification results in each matched comparison. HCP Agent tissue Dice is
+approximately zero, atlas Dice is 0.000031, and sensitivity is zero despite its
+ranking AUC. This is substantial degeneration, not convergence.
+
+## Diagnosis and candidate repair
+
+The immutable active training release is
 `f10bbcfb4ca980c027a196afd5b25e47db2359e8`, tagged `curated-v2-20261129`.
 Its [release manifest](deploy/paired_continuation/releases/curated_20261129.json)
-pins code, upstream bytes and training dependencies. Later monitoring, export,
-test and documentation commits do not change running model code.
+pins code, upstream bytes and dependencies. Original training is unchanged.
 
-## Verified execution
+HCP Agent's registration determinant and transferred foreground progressively
+collapsed. Full-model CPU checks on two fixed training samples compare complete
+checkpoints from epochs 3 and 14. At epoch 14, inverse grids were more than
+99.9 percent outside the sampling domain and ROI support was severely reduced.
+Those saved-checkpoint samples still had nonzero gradients. The saved checkpoint
+is step 9044, preceding the failed attempt by 206 completed updates; this is not
+an exact replay of the failure at attempt 9251. See the
+[spatial diagnostic](docs/registration-collapse-diagnostic.md).
 
-All six cohort/arm combinations passed two full-model updates with finite input
-and parameter gradients and measured optimizer changes. These checks completed
-no epoch validation. An independent HCP Agent restoration moved data, source,
-code and outputs to new paths and continued from step 2 to 66. Adam counters,
-coordinator replay and policy updates continued, with no gradient recovery or
-worker restart. This verifies continuation, not bitwise trajectory equivalence.
-See [aggregate verification evidence](docs/status/2026-11-29-curated-verification.json).
+A checkpoint qualification bug was fixed in commit `48bd220`: a previously
+qualified state no longer permits a later rejected training probe to overwrite
+`stable.pt`. The current old `stable.pt` must not be assumed healthy. This repair
+alone does not detect earlier anatomical deterioration with normal classification.
 
-The latest matched complete validation epoch is epoch 2 for HCP and AOMIC:
+The candidate release `d020b440608b831477731584fd7ecd2dfeb28b63` adds explicit
+model gradient clipping and records it in configuration, checkpoint identity,
+reports and updates. Defaults retain existing behavior. A separately named HCP
+Agent candidate will use clipping 0, matching the Original model optimizer recipe;
+its shadow step uses the same setting, while policy clipping and gradient checks
+remain enabled. Its complete data/code preflight passed. Full-model GPU validation
+and sustained training are pending. This is a controlled hypothesis, not a proven
+repair or superior method. Existing runs are not silently upgraded.
 
-| Cohort | Validation subjects | Original AUC | Agent AUC | Original ACC | Agent ACC |
-|:--|--:|--:|--:|--:|--:|
-| HCP | 223 | 0.982065 | 0.982308 | 0.914798 | 0.892377 |
-| AOMIC | 186 | 0.971736 | 0.923781 | 0.897849 | 0.827957 |
+[Reward calibration](docs/reward-calibration.md) found CUDA gradient variation and
+one tiny nonzero null reward, approximately 0.0000001192, through the production
+primitive. This does not explain the larger historical reward differences or the
+anatomical collapse. [Further causal controls](docs/coordination-next-experiment.md)
+separate clipping, exploration and policy learning; unimplemented controls remain
+explicitly marked. Diagnostic Agents are advisory and cannot claim an automatic
+repair from a screening flag.
 
-HCP Original also completed epoch 3, with AUC 0.985879 and ACC 0.923767.
-Do not compare that later state against Agent epoch 2 as a matched result.
-ABCD Original completed epoch 1 on all 2076 validation subjects: AUC 0.849867
-and ACC 0.767341. Its Agent arm is training the corresponding epoch.
-These are fold 1 validation
-results, not five fold estimates or test results. Formal test evaluation remains
-untouched. See the [early training record](docs/curated-early-training-20261129.md)
-for anatomical metrics and supervision diagnostics.
+## Data readiness
 
-The Agent uses local trainable actors and critics with measured task gradients,
-guarded adjustments to original coefficients and training-subject classification
-advantage. Recorded actions alter actual backward gradients. Its reward compares
-a clipped shadow step from the same Agent state, not the independently trained
-Original arm. Better validation performance remains unestablished. See the
-[coordination audit](docs/training-coordination-audit.md).
-The [first two HCP epochs](docs/hcp-coordination-behavior-2026-11-29.md)
-show actual coefficient changes and an unresolved nonzero reward when a proposal
-is rejected. That control discrepancy needs isolated calibration before attributing
-the small AUC difference to learned coordination.
-An isolated full-model CPU calibration now verifies matching raw and clipped
-gradients, Adam updates and repeated scores for one fixed training pair. Null
-reward was zero. The diagnostic used documented CPU affine constants and cannot
-explain the remaining CUDA discrepancy. Running GPU code was unchanged.
+The [data audit](docs/curated-data-status.md) checks all 12,595 approved subjects'
+metadata and labels, all 45 split arrays, file fingerprints and sampled geometry.
+The templates are fixed public MNI images, not cohort-fitted templates. Inputs use
+a source brain mask to plan the grid, and tissue/AAL references are automatic.
+Those preparation limits must be reported.
 
-An independent server service continuously reviews saved anatomical validation
-trajectories. It records loss and Dice disagreements, target foreground changes
-and paired comparisons. It uses deterministic rules, makes no LLM calls and
-cannot alter training. See [supervision diagnosis](docs/supervision-trend-diagnosis.md).
+HBN pixel QC completed for all 1,719 subjects with zero read or computation errors.
+The private review list contains 129 cases combining provenance ambiguity and
+alignment warnings. No subject was deleted or automatically approved. The
+[HBN source adapter, AAL package and approved folds](docs/hbn-readiness-plan.md)
+remain pending. ABIDE and ADHD await replacement sources in the data registry.
 
 ## Operate and migrate
 
-Start with [campaign commands](docs/curated-campaign.md) and
-[portable bundles](docs/portable-bundles.md). Training paths and GPU UUIDs are
-machine-local configuration. Check the data registry and GPU availability before
-launch. Preserve the training release and checkpoint identity when continuing.
-An arm's `budget_exhausted` marks a scheduled handoff, not overall termination.
-Before a long deployment, read the [storage audit](docs/storage-capacity-audit.md).
-At the observed logging rate, the full 1000 epoch campaign has limited headroom
-on the current shared filesystem. Sparse dataset files can also occupy more
-space after migration than their current allocated disk blocks suggest.
+Use [campaign commands](docs/curated-campaign.md) and
+[portable bundles](docs/portable-bundles.md). Keep immutable training code separate
+from newer monitoring tools. Recheck GPUs before launching and retain complete
+checkpoint identity when resuming. Do not start a second controller for the same
+run paths. An arm's `budget_exhausted` marks a scheduled handoff; `needs_attention`
+is a failure requiring investigation. Read the [capacity audit](docs/storage-capacity-audit.md)
+before committing all 30 arms to the full budget; current log growth leaves limited
+filesystem headroom, and sparse data can expand during transfer.
 
 The [W&B project](https://forge.coreweave.com/wandb/soz223-lehigh-university/unibrain)
-uses names containing `curated-v2`, grouped by cohort and arm. Monitoring runs as
-server services independently of a PC connection. The
-[frontend](https://soz223.github.io/UniBrain-Agent/) reads the backend experiment
-registry after its server connection is configured.
+uses names containing `curated-v2`. Independent monitor heartbeats are deployed.
+Cloud run state describes the logging process; read `execution/status` for actual
+training, validation, waiting or `needs_attention`. Worker liveness is checked;
+waiting runs do not claim GPU activity. The heartbeat and cloud state were checked
+again at 21:37 UTC. Monitoring persists independently of the PC connection.
+The [frontend](https://soz223.github.io/UniBrain-Agent/) reads registered runs after
+its backend connection is configured. Prepared cohorts currently launch through
+the campaign CLI; retired default data remain blocked.
 
-The private [Hugging Face repository](https://huggingface.co/fadefade/UniBrain-Agent)
-contains three verified HCP exports: a two-update Original diagnostic and the
-epoch 1 Original and Agent models. All passed pinned-revision download and
-checksum verification. The diagnostic additionally passed strict full-model
-reconstruction of all 204 tensors. These are early checkpoints, not converged
-releases. HF exports omit subject records and continuation state. Full optimizer,
-policy and RNG snapshots use private server-to-server transfer. Both individual
-GPU continuation and a two-arm campaign restore were verified. Dataset images
-and credentials are not stored in GitHub or HF.
+The private [HF repository](https://huggingface.co/fadefade/UniBrain-Agent) contains
+three verified early HCP exports: a two-update Original diagnostic and epoch 1
+Original and Agent models. Pinned downloads and checksums passed; the diagnostic
+also passed strict reconstruction of all 204 model tensors. These are early model
+exports, not final converged releases. Full optimizer, policy and RNG snapshots
+use private server-to-server transfer. An independent full-model continuation and
+a two-arm campaign restore were verified. Subject data and credentials are absent
+from GitHub and HF. See the [verification record](docs/status/2026-11-29-curated-verification.json).
 
 The [earlier handoff](docs/status/2026-11-22-handoff.md) describes retired-data
-experiments and historical Delta jobs. Its metrics must not be mixed with this
-campaign.
+experiments and historical Delta jobs. Do not mix their results with this campaign.
