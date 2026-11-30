@@ -1,0 +1,108 @@
+{
+  "remote_metadata": {
+    "checked_utc": "2026-11-30T01:47:30.522507+00:00",
+    "repository": "fadefade/UniBrain-Agent",
+    "private": true,
+    "revision": "bd2c3fc4be45f164188c12d1a9a788e76e835766",
+    "file_count": 22,
+    "bundles": [
+      {
+        "manifest_sha256": "042fd94d60ecb37ccfc864e8ccb5a494a013ec4721e6ba4727d88c7010e3306a",
+        "kind": "model_export",
+        "resume_ready": false,
+        "files": [
+          "README.md",
+          "metrics.json",
+          "model.safetensors"
+        ]
+      },
+      {
+        "manifest_sha256": "8591176929b79c8b406ea36d484f2b4a584cb946420a78c78104c3151c9d8e72",
+        "kind": "model_export",
+        "resume_ready": false,
+        "files": [
+          "README.md",
+          "metrics.json",
+          "model.safetensors"
+        ]
+      },
+      {
+        "manifest_sha256": "a818ceaa17db59e9941dabd0635101ac98ec6e8efcb87ed5fffbfd9723d6b2b1",
+        "kind": "model_export",
+        "resume_ready": false,
+        "files": [
+          "README.md",
+          "metrics.json",
+          "model.safetensors"
+        ]
+      },
+      {
+        "manifest_sha256": "b653c466fc4ccb1f18eb9ebf747df321e50e5d89e4835cd8d3c0b4c8b1d695f7",
+        "kind": "model_export",
+        "resume_ready": false,
+        "files": [
+          "README.md",
+          "metrics.json",
+          "model.safetensors"
+        ]
+      },
+      {
+        "manifest_sha256": "c3a0d31cb1a9f2b6de66544b341507e47dc7fd13ae6f77302f9ff2fba0b3ef60",
+        "kind": "model_export",
+        "resume_ready": false,
+        "files": [
+          "README.md",
+          "metrics.json",
+          "model.safetensors"
+        ]
+      }
+    ]
+  },
+  "downloaded_payload_verification": {
+    "checked_utc": "2026-11-30T01:50:50.684844+00:00",
+    "status": "passed",
+    "tool_sha256": "9ba85c14900596d4f5c72ffb31e0bd796d2e4132037735e27532244493030a51",
+    "bundles": [
+      {
+        "manifest_sha256": "c3a0d31cb1a9f2b6de66544b341507e47dc7fd13ae6f77302f9ff2fba0b3ef60",
+        "verified_files": 3,
+        "verified_bytes": 1085992216,
+        "sanitized_model_export": true,
+        "resume_ready": false
+      },
+      {
+        "manifest_sha256": "8591176929b79c8b406ea36d484f2b4a584cb946420a78c78104c3151c9d8e72",
+        "verified_files": 3,
+        "verified_bytes": 1086019597,
+        "sanitized_model_export": true,
+        "resume_ready": false
+      },
+      {
+        "manifest_sha256": "042fd94d60ecb37ccfc864e8ccb5a494a013ec4721e6ba4727d88c7010e3306a",
+        "verified_files": 3,
+        "verified_bytes": 1085993447,
+        "sanitized_model_export": true,
+        "resume_ready": false
+      },
+      {
+        "manifest_sha256": "b653c466fc4ccb1f18eb9ebf747df321e50e5d89e4835cd8d3c0b4c8b1d695f7",
+        "verified_files": 3,
+        "verified_bytes": 1085994044,
+        "sanitized_model_export": true,
+        "resume_ready": false
+      },
+      {
+        "manifest_sha256": "a818ceaa17db59e9941dabd0635101ac98ec6e8efcb87ed5fffbfd9723d6b2b1",
+        "verified_files": 3,
+        "verified_bytes": 1085993442,
+        "sanitized_model_export": true,
+        "resume_ready": false
+      }
+    ],
+    "scope": "Fresh SHA256 verification of downloaded payloads and sanitized metadata; no new tensor equality or forward test.",
+    "legacy_tool_boundary": "The pinned training checkout rejects the new optional model_gradient_clip export field. Use the current maintenance checkout for artifact verification; do not modify archived training code."
+  },
+  "remote_and_downloaded_manifest_sets_equal": true,
+  "weights_are_final_models": false,
+  "full_training_resume_requires_private_bundle": true
+}

@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 20:41 EST (2026-11-30 01:41 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 20:53 EST (2026-11-30 01:53 UTC). Runtime facts below are dated observations.
 
 The [operations audit](docs/operations-handoff-20261130.md) maps the data,
 scheduling, preservation, monitoring and transfer requirements to their evidence
@@ -20,16 +20,16 @@ and the input. Its last completed validation is epoch 14. The original small
 campaign stopped. A replacement controller now trains a separately recorded HCP
 Agent candidate and rotates with the existing AOMIC experiment. HCP Original is
 waiting after epoch 15 while the new candidate catches up; its existing results
-remain the matched reference. AOMIC Original completed epoch 19 (validation AUC 0.993282, accuracy 0.951613)
-and its Agent completed epoch 19 (AUC 0.924823, accuracy 0.844086); its Agent previously saved
+remain the matched reference. AOMIC Original completed epoch 20 (validation AUC 0.995367, accuracy 0.962366)
+and its Agent completed epoch 20 (AUC 0.942894, accuracy 0.870968); its Agent previously saved
 a complete continuation checkpoint at step 8928 during epoch 17 and has since
 completed that epoch at step 9452. The controller then resumed HCP's candidate
 from step 646 and completed epoch 2 at step 1292, with gradient checks passing
 at every update. After AOMIC epoch 18, it resumed HCP's candidate into epoch 3,
 completed at step 1938 with every required gradient check passing. The controller
 completed HCP candidate epoch 4 at step 2584, with every gradient check passing,
-and launched AOMIC Original epoch 20. That worker and ABCD's worker were verified
-live at 01:39 UTC. ABCD Original completed epoch 4
+and then completed AOMIC epoch 20 in both arms. The controller completed eight
+turns with no quarantined pairs and started HCP candidate epoch 5. ABCD Original completed epoch 4
 on the second GPU; ABCD Agent is training epoch 4, with completed validation at
 epoch 3. Old data, logs and
 checkpoints are retained. The recorded Delta ControlMaster socket was absent;
@@ -37,12 +37,12 @@ no current Delta result is claimed.
 
 The latest matched complete validation results in the
 [recovery snapshot](docs/status/2026-11-29-curated-recovery-snapshot.json) and
-[latest runtime snapshot](docs/status/2026-11-30-replay-runtime.json) are:
+[latest completed rotation](docs/status/2026-11-30-eighth-rotation.json) are:
 
 | Cohort | Matched epoch | Original AUC | Agent AUC | Original ACC | Agent ACC |
 |:--|--:|--:|--:|--:|--:|
 | HCP | 14 | 0.985392 | 0.959341 | 0.825112 | 0.547085 |
-| AOMIC | 19 | 0.993282 | 0.924823 | 0.951613 | 0.844086 |
+| AOMIC | 20 | 0.995367 | 0.942894 | 0.962366 | 0.870968 |
 | ABCD | 3 | 0.929968 | 0.857413 | 0.852601 | 0.752890 |
 
 These are full fold 1 validation results, not five-fold estimates or test scores.
@@ -137,7 +137,7 @@ proposals were accepted and changed model and Adam hashes, with all gradient
 checks passing. The learned action's advantage was only 0.000000118278. This
 verifies an optimizer intervention, not a benefit or the cause of CUDA trace
 discrepancies. A two-repeat CPU control is running separately. Production GPUs
-continue AOMIC epoch 20 and ABCD epoch 4; HCP's candidate waits for its next turn.
+continue HCP candidate epoch 5 and ABCD epoch 4. AOMIC waits for its next turn.
 Diagnostic Agents are advisory and cannot claim an automatic repair from a screening flag.
 
 ## Data readiness

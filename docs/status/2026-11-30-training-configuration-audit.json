@@ -1,0 +1,138 @@
+{
+  "checked_utc": "2026-11-30T01:51:14.312359+00:00",
+  "status": "passed",
+  "pair_manifests": 20,
+  "unique_run_configurations": 35,
+  "original_delivery_configurations": 30,
+  "additional_hcp_candidate_configurations": 5,
+  "epochs": 1000,
+  "patience": 0,
+  "wall_limit_seconds": null,
+  "paper_original_architecture": true,
+  "gradient_checks_enabled": true,
+  "resume_checkpoints_enabled": true,
+  "reused_original_job_dictionaries_equal": true,
+  "manifests": [
+    {
+      "dataset": "hcp",
+      "fold": 1,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "ad0edab9e4d613c97214ee65390cf0a47b97dd84214a15724ce21c9d058b0b10"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 2,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "5eb740c4f752bb69dd91888cfaab8bd66c1baa9e856ef9efec4e7fc448aa027a"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 3,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "1784516e719cbb66f0f64ade69e57e4b7411a18285edc9748b3422f210ee833a"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 4,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "4dda770fafc9f32de99f182eb1f97d3d1ddb413e5f2cc6291c3b5d8df7d04f3c"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 5,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "1269bf715c2ecc31ede2dd70af5a7a8e4ec0db72a4d81f6ebd812495ae7c6436"
+    },
+    {
+      "dataset": "abcd",
+      "fold": 1,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "80da943d64cb6433c79730d936b3a4d57bfcfa6e082401a12d467d611ab5417d"
+    },
+    {
+      "dataset": "abcd",
+      "fold": 2,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "0c3dc7e02fa6b79de907e85049ee97514cf8ea80fdaef9cd9a933d4001077cba"
+    },
+    {
+      "dataset": "abcd",
+      "fold": 3,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "9befc3d5d28c0ec4bab2c59b516439a9fa04ef2d906448319b52d026ed58cf33"
+    },
+    {
+      "dataset": "abcd",
+      "fold": 4,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "acdd3851e034df932a213a7668d893ca761320b174e4923009628966b63d2c45"
+    },
+    {
+      "dataset": "abcd",
+      "fold": 5,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "707b25aeb74197cab054328d9a59271ecabc76cb2610e408a7d098f819d39d8d"
+    },
+    {
+      "dataset": "aomic",
+      "fold": 1,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "9f2e577f53fe38fe8de48a68d95dea620e9d395adecb650f3ec37b96ee6dbc1f"
+    },
+    {
+      "dataset": "aomic",
+      "fold": 2,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "a2988de811f8d3835a5f0a748b8a7751996255b8332c1b71b5fe9ae26bee2667"
+    },
+    {
+      "dataset": "aomic",
+      "fold": 3,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "04b2ff5f6b2bdeb9788e186bcc33187d65f5b6c3d165df557a322dc42a467a3a"
+    },
+    {
+      "dataset": "aomic",
+      "fold": 4,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "6bd3e735de4f5a11fdce9e3407edcac91018b3b788070c07ea7bb1183b8d8d1e"
+    },
+    {
+      "dataset": "aomic",
+      "fold": 5,
+      "variant": "original_paired_delivery",
+      "manifest_sha256": "64ae98c46f42ce623e7abfeaed9213f97a31b4c59fbd98df2cc7468949619298"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 1,
+      "variant": "hcp_agent_clipmatched_v2",
+      "manifest_sha256": "a7a1839fcf2a1263ddebf7dab96d0744393554e9ae20e3843b4411a28f49318f"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 2,
+      "variant": "hcp_agent_clipmatched_v2",
+      "manifest_sha256": "7deba5cc23bbbe3616ce5ae03bbe1bfb4ae450fa89159525f0bc395fc4b486e7"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 3,
+      "variant": "hcp_agent_clipmatched_v2",
+      "manifest_sha256": "f7212121fceea805a50e6b93b387436d7315f4e38b9debc670302bb426d2da68"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 4,
+      "variant": "hcp_agent_clipmatched_v2",
+      "manifest_sha256": "688edaab7866660c9ed9eed710a1ca5f419a4a683df036b88114bdc9f1a80e9e"
+    },
+    {
+      "dataset": "hcp",
+      "fold": 5,
+      "variant": "hcp_agent_clipmatched_v2",
+      "manifest_sha256": "982679bd8c816c3fe4acec9009cb6210e7973c96fd020836710e90f62dac3d5a"
+    }
+  ],
+  "boundary": "Configuration audit, not evidence that pending folds have trained. Previous HCP Agent configurations are retained but excluded from the active replacement lane."
+}

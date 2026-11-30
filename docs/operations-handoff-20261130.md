@@ -29,6 +29,23 @@ also passed these platforms. No training release was changed by monitoring updat
 
 ## Continuing experiments
 
+The [configuration recheck](status/2026-11-30-training-configuration-audit.json)
+inspected all 20 pair manifests and 35 distinct run configurations, including the
+five new HCP candidates and the retained previous configurations. Every command
+keeps the full original architecture, 1000 epochs, patience 0, enabled gradient
+checks and resumable checkpoints, with no job wall-time limit. Reused Original
+job dictionaries match exactly. This audits settings; it does not mean all folds
+are running or completed. The active replacement lane excludes previous HCP
+Agent configurations.
+
+At 01:47 UTC, the remote HF repository was still private with five export
+manifests. At 01:50 UTC, all downloaded payloads passed checksum and sanitized
+metadata verification using the current maintenance tool. The remote and local
+manifest sets matched exactly; see the [migration readback](status/2026-11-30-migration-readback.json).
+Both immutable training releases also passed their complete 153-file and 164-file
+code/dependency checks. The existing private restore evidence remains step 2 to 66
+with model and policy updates; it was not rerun during this readback.
+
 Training remains managed on the server with no current wall-time limit. Inspect
 `execution/status` and worker liveness before assuming a waiting cloud run has
 stopped. A worker's `budget_exhausted` can be an epoch handoff. The diagnostic

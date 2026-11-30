@@ -226,6 +226,16 @@ at a retired dataset or re-label an old checkpoint as a result on new data.
 
 ## Move a complete campaign across GPUs and servers
 
+Run artifact verification from a current maintenance checkout while preserving
+the recorded training checkout. The older pinned training release's bundle
+validator predates the optional `experiment.model_gradient_clip` field and rejects
+the new candidate export as unsupported metadata. Do not remove that field or
+change the archived training code to bypass the check. The current validator
+supports both formats. A [fresh readback](status/2026-11-30-migration-readback.json)
+matched all five private HF manifests to downloaded payloads and reverified every
+payload checksum and metadata allowlist on November 30. These model exports still
+cannot resume optimizer or coordinator state.
+
 Use the campaign transfer tool for a homogeneous release across datasets, folds
 and both arms. Mixed-release variant manifests require per-run continuation
 bundles and the [variant migration procedure](curated-campaign.md#transfer-results).

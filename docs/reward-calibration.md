@@ -216,6 +216,11 @@ does not establish useful learning. Exit code zero means a summary was written;
 read its `status` and `issues`. The tool uses only the Python standard library and
 does not copy subject identifiers or private file paths into the summary.
 
+The summary tool passed six focused tests, including preservation of existing
+evidence and rejection of incomplete controls. Its implementation at `5fd452f`
+passed all five [Core checks jobs](https://github.com/soz223/UniBrain-Agent/actions/runs/46336811010),
+including complete Linux and Windows suites.
+
 Commit `645ea68` passed [Core checks](https://github.com/soz223/UniBrain-Agent/actions/runs/46333179690)
 on Linux Python 3.10, Linux Python 3.12 and Windows Python 3.12. The executed
 helper and calibrator bytes matched their local source hashes.
