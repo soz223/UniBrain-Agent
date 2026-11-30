@@ -1,0 +1,137 @@
+{
+  "checked_utc": "2026-11-30T01:07:51.475600+00:00",
+  "through_step": 1938,
+  "scope": "Descriptive training rewards; groups differ in states and subjects, not randomized signal and noise controls",
+  "runs": {
+    "previous_agent": {
+      "source_prefix_sha256": "b400e768389828e2c73cf56877c92507b4914a443ed44bf41b61aaf8fe00df6c",
+      "source_prefix_bytes": 47457738,
+      "updates": 1938,
+      "control_records": 4,
+      "recorded_model_gradient_clip": [],
+      "updates_without_clip_field": 1938,
+      "groups": [
+        {
+          "epoch": 1,
+          "exact_base_weights": false,
+          "count": 537,
+          "absolute_reward_median": 1.2998469173908234e-05,
+          "absolute_reward_p95": 0.001054602861404419,
+          "absolute_reward_max": 0.0071479082107543945,
+          "mean_reward": -4.297578346384845e-05
+        },
+        {
+          "epoch": 1,
+          "exact_base_weights": true,
+          "count": 109,
+          "absolute_reward_median": 5.130656063556671e-06,
+          "absolute_reward_p95": 0.00047569274902343735,
+          "absolute_reward_max": 0.0010050535202026367,
+          "mean_reward": 3.418984872058307e-05
+        },
+        {
+          "epoch": 2,
+          "exact_base_weights": false,
+          "count": 521,
+          "absolute_reward_median": 1.3100216165184975e-06,
+          "absolute_reward_p95": 0.002205967903137207,
+          "absolute_reward_max": 0.012055039405822754,
+          "mean_reward": 0.00017712623230879904
+        },
+        {
+          "epoch": 2,
+          "exact_base_weights": true,
+          "count": 125,
+          "absolute_reward_median": 1.9051367416977882e-06,
+          "absolute_reward_p95": 0.0009263634681701659,
+          "absolute_reward_max": 0.0025077015161514282,
+          "mean_reward": 2.2615933208726345e-05
+        },
+        {
+          "epoch": 3,
+          "exact_base_weights": false,
+          "count": 609,
+          "absolute_reward_median": 5.95915480516851e-07,
+          "absolute_reward_p95": 0.0024566650390625013,
+          "absolute_reward_max": 0.009559571743011475,
+          "mean_reward": 0.00022468496796922147
+        },
+        {
+          "epoch": 3,
+          "exact_base_weights": true,
+          "count": 37,
+          "absolute_reward_median": 2.3836037144064903e-07,
+          "absolute_reward_p95": 0.0002470046281814572,
+          "absolute_reward_max": 0.002844572067260742,
+          "mean_reward": -6.0742864907543e-05
+        }
+      ]
+    },
+    "clipmatched_agent": {
+      "source_prefix_sha256": "4feb09783bb8b4b7e95a8e6515fa142a7bb727faa2b2f5f741ab5f3806e14e31",
+      "source_prefix_bytes": 47363566,
+      "updates": 1938,
+      "control_records": 4,
+      "recorded_model_gradient_clip": [
+        0.0
+      ],
+      "updates_without_clip_field": 0,
+      "groups": [
+        {
+          "epoch": 1,
+          "exact_base_weights": false,
+          "count": 486,
+          "absolute_reward_median": 2.9492191970348358e-05,
+          "absolute_reward_p95": 0.0013926997780799866,
+          "absolute_reward_max": 0.013919532299041748,
+          "mean_reward": -5.43983657020355e-05
+        },
+        {
+          "epoch": 1,
+          "exact_base_weights": true,
+          "count": 160,
+          "absolute_reward_median": 1.67209655046463e-05,
+          "absolute_reward_p95": 0.0005091562867164608,
+          "absolute_reward_max": 0.0020678341388702393,
+          "mean_reward": 3.45064589055255e-05
+        },
+        {
+          "epoch": 2,
+          "exact_base_weights": false,
+          "count": 458,
+          "absolute_reward_median": 2.257898449897766e-05,
+          "absolute_reward_p95": 0.0015372917056083678,
+          "absolute_reward_max": 0.012900352478027344,
+          "mean_reward": -1.9368637296245088e-05
+        },
+        {
+          "epoch": 2,
+          "exact_base_weights": true,
+          "count": 188,
+          "absolute_reward_median": 1.7249956727027893e-05,
+          "absolute_reward_p95": 0.000500418245792389,
+          "absolute_reward_max": 0.0019457340240478516,
+          "mean_reward": 6.399701963713829e-06
+        },
+        {
+          "epoch": 3,
+          "exact_base_weights": false,
+          "count": 443,
+          "absolute_reward_median": 2.4335458874702454e-05,
+          "absolute_reward_p95": 0.000893586874008178,
+          "absolute_reward_max": 0.008516013622283936,
+          "mean_reward": -6.636185466435908e-05
+        },
+        {
+          "epoch": 3,
+          "exact_base_weights": true,
+          "count": 203,
+          "absolute_reward_median": 1.2718141078948975e-05,
+          "absolute_reward_p95": 0.00045310407876968323,
+          "absolute_reward_max": 0.0019784867763519287,
+          "mean_reward": 2.104497693589168e-06
+        }
+      ]
+    }
+  }
+}

@@ -125,3 +125,65 @@ This verifies one CPU null control for explicit clipping zero. It neither
 reproduces CUDA execution nor explains the nonzero rejected-action rewards in
 the production trace. It also remains a primitive control rather than a full
 trainer replay including augmentation, gradient audits and actor execution.
+
+## Training-path numerical controls
+
+The isolated calibrator now supports `--training-path`. It restores the complete
+model, Adam state, coordinator, replay buffer and RNG before each branch. It
+executes the configured affine augmentation, full forward, gradient Gram and
+actor/exploration call, classification connectivity audit, objective
+reconstruction, backward, total-gradient checks, model clipping, shadow and
+actual updates, matched post-update forward, and the policy update.
+
+The three branches use zero logits (original coefficients), a fixed classification
+logit of 0.25 bounded by the saved action limit, and the saved learned action.
+Every branch still performs the normal actor and exploration draw before an
+explicit diagnostic override. The shield may reject the fixed or learned
+proposal; use the applied weights and accepted fraction when interpreting it.
+No branch writes a training checkpoint or modifies the active experiment.
+
+```sh
+python scripts/calibrate_reward.py \
+  --code "$PINNED_CODE" --source "$PINNED_UPSTREAM" --data "$PREPARED_DATA" \
+  --checkpoint "$PRIVATE_SNAPSHOT/last.pt" --checkpoint-sha256 "$CHECKPOINT_SHA256" \
+  --output "$NEW_OUTPUT" --device cpu --threads 2 --sample 0 --repeats 1 \
+  --training-path
+```
+
+CPU mode hides CUDA before importing torch and adapts only allocation of affine
+constants and the augmentation grid. It calls the pinned random-affine and
+coordinate conversion functions and retains interpolation and padding settings.
+Run local CPU tests with `CUDA_VISIBLE_DEVICES` empty; the production RNG helper
+otherwise inspects every visible CUDA device even when the fixture model is on CPU.
+The numerical path uses a fixed training pair, not a complete worker replay of
+sample selection, health recovery, checkpoint selection, validation or scheduling.
+Model and optimizer snapshots are restored on success and failure. Unit tests
+verify repeated model/Adam hashes, actor exploration draws, policy updates,
+restoration, CPU augmentation and the unchanged primitive controls.
+
+The full-model CPU check at candidate step 1938 is running separately. Passing
+small fixtures alone does not establish full-model replay success or explain
+CUDA noise. Its source hashes and measured results will be recorded after it
+finishes.
+
+## Three-epoch logged reward audit
+
+The [bounded trace record](status/2026-11-30-reward-traces.json) audits exactly
+1,938 consecutive completed updates from each HCP Agent through epoch 3 and
+hashes the consumed log prefix. Control records are counted separately. Every
+new candidate record declares model clipping zero. The legacy log lacks that
+field; its norm-one recipe is established by its pinned implementation, not
+inferred from missing JSON values.
+
+| Candidate epoch | Updates using exact original coefficients | Median absolute reward | 95th percentile | Maximum |
+|:--|--:|--:|--:|--:|
+| 1 | 160 of 646 | 0.00001672 | 0.00050916 | 0.00206783 |
+| 2 | 188 of 646 | 0.00001725 | 0.00050042 | 0.00194573 |
+| 3 | 203 of 646 | 0.00001272 | 0.00045310 | 0.00197849 |
+
+Nonzero reward with identical coefficients persists after removing model
+clipping. This does not identify its cause or isolate a clipping effect, because
+the saved training trajectories differ. Accepted and rejected actions occur at
+different states and subjects, so their reward distributions are not randomized
+signal versus noise controls. No new reward threshold or production algorithm
+change is justified by these aggregates alone.

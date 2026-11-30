@@ -399,16 +399,23 @@ def run(args):
             raise ValueError('Reference primitive must score the shadow and actual update once each')
         return tuple({'classification_loss': float(losses['classification']), 'logits': values}
                      for losses, values in zip((before, after), logits))
+    def execute():
+        if getattr(args, 'training_path', False):
+            try:
+                from .replay_coordination_step import replay
+            except ImportError:
+                from replay_coordination_step import replay
+            return replay(model, optimizer, sample, reference, templates, config, payload, args.repeats, progress)
+        return calibrate(model, optimizer, objective, score, args.repeats, progress,
+                         production_step, model_gradient_clip)
     if args.device == 'cpu':
         with cpu_affine_constants(upstream_model) as functions:
-            result = calibrate(model, optimizer, objective, score, args.repeats, progress,
-                               production_step, model_gradient_clip)
+            result = execute()
         result['cpu_adaptation'] = {'functions': functions,
             'change': 'Allocate identical float32 affine identity constants on CPU in this process only',
             'scope': 'CPU diagnostic path; not native upstream CPU support or a CUDA noise explanation'}
     else:
-        result = calibrate(model, optimizer, objective, score, args.repeats, progress,
-                           production_step, model_gradient_clip)
+        result = execute()
     if digest(args.checkpoint) != args.checkpoint_sha256:
         raise ValueError('Input checkpoint changed during calibration')
     validate_identity(identity, args.code, required_clip=model_gradient_clip)
@@ -426,6 +433,10 @@ def run(args):
                   input_checkpoint_unchanged=True, augmentation='none; fixed stored image',
                   rng_scope='Checkpoint CPU state; CPU execution cannot replay CUDA random draws' if args.device == 'cpu' else 'Checkpoint CPU and CUDA state',
                   cuda_initialized=torch.cuda.is_initialized())
+    if getattr(args, 'training_path', False):
+        result['augmentation'] = 'Pinned affine recipe; CPU allocation adaptation' if args.device == 'cpu' else 'Pinned upstream train_aug'
+        result['augmentation_enabled'] = config['if_train_aug']
+        result['training_path_sha256'] = digest(Path(__file__).with_name('replay_coordination_step.py'))
     result['runtime'] = {'torch': str(torch.__version__), 'cuda_build': torch.version.cuda,
                          'device_name': torch.cuda.get_device_name(0) if args.device == 'cuda' else 'CPU',
                          'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
@@ -451,6 +462,7 @@ def parser():
     result.add_argument('--threads', type=int, default=4)
     result.add_argument('--repeats', type=int, default=1)
     result.add_argument('--sample', type=int, default=0, help='Ordinal within the training split')
+    result.add_argument('--training-path', action='store_true', help='Replay null, fixed and learned numerical training paths')
     return result
 
 
