@@ -122,3 +122,13 @@ intensity controls. Record numerical tolerances explicitly if GPU reduction orde
 prevents bitwise equality. Any accepted evaluator change belongs to a new release
 and must be applied identically to Original and Agent; current runs and published
 metric definitions remain unchanged.
+
+## Live validation stack observation
+
+On 2026-11-29 near 23:56 UTC, a single registered faulthandler diagnostic signal
+to the verified candidate worker sampled `evaluate` inside upstream
+`mutual_information`, then NumPy `histogram2d` and `histogramdd`. The worker
+subsequently completed all 223 validation subjects and the scheduler rotated
+normally. This confirms that the sampled execution was evaluating registration
+MI. One stack sample cannot quantify its share of runtime or establish that it
+is the dominant bottleneck. No evaluator or running configuration was changed.

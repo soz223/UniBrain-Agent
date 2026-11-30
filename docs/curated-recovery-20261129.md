@@ -172,3 +172,16 @@ The bundle explicitly preserves `model_gradient_clip=0.0`, selected epoch 1,
 step 646, and 204 model tensors. Its safetensors SHA256 is
 `f86b742aa1a02ec7c8d38b7686071b03a22c6f84397e2ebbf59e4f1d4bfb7aee`.
 The repository remains private and its updated model card was read back exactly.
+
+## Second completed candidate epoch
+
+At the 2026-11-29 23:59 UTC check, the candidate had completed 1,292 optimizer
+updates, all required gradient checks and its second 223-subject validation.
+The controller recorded turn 3, zero quarantined pairs and a successful automatic
+rotation to AOMIC epoch 18. Its earlier resume restored all 646 committed updates.
+The full matched results are in the
+[second-epoch record](status/2026-11-30-candidate-second-epoch.json).
+Candidate AUC is 0.982308 and accuracy is 0.919283, compared with Original's
+0.982065 and 0.914798 at epoch 2. Tissue Dice is 0.472817 versus 0.413611;
+atlas Dice is 0.333105 versus 0.231580. These are early observations from one fold,
+not proof that the earlier anatomical collapse has been repaired.

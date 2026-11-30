@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 18:26 EST (23:26 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 19:01 EST (2026-11-30 00:01 UTC). Runtime facts below are dated observations.
 
 ## Current state
 
@@ -19,8 +19,9 @@ waiting after epoch 15 while the new candidate catches up; its existing results
 remain the matched reference. AOMIC Original completed epoch 17; its Agent saved
 a complete continuation checkpoint at step 8928 during epoch 17 and has since
 completed that epoch at step 9452. The controller then resumed HCP's candidate
-from step 646 into epoch 2, reaching step 669 with 605 policy updates and valid
-gradients. ABCD Original is training epoch 4 on the second GPU; ABCD Agent completed
+from step 646 and completed epoch 2 at step 1292, with gradient checks passing
+at every update. It automatically rotated to AOMIC epoch 18. ABCD Original is
+evaluating epoch 4 on the second GPU; ABCD Agent completed
 epoch 3. Old data, logs and
 checkpoints are retained. The recorded Delta ControlMaster socket was absent;
 no current Delta result is claimed.
@@ -78,6 +79,20 @@ includes the checkpoint qualification fix, so it is not a pure single-factor
 clipping ablation. No superiority or repair of the old collapse is established.
 Existing runs are not silently upgraded. See the
 [recovery record](docs/curated-recovery-20261129.md).
+
+The [second-epoch record](docs/status/2026-11-30-candidate-second-epoch.json)
+contains all validation metrics for the same HCP split and epoch:
+
+| Method | AUC | ACC | Brain Dice | Tissue Dice | Atlas Dice |
+|:--|--:|--:|--:|--:|--:|
+| Original | 0.982065 | 0.914798 | 0.924296 | 0.413611 | 0.231580 |
+| Previous Agent | 0.982308 | 0.892377 | 0.936217 | 0.345966 | 0.201147 |
+| Clipmatched Agent | 0.982308 | 0.919283 | 0.926746 | 0.472817 | 0.333105 |
+
+The candidate's AUC is unchanged from the previous Agent at this epoch; its
+accuracy and tissue/atlas overlap improve, while brain overlap is lower. Its
+small AUC difference from Original is not evidence of a reliable advantage.
+No test data or later fold was used. Long-term stability remains unverified.
 
 [Reward calibration](docs/reward-calibration.md) found CUDA gradient variation and
 one tiny nonzero null reward, approximately 0.0000001192, through the production
