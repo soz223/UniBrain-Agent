@@ -88,11 +88,12 @@ def normalize_native(data):
     if data.ndim != 3 or not np.isfinite(data).all():
         raise ValueError('Expected finite 3D native intensities')
     low, high = np.percentile(data, (1, 99))
-    clipped = np.clip(data.astype(np.float32), low, high)
+    clipped = np.clip(data.astype(np.float32), np.float32(low), np.float32(high))
     minimum, maximum = float(clipped.min()), float(clipped.max())
     if maximum <= minimum:
         raise ValueError('No intensity range after native percentile clipping')
-    normalized = (clipped - clipped.min()) / (clipped.max() - clipped.min() + 1e-8)
+    denominator = np.float32(float(clipped.max() - clipped.min()) + 1e-8)
+    normalized = (clipped - clipped.min()) / denominator
     return normalized, {'order': 'before_interpolation', 'percentiles': [1, 99],
                         'thresholds': [float(low), float(high)], 'clipped_min_max': [minimum, maximum],
                         'domain': 'all native voxels including background', 'epsilon': 1e-8}

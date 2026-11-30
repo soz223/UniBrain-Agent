@@ -181,8 +181,24 @@ this measurement verifies numerical agreement when the applied coefficients are
 equal; it does not measure the benefit of an accepted nonzero action. The shadow
 and actual classification CE were both 0.00410013134. One CPU pair does not explain
 the logged CUDA discrepancies or estimate a noise distribution. A further
-accepted-action control and a native CUDA repeat remain outstanding. The active
+accepted-action control was subsequently completed below; a native CUDA repeat remains outstanding. The active
 training configurations and shield were not modified.
+
+### Accepted-action control
+
+The [next fixed training ordinal](status/2026-11-30-coordination-training-path-sample1.json)
+completed at 01:37 UTC with the same checkpoint, code and enabled augmentation.
+All three branches passed gradient checks. Both nonzero proposals were fully
+accepted, and each branch produced distinct model and Adam hashes from identical
+augmented inputs. The fixed classification proposal returned zero advantage;
+the saved learned proposal returned 0.000000118278. This confirms an actual
+optimizer intervention, not a demonstrated performance improvement. All branches
+advanced the isolated policy once using the saved replay buffer. A policy update
+does not imply this transition was immediately sampled for actor training.
+
+The checkpoint remained unchanged, no GPU was initialized, and production runs
+were untouched. Two same-state repeats of all three branches are being checked
+separately; no repeatability or CUDA-noise conclusion is yet available.
 
 Commit `645ea68` passed [Core checks](https://github.com/soz223/UniBrain-Agent/actions/runs/46333179690)
 on Linux Python 3.10, Linux Python 3.12 and Windows Python 3.12. The executed

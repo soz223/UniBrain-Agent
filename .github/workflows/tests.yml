@@ -6,6 +6,18 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  native-numpy-compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        numpy: ['1.26.4', '2.2.6']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==${{ matrix.numpy }}
+      - run: python -m unittest discover -s tests -p test_native_resampling.py -v
   tests:
     strategy:
       fail-fast: false

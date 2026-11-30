@@ -1,0 +1,40 @@
+{
+  "checked_utc": "2026-11-30T01:38:05.629993+00:00",
+  "status": "passed",
+  "numpy": "1.26.4",
+  "source_reference_sha256": "df02dac60a5724cd50c20d6e9985f4651a0612f27d75fefafcf9f5657753ae7e",
+  "portable_module_sha256": "e1a650c7a13eae7c44cf6815f7e0463c11f196557ea406fab26b27fe10902ebd",
+  "synthetic_cases": 64,
+  "real_aligned_image_mask_pairs": 1,
+  "real_source_input_type": "HBN preprocessed reference; numerical compatibility probe only",
+  "geometry_equal": true,
+  "normalization_equal": true,
+  "resampled_intensity_equal": true,
+  "output_shape": [
+    96,
+    96,
+    96
+  ],
+  "output_dtype": "float32",
+  "resampled_intensity_sha256": "d2b293dd5399fad6b3e6bd5b6a05ff098c26a2ddf5448b474c23b109967a117c",
+  "source_images_modified": false,
+  "training_approval_changed": false,
+  "boundary": "Numeric equivalence only; no cohort rebuild or HBN approval.",
+  "cross_version": {
+    "numpy_versions": [
+      "1.26.4",
+      "2.2.6"
+    ],
+    "cases": 24,
+    "normalized_bytes_equal": true,
+    "metadata_equal": true,
+    "geometry_equal": true,
+    "case_records_sha256": "09f44407cf7cbe55175455072029ed5ec77608556d910a1831f216a497d9b3fe",
+    "intensity_scales": [
+      1.0,
+      1e-09,
+      1000000000.0
+    ],
+    "scope": "Native numeric core only; not whole application NumPy 2 compatibility"
+  }
+}

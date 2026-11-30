@@ -1,0 +1,1027 @@
+{
+  "checked_utc": "2026-11-30T01:30:21.118535+00:00",
+  "cohort": "HCP",
+  "fold": 1,
+  "matched_epoch": 4,
+  "evaluation": "Full validation, 223 subjects",
+  "runs": {
+    "original": {
+      "report_sha256": "e16f4bb4162b7b2340ab7de258f20f72cae2933c421dfff3124c41ddc846087a",
+      "validation": {
+        "accuracy": 0.7937219730941704,
+        "balanced_accuracy": 0.7722772277227723,
+        "macro_f1": 0.7732537577365164,
+        "auc": 0.9862035383866254,
+        "sensitivity": 0.5445544554455446,
+        "specificity": 1.0,
+        "probability_mean": 0.2700522911970842,
+        "probability_std": 0.3411273980950807,
+        "predicted_positive_fraction": 0.24663677130044842,
+        "label_positive_fraction": 0.452914798206278,
+        "brain_dice": 0.9238078228026763,
+        "tissue_dice": 0.4209847363388592,
+        "atlas_dice": 0.2798774078354707,
+        "registration_dice": 0.37955531985770424,
+        "reference_loss": 3.501378405789089,
+        "brain_jaccard": 0.8588118809755607,
+        "tissue_jaccard": 0.2797233521804681,
+        "atlas_jaccard": 0.18177268183017525,
+        "registration_mi": 0.8958222133515482,
+        "registration_cc": 0.7859949317213666,
+        "extraction_loss": 2.92967282068569,
+        "registration_loss": 0.21400499557700392,
+        "segmentation_loss": 0.14856712112512288,
+        "classification_loss": 0.4017379595584867,
+        "diagnostic_target_subject_dice": 0.3838355809851078,
+        "diagnostic_target_foreground_fraction": 0.1430734225252284,
+        "diagnostic_subject_foreground_ce": 2.059653862174851,
+        "diagnostic_foreground_outside_fraction": 0.004151626124639489,
+        "diagnostic_affine_determinant": 0.5933977961540222,
+        "diagnostic_tissue_1_dice": 0.20687546062653075,
+        "diagnostic_tissue_2_dice": 0.5170672152341749,
+        "diagnostic_tissue_3_dice": 0.539011531346582
+      },
+      "training_probe": {
+        "accuracy": 0.828125,
+        "balanced_accuracy": 0.828125,
+        "macro_f1": 0.8228930817610063,
+        "auc": 0.998046875,
+        "sensitivity": 0.65625,
+        "specificity": 1.0,
+        "probability_mean": 0.34035105666407617,
+        "probability_std": 0.3606384169170779,
+        "predicted_positive_fraction": 0.328125,
+        "label_positive_fraction": 0.5,
+        "brain_dice": 0.917500639334321,
+        "tissue_dice": 0.4061265722848475,
+        "atlas_dice": 0.27862003166228533,
+        "registration_dice": 0.376775193028152,
+        "reference_loss": 3.6572600081562996,
+        "brain_jaccard": 0.8484771763905883,
+        "tissue_jaccard": 0.2689176232088357,
+        "atlas_jaccard": 0.18164854682981968,
+        "registration_mi": 0.8796415488279057,
+        "registration_cc": 0.7856682538986206,
+        "extraction_loss": 3.1738122645765543,
+        "registration_loss": 0.21433167159557343,
+        "segmentation_loss": 0.1598824675893411,
+        "classification_loss": 0.30213207207634696,
+        "diagnostic_target_subject_dice": 0.3808393604122102,
+        "diagnostic_target_foreground_fraction": 0.14613330038264394,
+        "diagnostic_subject_foreground_ce": 2.1486495044082403,
+        "diagnostic_foreground_outside_fraction": 0.003991326860841582,
+        "diagnostic_affine_determinant": 0.6068248217925429,
+        "diagnostic_tissue_1_dice": 0.18303200519651233,
+        "diagnostic_tissue_2_dice": 0.5102309701032937,
+        "diagnostic_tissue_3_dice": 0.5251167416572571
+      },
+      "report_status": "budget_exhausted",
+      "report_steps": 9690
+    },
+    "previous_agent": {
+      "report_sha256": "9e941a11e58c08ed680afbdc16538bd6a7907e6ce505a8aab72c37b4013547ba",
+      "validation": {
+        "accuracy": 0.7802690582959642,
+        "balanced_accuracy": 0.7574257425742574,
+        "macro_f1": 0.7562515336054787,
+        "auc": 0.9822269112157118,
+        "sensitivity": 0.5148514851485149,
+        "specificity": 1.0,
+        "probability_mean": 0.23209105300423333,
+        "probability_std": 0.38922136029238424,
+        "predicted_positive_fraction": 0.23318385650224216,
+        "label_positive_fraction": 0.452914798206278,
+        "brain_dice": 0.9497947543191269,
+        "tissue_dice": 0.19132695129901303,
+        "atlas_dice": 0.10934105851257328,
+        "registration_dice": 0.27711996021826707,
+        "reference_loss": 3.2193861863003717,
+        "brain_jaccard": 0.90453922962394,
+        "tissue_jaccard": 0.11269726659350866,
+        "atlas_jaccard": 0.06607531350222938,
+        "registration_mi": 0.8447051858375025,
+        "registration_cc": 0.6662447481946561,
+        "extraction_loss": 1.9579695099672394,
+        "registration_loss": 0.3337552047631131,
+        "segmentation_loss": 0.08834596496125507,
+        "classification_loss": 1.139695189122065,
+        "diagnostic_target_subject_dice": 0.24345850877697692,
+        "diagnostic_target_foreground_fraction": 0.07944973020275611,
+        "diagnostic_subject_foreground_ce": 4.78085005443727,
+        "diagnostic_foreground_outside_fraction": 0.19804836375296384,
+        "diagnostic_affine_determinant": 0.3254843088276183,
+        "diagnostic_tissue_1_dice": 0.026166882612476378,
+        "diagnostic_tissue_2_dice": 0.3586514397720585,
+        "diagnostic_tissue_3_dice": 0.18916253376367914
+      },
+      "training_probe": {
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8125,
+        "macro_f1": 0.805668016194332,
+        "auc": 0.98828125,
+        "sensitivity": 0.625,
+        "specificity": 1.0,
+        "probability_mean": 0.3104100915295245,
+        "probability_std": 0.42673627184229534,
+        "predicted_positive_fraction": 0.3125,
+        "label_positive_fraction": 0.5,
+        "classification_loss": 0.6870910971103754
+      },
+      "report_status": "failed",
+      "report_steps": 9250
+    },
+    "clipmatched_agent": {
+      "report_sha256": "1b05ab4f721997d4e0cce77a22ef0c18f3b23c9aeb1b2e561f05291d39378efb",
+      "validation": {
+        "accuracy": 0.8026905829596412,
+        "balanced_accuracy": 0.7821782178217822,
+        "macro_f1": 0.7843706047819972,
+        "auc": 0.985391981821133,
+        "sensitivity": 0.5643564356435643,
+        "specificity": 1.0,
+        "probability_mean": 0.2655461207334988,
+        "probability_std": 0.33691692962848163,
+        "predicted_positive_fraction": 0.2556053811659193,
+        "label_positive_fraction": 0.452914798206278,
+        "brain_dice": 0.9217866979906911,
+        "tissue_dice": 0.45242583738314196,
+        "atlas_dice": 0.3118123231714616,
+        "registration_dice": 0.39717307873905505,
+        "reference_loss": 3.5810548339724004,
+        "brain_jaccard": 0.8553377087875332,
+        "tissue_jaccard": 0.3035791784925846,
+        "atlas_jaccard": 0.2058119367925041,
+        "registration_mi": 0.9030470272952901,
+        "registration_cc": 0.8102700699605214,
+        "extraction_loss": 2.999203834833051,
+        "registration_loss": 0.18972985733784903,
+        "segmentation_loss": 0.1484479771200317,
+        "classification_loss": 0.41443002820662284,
+        "diagnostic_target_subject_dice": 0.4024948143638303,
+        "diagnostic_target_foreground_fraction": 0.14805929850569755,
+        "diagnostic_subject_foreground_ce": 1.9112101459182431,
+        "diagnostic_foreground_outside_fraction": 0.0034990942206425363,
+        "diagnostic_affine_determinant": 0.6159340426526262,
+        "diagnostic_tissue_1_dice": 0.26488658077096056,
+        "diagnostic_tissue_2_dice": 0.5445942153043276,
+        "diagnostic_tissue_3_dice": 0.5477967174063884
+      },
+      "training_probe": {
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8125,
+        "macro_f1": 0.805668016194332,
+        "auc": 0.9990234375,
+        "sensitivity": 0.625,
+        "specificity": 1.0,
+        "probability_mean": 0.33172076324990485,
+        "probability_std": 0.35184873587852444,
+        "predicted_positive_fraction": 0.3125,
+        "label_positive_fraction": 0.5,
+        "classification_loss": 0.3202596005394298
+      },
+      "report_status": "budget_exhausted",
+      "report_steps": 2584
+    }
+  },
+  "matched_horizon_trends": {
+    "supervision_trends": {
+      "updated_at": "2026-11-30T01:30:21.122856+00:00",
+      "dataset": "hcp",
+      "fold": 1,
+      "runs": {
+        "current": {
+          "saved_validation_epochs": 4,
+          "selected_epochs": [
+            {
+              "epoch": 1,
+              "metrics": {
+                "segmentation_loss": 0.22391465493381826,
+                "tissue_dice": 0.40832227829325896,
+                "diagnostic_target_foreground_fraction": 0.19486454550193563,
+                "diagnostic_affine_determinant": 0.8175685485916822,
+                "diagnostic_target_subject_dice": 0.41529317540972754,
+                "diagnostic_subject_foreground_ce": 0.8613956426291188,
+                "diagnostic_foreground_outside_fraction": 2.0321595854711387e-05,
+                "diagnostic_tissue_1_dice": 0.023236230973223058,
+                "diagnostic_tissue_2_dice": 0.6093107324277339,
+                "diagnostic_tissue_3_dice": 0.5924198771806041
+              }
+            },
+            {
+              "epoch": 2,
+              "metrics": {
+                "segmentation_loss": 0.1884055411601815,
+                "tissue_dice": 0.4728172815701352,
+                "diagnostic_target_foreground_fraction": 0.18165748402676773,
+                "diagnostic_affine_determinant": 0.7653488310997796,
+                "diagnostic_target_subject_dice": 0.40833167284058886,
+                "diagnostic_subject_foreground_ce": 1.2607015649299451,
+                "diagnostic_foreground_outside_fraction": 0.000593009276344429,
+                "diagnostic_tissue_1_dice": 0.268427839573966,
+                "diagnostic_tissue_2_dice": 0.5696917812385901,
+                "diagnostic_tissue_3_dice": 0.580332222540817
+              }
+            },
+            {
+              "epoch": 3,
+              "metrics": {
+                "segmentation_loss": 0.16854382082485833,
+                "tissue_dice": 0.44072785505799433,
+                "diagnostic_target_foreground_fraction": 0.16133437843600731,
+                "diagnostic_affine_determinant": 0.6747978527449706,
+                "diagnostic_target_subject_dice": 0.4088732697771269,
+                "diagnostic_subject_foreground_ce": 1.4700093223909627,
+                "diagnostic_foreground_outside_fraction": 0.0017647035606346577,
+                "diagnostic_tissue_1_dice": 0.16662887737873813,
+                "diagnostic_tissue_2_dice": 0.5744231317877235,
+                "diagnostic_tissue_3_dice": 0.5811315483576514
+              }
+            },
+            {
+              "epoch": 4,
+              "metrics": {
+                "segmentation_loss": 0.1484479771200317,
+                "tissue_dice": 0.45242583738314196,
+                "diagnostic_target_foreground_fraction": 0.14805929850569755,
+                "diagnostic_affine_determinant": 0.6159340426526262,
+                "diagnostic_target_subject_dice": 0.4024948143638303,
+                "diagnostic_subject_foreground_ce": 1.9112101459182431,
+                "diagnostic_foreground_outside_fraction": 0.0034990942206425363,
+                "diagnostic_tissue_1_dice": 0.26488658077096056,
+                "diagnostic_tissue_2_dice": 0.5445942153043276,
+                "diagnostic_tissue_3_dice": 0.5477967174063884
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "from_epoch": 1,
+              "to_epoch": 2,
+              "consecutive": true,
+              "changes": {
+                "segmentation_loss": {
+                  "before": 0.22391465493381826,
+                  "after": 0.1884055411601815,
+                  "delta": -0.035509113773636775,
+                  "relative_change": -0.1585832503197796
+                },
+                "tissue_dice": {
+                  "before": 0.40832227829325896,
+                  "after": 0.4728172815701352,
+                  "delta": 0.06449500327687624,
+                  "relative_change": 0.15795122310361823
+                },
+                "diagnostic_target_foreground_fraction": {
+                  "before": 0.19486454550193563,
+                  "after": 0.18165748402676773,
+                  "delta": -0.013207061475167897,
+                  "relative_change": -0.06777559992326418
+                },
+                "diagnostic_affine_determinant": {
+                  "before": 0.8175685485916822,
+                  "after": 0.7653488310997796,
+                  "delta": -0.05221971749190257,
+                  "relative_change": -0.06387197450520157
+                },
+                "diagnostic_target_subject_dice": {
+                  "before": 0.41529317540972754,
+                  "after": 0.40833167284058886,
+                  "delta": -0.006961502569138689,
+                  "relative_change": -0.016762862915506577
+                },
+                "diagnostic_subject_foreground_ce": {
+                  "before": 0.8613956426291188,
+                  "after": 1.2607015649299451,
+                  "delta": 0.3993059223008263,
+                  "relative_change": 0.46355693312085955
+                },
+                "diagnostic_foreground_outside_fraction": {
+                  "before": 2.0321595854711387e-05,
+                  "after": 0.000593009276344429,
+                  "delta": 0.0005726876804897176,
+                  "relative_change": 28.18123559705302
+                },
+                "diagnostic_tissue_1_dice": {
+                  "before": 0.023236230973223058,
+                  "after": 0.268427839573966,
+                  "delta": 0.24519160860074293,
+                  "relative_change": 10.55212477803722
+                },
+                "diagnostic_tissue_2_dice": {
+                  "before": 0.6093107324277339,
+                  "after": 0.5696917812385901,
+                  "delta": -0.039618951189143825,
+                  "relative_change": -0.06502257236022467
+                },
+                "diagnostic_tissue_3_dice": {
+                  "before": 0.5924198771806041,
+                  "after": 0.580332222540817,
+                  "delta": -0.012087654639787115,
+                  "relative_change": -0.020403864058906474
+                }
+              },
+              "flags": []
+            },
+            {
+              "from_epoch": 2,
+              "to_epoch": 3,
+              "consecutive": true,
+              "changes": {
+                "segmentation_loss": {
+                  "before": 0.1884055411601815,
+                  "after": 0.16854382082485833,
+                  "delta": -0.019861720335323158,
+                  "relative_change": -0.1054200434499791
+                },
+                "tissue_dice": {
+                  "before": 0.4728172815701352,
+                  "after": 0.44072785505799433,
+                  "delta": -0.03208942651214086,
+                  "relative_change": -0.06786855676166922
+                },
+                "diagnostic_target_foreground_fraction": {
+                  "before": 0.18165748402676773,
+                  "after": 0.16133437843600731,
+                  "delta": -0.02032310559076042,
+                  "relative_change": -0.11187596095829311
+                },
+                "diagnostic_affine_determinant": {
+                  "before": 0.7653488310997796,
+                  "after": 0.6747978527449706,
+                  "delta": -0.09055097835480896,
+                  "relative_change": -0.11831334245939902
+                },
+                "diagnostic_target_subject_dice": {
+                  "before": 0.40833167284058886,
+                  "after": 0.4088732697771269,
+                  "delta": 0.0005415969365380469,
+                  "relative_change": 0.0013263652382642485
+                },
+                "diagnostic_subject_foreground_ce": {
+                  "before": 1.2607015649299451,
+                  "after": 1.4700093223909627,
+                  "delta": 0.2093077574610176,
+                  "relative_change": 0.16602482560783405
+                },
+                "diagnostic_foreground_outside_fraction": {
+                  "before": 0.000593009276344429,
+                  "after": 0.0017647035606346577,
+                  "delta": 0.0011716942842902285,
+                  "relative_change": 1.9758447819114557
+                },
+                "diagnostic_tissue_1_dice": {
+                  "before": 0.268427839573966,
+                  "after": 0.16662887737873813,
+                  "delta": -0.10179896219522785,
+                  "relative_change": -0.37924144662788184
+                },
+                "diagnostic_tissue_2_dice": {
+                  "before": 0.5696917812385901,
+                  "after": 0.5744231317877235,
+                  "delta": 0.0047313505491334285,
+                  "relative_change": 0.008305105857147537
+                },
+                "diagnostic_tissue_3_dice": {
+                  "before": 0.580332222540817,
+                  "after": 0.5811315483576514,
+                  "delta": 0.0007993258168343953,
+                  "relative_change": 0.001377359012282272
+                }
+              },
+              "flags": [
+                "moving_target_shrinkage_risk"
+              ]
+            },
+            {
+              "from_epoch": 3,
+              "to_epoch": 4,
+              "consecutive": true,
+              "changes": {
+                "segmentation_loss": {
+                  "before": 0.16854382082485833,
+                  "after": 0.1484479771200317,
+                  "delta": -0.020095843704826644,
+                  "relative_change": -0.11923215936649
+                },
+                "tissue_dice": {
+                  "before": 0.44072785505799433,
+                  "after": 0.45242583738314196,
+                  "delta": 0.011697982325147627,
+                  "relative_change": 0.02654241657498212
+                },
+                "diagnostic_target_foreground_fraction": {
+                  "before": 0.16133437843600731,
+                  "after": 0.14805929850569755,
+                  "delta": -0.013275079930309769,
+                  "relative_change": -0.08228302026511529
+                },
+                "diagnostic_affine_determinant": {
+                  "before": 0.6747978527449706,
+                  "after": 0.6159340426526262,
+                  "delta": -0.058863810092344426,
+                  "relative_change": -0.08723176852578263
+                },
+                "diagnostic_target_subject_dice": {
+                  "before": 0.4088732697771269,
+                  "after": 0.4024948143638303,
+                  "delta": -0.006378455413296624,
+                  "relative_change": -0.01560007925383203
+                },
+                "diagnostic_subject_foreground_ce": {
+                  "before": 1.4700093223909627,
+                  "after": 1.9112101459182431,
+                  "delta": 0.4412008235272804,
+                  "relative_change": 0.30013471126133373
+                },
+                "diagnostic_foreground_outside_fraction": {
+                  "before": 0.0017647035606346577,
+                  "after": 0.0034990942206425363,
+                  "delta": 0.0017343906600078786,
+                  "relative_change": 0.9828226670456327
+                },
+                "diagnostic_tissue_1_dice": {
+                  "before": 0.16662887737873813,
+                  "after": 0.26488658077096056,
+                  "delta": 0.09825770339222242,
+                  "relative_change": 0.5896799218594515
+                },
+                "diagnostic_tissue_2_dice": {
+                  "before": 0.5744231317877235,
+                  "after": 0.5445942153043276,
+                  "delta": -0.029828916483395918,
+                  "relative_change": -0.051928473685525445
+                },
+                "diagnostic_tissue_3_dice": {
+                  "before": 0.5811315483576514,
+                  "after": 0.5477967174063884,
+                  "delta": -0.033334830951262995,
+                  "relative_change": -0.05736193645908795
+                }
+              },
+              "flags": []
+            }
+          ],
+          "window_change": {
+            "segmentation_loss": {
+              "before": 0.22391465493381826,
+              "after": 0.1484479771200317,
+              "delta": -0.07546667781378658,
+              "relative_change": -0.33703322293081717
+            },
+            "tissue_dice": {
+              "before": 0.40832227829325896,
+              "after": 0.45242583738314196,
+              "delta": 0.044103559089883004,
+              "relative_change": 0.10801164039892926
+            },
+            "diagnostic_target_foreground_fraction": {
+              "before": 0.19486454550193563,
+              "after": 0.14805929850569755,
+              "delta": -0.04680524699623809,
+              "relative_change": -0.2401937554914173
+            },
+            "diagnostic_affine_determinant": {
+              "before": 0.8175685485916822,
+              "after": 0.6159340426526262,
+              "delta": -0.20163450593905596,
+              "relative_change": -0.24662703364309355
+            },
+            "diagnostic_target_subject_dice": {
+              "before": 0.41529317540972754,
+              "after": 0.4024948143638303,
+              "delta": -0.012798361045897266,
+              "relative_change": -0.030817653175423423
+            },
+            "diagnostic_subject_foreground_ce": {
+              "before": 0.8613956426291188,
+              "after": 1.9112101459182431,
+              "delta": 1.0498145032891242,
+              "relative_change": 1.2187367236789364
+            },
+            "diagnostic_foreground_outside_fraction": {
+              "before": 2.0321595854711387e-05,
+              "after": 0.0034990942206425363,
+              "delta": 0.003478772624787825,
+              "relative_change": 171.1859959059909
+            },
+            "diagnostic_tissue_1_dice": {
+              "before": 0.023236230973223058,
+              "after": 0.26488658077096056,
+              "delta": 0.2416503497977375,
+              "relative_change": 10.399722316248718
+            },
+            "diagnostic_tissue_2_dice": {
+              "before": 0.6093107324277339,
+              "after": 0.5445942153043276,
+              "delta": -0.06471651712340631,
+              "relative_change": -0.10621266568791628
+            },
+            "diagnostic_tissue_3_dice": {
+              "before": 0.5924198771806041,
+              "after": 0.5477967174063884,
+              "delta": -0.044623159774215715,
+              "relative_change": -0.07532353571014967
+            }
+          },
+          "issues": [
+            "moving_target_shrinkage_risk"
+          ],
+          "correlations": {
+            "tissue_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.8974952532819035
+            },
+            "diagnostic_target_foreground_fraction": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.5183932931280154
+            },
+            "diagnostic_affine_determinant": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.6438754271549512
+            },
+            "diagnostic_target_subject_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.5700416844484174
+            },
+            "diagnostic_subject_foreground_ce": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.3581848105220681
+            },
+            "diagnostic_foreground_outside_fraction": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.8685090801641699
+            },
+            "diagnostic_tissue_1_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.8260663020224116
+            },
+            "diagnostic_tissue_2_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.6804096623057102
+            },
+            "diagnostic_tissue_3_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.12707496172141047
+            }
+          },
+          "status": "descriptive_only",
+          "missing_latest_metrics": []
+        },
+        "reference": {
+          "saved_validation_epochs": 4,
+          "selected_epochs": [
+            {
+              "epoch": 1,
+              "metrics": {
+                "segmentation_loss": 0.23055523480267803,
+                "tissue_dice": 0.4161049900033549,
+                "diagnostic_target_foreground_fraction": 0.19977723229091798,
+                "diagnostic_affine_determinant": 0.838512169138733,
+                "diagnostic_target_subject_dice": 0.4068687645041889,
+                "diagnostic_subject_foreground_ce": 0.8004047630079124,
+                "diagnostic_foreground_outside_fraction": 2.22390504378247e-05,
+                "diagnostic_tissue_1_dice": 0.042910469531112834,
+                "diagnostic_tissue_2_dice": 0.5802815841185138,
+                "diagnostic_tissue_3_dice": 0.62512291680537
+              }
+            },
+            {
+              "epoch": 2,
+              "metrics": {
+                "segmentation_loss": 0.18247530271921458,
+                "tissue_dice": 0.4136112381791855,
+                "diagnostic_target_foreground_fraction": 0.15907223128417147,
+                "diagnostic_affine_determinant": 0.6669822658658562,
+                "diagnostic_target_subject_dice": 0.35945515394745386,
+                "diagnostic_subject_foreground_ce": 1.6677238158046397,
+                "diagnostic_foreground_outside_fraction": 0.0035823719462958724,
+                "diagnostic_tissue_1_dice": 0.17724431163352808,
+                "diagnostic_tissue_2_dice": 0.5075690185008027,
+                "diagnostic_tissue_3_dice": 0.5560203836103191
+              }
+            },
+            {
+              "epoch": 3,
+              "metrics": {
+                "segmentation_loss": 0.15485672448916285,
+                "tissue_dice": 0.40000666791548106,
+                "diagnostic_target_foreground_fraction": 0.15108857721491245,
+                "diagnostic_affine_determinant": 0.6323850438199236,
+                "diagnostic_target_subject_dice": 0.3845209127851666,
+                "diagnostic_subject_foreground_ce": 1.781175678888244,
+                "diagnostic_foreground_outside_fraction": 0.0054354140205466256,
+                "diagnostic_tissue_1_dice": 0.11926565380362915,
+                "diagnostic_tissue_2_dice": 0.5575297337209163,
+                "diagnostic_tissue_3_dice": 0.5232246134580518
+              }
+            },
+            {
+              "epoch": 4,
+              "metrics": {
+                "segmentation_loss": 0.14856712112512288,
+                "tissue_dice": 0.4209847363388592,
+                "diagnostic_target_foreground_fraction": 0.1430734225252284,
+                "diagnostic_affine_determinant": 0.5933977961540222,
+                "diagnostic_target_subject_dice": 0.3838355809851078,
+                "diagnostic_subject_foreground_ce": 2.059653862174851,
+                "diagnostic_foreground_outside_fraction": 0.004151626124639489,
+                "diagnostic_tissue_1_dice": 0.20687546062653075,
+                "diagnostic_tissue_2_dice": 0.5170672152341749,
+                "diagnostic_tissue_3_dice": 0.539011531346582
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "from_epoch": 1,
+              "to_epoch": 2,
+              "consecutive": true,
+              "changes": {
+                "segmentation_loss": {
+                  "before": 0.23055523480267803,
+                  "after": 0.18247530271921458,
+                  "delta": -0.04807993208346345,
+                  "relative_change": -0.20853975458251003
+                },
+                "tissue_dice": {
+                  "before": 0.4161049900033549,
+                  "after": 0.4136112381791855,
+                  "delta": -0.002493751824169388,
+                  "relative_change": -0.0059930831979431
+                },
+                "diagnostic_target_foreground_fraction": {
+                  "before": 0.19977723229091798,
+                  "after": 0.15907223128417147,
+                  "delta": -0.04070500100674651,
+                  "relative_change": -0.20375195181136257
+                },
+                "diagnostic_affine_determinant": {
+                  "before": 0.838512169138733,
+                  "after": 0.6669822658658562,
+                  "delta": -0.17152990327287687,
+                  "relative_change": -0.2045645961811879
+                },
+                "diagnostic_target_subject_dice": {
+                  "before": 0.4068687645041889,
+                  "after": 0.35945515394745386,
+                  "delta": -0.04741361055673504,
+                  "relative_change": -0.11653293320393705
+                },
+                "diagnostic_subject_foreground_ce": {
+                  "before": 0.8004047630079124,
+                  "after": 1.6677238158046397,
+                  "delta": 0.8673190527967273,
+                  "relative_change": 1.0836005642162243
+                },
+                "diagnostic_foreground_outside_fraction": {
+                  "before": 2.22390504378247e-05,
+                  "after": 0.0035823719462958724,
+                  "delta": 0.0035601328958580476,
+                  "relative_change": 160.08475298041006
+                },
+                "diagnostic_tissue_1_dice": {
+                  "before": 0.042910469531112834,
+                  "after": 0.17724431163352808,
+                  "delta": 0.13433384210241525,
+                  "relative_change": 3.13056099293005
+                },
+                "diagnostic_tissue_2_dice": {
+                  "before": 0.5802815841185138,
+                  "after": 0.5075690185008027,
+                  "delta": -0.07271256561771111,
+                  "relative_change": -0.12530565781812
+                },
+                "diagnostic_tissue_3_dice": {
+                  "before": 0.62512291680537,
+                  "after": 0.5560203836103191,
+                  "delta": -0.06910253319505089,
+                  "relative_change": -0.11054231309930641
+                }
+              },
+              "flags": []
+            },
+            {
+              "from_epoch": 2,
+              "to_epoch": 3,
+              "consecutive": true,
+              "changes": {
+                "segmentation_loss": {
+                  "before": 0.18247530271921458,
+                  "after": 0.15485672448916285,
+                  "delta": -0.027618578230051732,
+                  "relative_change": -0.1513551577582532
+                },
+                "tissue_dice": {
+                  "before": 0.4136112381791855,
+                  "after": 0.40000666791548106,
+                  "delta": -0.01360457026370443,
+                  "relative_change": -0.03289216783275756
+                },
+                "diagnostic_target_foreground_fraction": {
+                  "before": 0.15907223128417147,
+                  "after": 0.15108857721491245,
+                  "delta": -0.007983654069259022,
+                  "relative_change": -0.05018886077606329
+                },
+                "diagnostic_affine_determinant": {
+                  "before": 0.6669822658658562,
+                  "after": 0.6323850438199236,
+                  "delta": -0.03459722204593263,
+                  "relative_change": -0.05187127726854861
+                },
+                "diagnostic_target_subject_dice": {
+                  "before": 0.35945515394745386,
+                  "after": 0.3845209127851666,
+                  "delta": 0.025065758837712726,
+                  "relative_change": 0.06973264553991318
+                },
+                "diagnostic_subject_foreground_ce": {
+                  "before": 1.6677238158046397,
+                  "after": 1.781175678888244,
+                  "delta": 0.11345186308360433,
+                  "relative_change": 0.06802796842525531
+                },
+                "diagnostic_foreground_outside_fraction": {
+                  "before": 0.0035823719462958724,
+                  "after": 0.0054354140205466256,
+                  "delta": 0.0018530420742507532,
+                  "relative_change": 0.5172668003295345
+                },
+                "diagnostic_tissue_1_dice": {
+                  "before": 0.17724431163352808,
+                  "after": 0.11926565380362915,
+                  "delta": -0.05797865782989893,
+                  "relative_change": -0.32711152925333997
+                },
+                "diagnostic_tissue_2_dice": {
+                  "before": 0.5075690185008027,
+                  "after": 0.5575297337209163,
+                  "delta": 0.04996071522011358,
+                  "relative_change": 0.0984313726785012
+                },
+                "diagnostic_tissue_3_dice": {
+                  "before": 0.5560203836103191,
+                  "after": 0.5232246134580518,
+                  "delta": -0.03279577015226731,
+                  "relative_change": -0.05898303572851004
+                }
+              },
+              "flags": []
+            },
+            {
+              "from_epoch": 3,
+              "to_epoch": 4,
+              "consecutive": true,
+              "changes": {
+                "segmentation_loss": {
+                  "before": 0.15485672448916285,
+                  "after": 0.14856712112512288,
+                  "delta": -0.0062896033640399696,
+                  "relative_change": -0.04061562960722527
+                },
+                "tissue_dice": {
+                  "before": 0.40000666791548106,
+                  "after": 0.4209847363388592,
+                  "delta": 0.020978068423378127,
+                  "relative_change": 0.05244429682309862
+                },
+                "diagnostic_target_foreground_fraction": {
+                  "before": 0.15108857721491245,
+                  "after": 0.1430734225252284,
+                  "delta": -0.008015154689684056,
+                  "relative_change": -0.05304937565387941
+                },
+                "diagnostic_affine_determinant": {
+                  "before": 0.6323850438199236,
+                  "after": 0.5933977961540222,
+                  "delta": -0.03898724766590134,
+                  "relative_change": -0.061651122282081125
+                },
+                "diagnostic_target_subject_dice": {
+                  "before": 0.3845209127851666,
+                  "after": 0.3838355809851078,
+                  "delta": -0.0006853318000588082,
+                  "relative_change": -0.0017823004608378892
+                },
+                "diagnostic_subject_foreground_ce": {
+                  "before": 1.781175678888244,
+                  "after": 2.059653862174851,
+                  "delta": 0.278478183286607,
+                  "relative_change": 0.1563451525794607
+                },
+                "diagnostic_foreground_outside_fraction": {
+                  "before": 0.0054354140205466256,
+                  "after": 0.004151626124639489,
+                  "delta": -0.0012837878959071364,
+                  "relative_change": -0.23618953239886392
+                },
+                "diagnostic_tissue_1_dice": {
+                  "before": 0.11926565380362915,
+                  "after": 0.20687546062653075,
+                  "delta": 0.0876098068229016,
+                  "relative_change": 0.734577005439899
+                },
+                "diagnostic_tissue_2_dice": {
+                  "before": 0.5575297337209163,
+                  "after": 0.5170672152341749,
+                  "delta": -0.04046251848674143,
+                  "relative_change": -0.07257463779859287
+                },
+                "diagnostic_tissue_3_dice": {
+                  "before": 0.5232246134580518,
+                  "after": 0.539011531346582,
+                  "delta": 0.01578691788853015,
+                  "relative_change": 0.030172353292389265
+                }
+              },
+              "flags": []
+            }
+          ],
+          "window_change": {
+            "segmentation_loss": {
+              "before": 0.23055523480267803,
+              "after": 0.14856712112512288,
+              "delta": -0.08198811367755515,
+              "relative_change": -0.3556115902019103
+            },
+            "tissue_dice": {
+              "before": 0.4161049900033549,
+              "after": 0.4209847363388592,
+              "delta": 0.004879746335504309,
+              "relative_change": 0.011727199751834184
+            },
+            "diagnostic_target_foreground_fraction": {
+              "before": 0.19977723229091798,
+              "after": 0.1430734225252284,
+              "delta": -0.05670380976568959,
+              "relative_change": -0.2838351954096392
+            },
+            "diagnostic_affine_determinant": {
+              "before": 0.838512169138733,
+              "after": 0.5933977961540222,
+              "delta": -0.24511437298471084,
+              "relative_change": -0.2923205911686135
+            },
+            "diagnostic_target_subject_dice": {
+              "before": 0.4068687645041889,
+              "after": 0.3838355809851078,
+              "delta": -0.023033183519081124,
+              "relative_change": -0.05661084243502793
+            },
+            "diagnostic_subject_foreground_ce": {
+              "before": 0.8004047630079124,
+              "after": 2.059653862174851,
+              "delta": 1.2592490991669387,
+              "relative_change": 1.5732653744271765
+            },
+            "diagnostic_foreground_outside_fraction": {
+              "before": 2.22390504378247e-05,
+              "after": 0.004151626124639489,
+              "delta": 0.004129387074201665,
+              "relative_change": 185.6818071323003
+            },
+            "diagnostic_tissue_1_dice": {
+              "before": 0.042910469531112834,
+              "after": 0.20687546062653075,
+              "delta": 0.16396499109541793,
+              "relative_change": 3.821095245218252
+            },
+            "diagnostic_tissue_2_dice": {
+              "before": 0.5802815841185138,
+              "after": 0.5170672152341749,
+              "delta": -0.06321436888433896,
+              "relative_change": -0.10893740317533214
+            },
+            "diagnostic_tissue_3_dice": {
+              "before": 0.62512291680537,
+              "after": 0.539011531346582,
+              "delta": -0.08611138545878805,
+              "relative_change": -0.13775112564877948
+            }
+          },
+          "issues": [],
+          "correlations": {
+            "tissue_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.6736174122805113
+            },
+            "diagnostic_target_foreground_fraction": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.8595443733843063
+            },
+            "diagnostic_affine_determinant": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.8452336389812841
+            },
+            "diagnostic_target_subject_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.6265989471194208
+            },
+            "diagnostic_subject_foreground_ce": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.7348624650587411
+            },
+            "diagnostic_foreground_outside_fraction": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.9877313893432048
+            },
+            "diagnostic_tissue_1_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": -0.2212434542745478
+            },
+            "diagnostic_tissue_2_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.2419499495001301
+            },
+            "diagnostic_tissue_3_dice": {
+              "consecutive_epoch_changes": 3,
+              "pearson_r_of_changes": 0.9974583846276388
+            }
+          },
+          "status": "descriptive_only",
+          "missing_latest_metrics": []
+        }
+      },
+      "matched_epoch_comparison": {
+        "epoch": 4,
+        "direction": "current minus reference",
+        "changes": {
+          "segmentation_loss": {
+            "before": 0.14856712112512288,
+            "after": 0.1484479771200317,
+            "delta": -0.00011914400509119294,
+            "relative_change": -0.0008019540540928308
+          },
+          "tissue_dice": {
+            "before": 0.4209847363388592,
+            "after": 0.45242583738314196,
+            "delta": 0.03144110104428277,
+            "relative_change": 0.07468465797053314
+          },
+          "diagnostic_target_foreground_fraction": {
+            "before": 0.1430734225252284,
+            "after": 0.14805929850569755,
+            "delta": 0.004985875980469151,
+            "relative_change": 0.03484837290161268
+          },
+          "diagnostic_affine_determinant": {
+            "before": 0.5933977961540222,
+            "after": 0.6159340426526262,
+            "delta": 0.022536246498603973,
+            "relative_change": 0.03797831175758946
+          },
+          "diagnostic_target_subject_dice": {
+            "before": 0.3838355809851078,
+            "after": 0.4024948143638303,
+            "delta": 0.018659233378722495,
+            "relative_change": 0.0486125682534013
+          },
+          "diagnostic_subject_foreground_ce": {
+            "before": 2.059653862174851,
+            "after": 1.9112101459182431,
+            "delta": -0.1484437162566079,
+            "relative_change": -0.0720721665823313
+          },
+          "diagnostic_foreground_outside_fraction": {
+            "before": 0.004151626124639489,
+            "after": 0.0034990942206425363,
+            "delta": -0.0006525319039969528,
+            "relative_change": -0.15717501634461753
+          },
+          "diagnostic_tissue_1_dice": {
+            "before": 0.20687546062653075,
+            "after": 0.26488658077096056,
+            "delta": 0.0580111201444298,
+            "relative_change": 0.280415666356661
+          },
+          "diagnostic_tissue_2_dice": {
+            "before": 0.5170672152341749,
+            "after": 0.5445942153043276,
+            "delta": 0.02752700007015274,
+            "relative_change": 0.053236792546760135
+          },
+          "diagnostic_tissue_3_dice": {
+            "before": 0.539011531346582,
+            "after": 0.5477967174063884,
+            "delta": 0.008785186059806382,
+            "relative_change": 0.016298697799393733
+          }
+        },
+        "flags": [],
+        "scope": "Matched-epoch cross-run co-occurrence, not a longitudinal trend or a causal comparison"
+      },
+      "issues": [
+        "moving_target_shrinkage_risk"
+      ],
+      "thresholds": {
+        "loss_relative_drop": 0.1,
+        "foreground_relative_drop": 0.1,
+        "dice_absolute_drop": 0.02
+      },
+      "automatic_changes_applied": false,
+      "scope": "Saved validation aggregates only; no checkpoint, image, test evaluation or optimizer access",
+      "boundary": "Screening thresholds are heuristic, not acceptance criteria. Correlations use consecutive epoch changes and require three pairs; they are descriptive, with no significance claim. Shrinkage can reflect useful registration or a changing supervision target. Determinant alone is not anatomical validity. Reference-mask validity and cohort membership must remain fixed. No causal diagnosis or automatic repair."
+    }
+  },
+  "verified_steps": 2584
+}

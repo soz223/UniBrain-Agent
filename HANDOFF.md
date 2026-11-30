@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 20:21 EST (2026-11-30 01:21 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 20:41 EST (2026-11-30 01:41 UTC). Runtime facts below are dated observations.
 
 The [operations audit](docs/operations-handoff-20261130.md) maps the data,
 scheduling, preservation, monitoring and transfer requirements to their evidence
@@ -27,8 +27,9 @@ completed that epoch at step 9452. The controller then resumed HCP's candidate
 from step 646 and completed epoch 2 at step 1292, with gradient checks passing
 at every update. After AOMIC epoch 18, it resumed HCP's candidate into epoch 3,
 completed at step 1938 with every required gradient check passing. The controller
-completed turn 5 and launched AOMIC Original epoch 19; its live worker was
-verified at 00:46 UTC. ABCD Original completed epoch 4
+completed HCP candidate epoch 4 at step 2584, with every gradient check passing,
+and launched AOMIC Original epoch 20. That worker and ABCD's worker were verified
+live at 01:39 UTC. ABCD Original completed epoch 4
 on the second GPU; ABCD Agent is training epoch 4, with completed validation at
 epoch 3. Old data, logs and
 checkpoints are retained. The recorded Delta ControlMaster socket was absent;
@@ -88,17 +89,22 @@ clipping ablation. No superiority or repair of the old collapse is established.
 Existing runs are not silently upgraded. See the
 [recovery record](docs/curated-recovery-20261129.md).
 
-The [third-epoch record](docs/status/2026-11-30-candidate-third-epoch.json)
+The [fourth-epoch record](docs/status/2026-11-30-candidate-fourth-epoch.json)
 contains full validation for the same 223 HCP subjects and epoch:
 
 | Method | AUC | ACC | Brain Dice | Tissue Dice | Atlas Dice |
 |:--|--:|--:|--:|--:|--:|
-| Original | 0.985879 | 0.923767 | 0.932259 | 0.400007 | 0.285141 |
-| Previous Agent | 0.982876 | 0.910314 | 0.946660 | 0.301947 | 0.150690 |
-| Clipmatched Agent | 0.986204 | 0.928251 | 0.932031 | 0.440728 | 0.330091 |
+| Original | 0.986204 | 0.793722 | 0.923808 | 0.420985 | 0.279877 |
+| Previous Agent | 0.982227 | 0.780269 | 0.949795 | 0.191327 | 0.109341 |
+| Clipmatched Agent | 0.985392 | 0.802691 | 0.921787 | 0.452426 | 0.311812 |
 
 The candidate's tissue and atlas overlap exceed Original at this epoch; its AUC
-margin is only 0.000325 and does not establish a reliable advantage. Tissue Dice
+is slightly lower. Both Original and candidate accuracy fell substantially from
+epoch 3 despite similar AUC. Their predicted male fractions are 0.2466 and 0.2556,
+against the validation label fraction of 0.4529. These are thresholded prediction
+imbalances, not evidence of improved classification. No threshold was tuned.
+The [third-epoch record](docs/status/2026-11-30-candidate-third-epoch.json) showed a
+candidate AUC margin of only 0.000325, which did not establish superiority. Tissue Dice
 fell from 0.472817 at epoch 2 to 0.440728. Segmentation loss fell 10.5 percent
 while transferred foreground fell 11.2 percent, triggering the existing
 `moving_target_shrinkage_risk` heuristic. Cloud readback confirmed this warning
@@ -125,10 +131,13 @@ anatomical collapse. [Further causal controls](docs/coordination-next-experiment
 separate clipping, exploration and policy learning; unimplemented controls remain
 explicitly marked. The augmented numerical path now runs null, fixed and learned action controls
 from the same saved state, including gradient checks and model/policy updates.
-The full-model CPU check completed: both nonzero proposals were shielded back to
-Original coefficients, and all three rewards were zero. This verifies equal-action
-agreement on one pair, not an accepted action's benefit or the cause of the CUDA
-trace discrepancies. HCP's candidate is continuing epoch 4; ABCD remains in epoch 4.
+On the first pair both nonzero proposals were shielded back to Original
+coefficients and all three rewards were zero. On the next fixed pair both
+proposals were accepted and changed model and Adam hashes, with all gradient
+checks passing. The learned action's advantage was only 0.000000118278. This
+verifies an optimizer intervention, not a benefit or the cause of CUDA trace
+discrepancies. A two-repeat CPU control is running separately. Production GPUs
+continue AOMIC epoch 20 and ABCD epoch 4; HCP's candidate waits for its next turn.
 Diagnostic Agents are advisory and cannot claim an automatic repair from a screening flag.
 
 ## Data readiness
@@ -146,6 +155,12 @@ alignment warnings. No subject was deleted or automatically approved. The
 remain pending. ABIDE and ADHD await replacement sources in the data registry.
 
 ## Operate and migrate
+
+The [native resampling core](docs/native-resampling.md) now explicitly preserves
+float32 precision under NumPy 1 and 2. Twenty-four cross-version cases matched
+exactly; the corrected port also matched the retained preparation code on 64
+synthetic cases and one real image/mask pair. CI covers both NumPy versions for
+this core only. This is not a complete cohort builder or HBN training approval.
 
 Use [campaign commands](docs/curated-campaign.md) and
 [portable bundles](docs/portable-bundles.md). Keep immutable training code separate

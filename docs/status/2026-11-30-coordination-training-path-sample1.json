@@ -1,0 +1,272 @@
+{
+  "scope": "Isolated augmented numerical training path with model then policy update; not the worker lifecycle",
+  "action_intervention": "Null and fixed logits replace actor outputs after normal exploration draws; learned uses saved actors",
+  "gradient_clip": 0.0,
+  "records": [
+    {
+      "repeat": 1,
+      "branch": "null",
+      "action": {
+        "proposed_logits": [
+          -0.13627459108829498,
+          -0.0825236365199089,
+          -0.5283707976341248,
+          -0.23735028505325317
+        ],
+        "applied_logits": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "augmented_inputs_sha256": "95e970844ac8ea51324f6d82d4915194f748a60612bfe8ecc6fdbfa834c07226",
+      "weights": {
+        "extraction": 1.0,
+        "registration": 0.1,
+        "segmentation": 1.0,
+        "classification": 1.0
+      },
+      "base_weights": {
+        "extraction": 1,
+        "registration": 0.1,
+        "segmentation": 1,
+        "classification": 1
+      },
+      "accepted_action_fraction": 1.0,
+      "reward": 0.0,
+      "reward_terms": {
+        "same_subject_improvement": -0.0004879987391177565,
+        "validation_used": false,
+        "stochastic_state_replayed": true,
+        "classification_advantage": 0.0,
+        "baseline_classification_loss": 0.004346685484051704,
+        "agent_classification_loss": 0.004346685484051704
+      },
+      "reference_losses": {
+        "extraction": 2.3089373111724854,
+        "segmentation": 0.1755095273256302,
+        "classification": 0.004346685484051704,
+        "registration": 0.13894319534301758
+      },
+      "actual_losses": {
+        "extraction": 2.3089373111724854,
+        "segmentation": 0.1755095273256302,
+        "classification": 0.004346685484051704,
+        "registration": 0.13894319534301758
+      },
+      "post_update_losses": {
+        "extraction": 0.07096704840660095,
+        "registration": 0.21223312616348267,
+        "segmentation": 0.1414371281862259,
+        "classification": 0.011275852099061012
+      },
+      "policy_updates_before": 1874,
+      "policy_updates_after": 1875,
+      "gradient_checks_passed": true,
+      "gradient_norm_before_clip": 27.945246369821955,
+      "objective_reconstruction_error": 4.6566128730773926e-09,
+      "model_sha256": "f68c72e282179f1eae444d86eaea7f9e7585053c59d0e858d35d97f063955b73",
+      "optimizer_sha256": "d05feb8c135bce50afd1c13bf2e5c4d977bc9075d4c96b7171bb1f25b112a0a5"
+    },
+    {
+      "repeat": 1,
+      "branch": "fixed",
+      "action": {
+        "proposed_logits": [
+          -0.13627459108829498,
+          -0.0825236365199089,
+          -0.5283707976341248,
+          -0.23735028505325317
+        ],
+        "applied_logits": [
+          0.0,
+          0.0,
+          0.0,
+          0.25
+        ]
+      },
+      "augmented_inputs_sha256": "95e970844ac8ea51324f6d82d4915194f748a60612bfe8ecc6fdbfa834c07226",
+      "weights": {
+        "extraction": 0.9933701276779174,
+        "registration": 0.09933701276779175,
+        "segmentation": 0.9933701276779174,
+        "classification": 1.0198896169662475
+      },
+      "base_weights": {
+        "extraction": 1,
+        "registration": 0.1,
+        "segmentation": 1,
+        "classification": 1
+      },
+      "accepted_action_fraction": 1.0,
+      "reward": 0.0,
+      "reward_terms": {
+        "same_subject_improvement": -0.0004916352336294949,
+        "validation_used": false,
+        "stochastic_state_replayed": true,
+        "classification_advantage": 0.0,
+        "baseline_classification_loss": 0.004346685484051704,
+        "agent_classification_loss": 0.004346685484051704
+      },
+      "reference_losses": {
+        "extraction": 2.3089373111724854,
+        "segmentation": 0.1755095273256302,
+        "classification": 0.004346685484051704,
+        "registration": 0.13894319534301758
+      },
+      "actual_losses": {
+        "extraction": 2.3089373111724854,
+        "segmentation": 0.175532266497612,
+        "classification": 0.004346685484051704,
+        "registration": 0.13894283771514893
+      },
+      "post_update_losses": {
+        "extraction": 0.07096711546182632,
+        "registration": 0.21223264932632446,
+        "segmentation": 0.14145077764987946,
+        "classification": 0.011275145225226879
+      },
+      "policy_updates_before": 1874,
+      "policy_updates_after": 1875,
+      "gradient_checks_passed": true,
+      "gradient_norm_before_clip": 27.814252672780867,
+      "objective_reconstruction_error": 5.1856441918296525e-09,
+      "model_sha256": "b9282b642d73b4cc070d56749bc58b3c0131fc39c6d999a3e07138bdbe8e9857",
+      "optimizer_sha256": "cf2904af2131799d5e976919a0780a3615e2c1b50c4c3b576f56d25621c71d37"
+    },
+    {
+      "repeat": 1,
+      "branch": "learned",
+      "action": {
+        "proposed_logits": [
+          -0.13627459108829498,
+          -0.0825236365199089,
+          -0.5283707976341248,
+          -0.23735028505325317
+        ],
+        "applied_logits": [
+          -0.13627459108829498,
+          -0.0825236365199089,
+          -0.5283707976341248,
+          -0.23735028505325317
+        ]
+      },
+      "augmented_inputs_sha256": "95e970844ac8ea51324f6d82d4915194f748a60612bfe8ecc6fdbfa834c07226",
+      "weights": {
+        "extraction": 1.010049569606781,
+        "registration": 0.10161267042160034,
+        "segmentation": 0.9743537962436676,
+        "classification": 0.999469918012619
+      },
+      "base_weights": {
+        "extraction": 1,
+        "registration": 0.1,
+        "segmentation": 1,
+        "classification": 1
+      },
+      "accepted_action_fraction": 1.0,
+      "reward": 1.1827796697616577e-07,
+      "reward_terms": {
+        "same_subject_improvement": -0.0005028523155488074,
+        "validation_used": false,
+        "stochastic_state_replayed": true,
+        "classification_advantage": 1.1827796697616577e-07,
+        "baseline_classification_loss": 0.004346685484051704,
+        "agent_classification_loss": 0.004346566740423441
+      },
+      "reference_losses": {
+        "extraction": 2.3089373111724854,
+        "segmentation": 0.1755095273256302,
+        "classification": 0.004346685484051704,
+        "registration": 0.13894319534301758
+      },
+      "actual_losses": {
+        "extraction": 2.3089373111724854,
+        "segmentation": 0.1755988448858261,
+        "classification": 0.004346566740423441,
+        "registration": 0.13894355297088623
+      },
+      "post_update_losses": {
+        "extraction": 0.070966936647892,
+        "registration": 0.21223187446594238,
+        "segmentation": 0.1414899230003357,
+        "classification": 0.011275852099061012
+      },
+      "policy_updates_before": 1874,
+      "policy_updates_after": 1875,
+      "gradient_checks_passed": true,
+      "gradient_norm_before_clip": 27.344724661959766,
+      "objective_reconstruction_error": 3.51469803261395e-09,
+      "model_sha256": "7aee8d17061daf4ad5fa50797100f98b62a5be6c6d2d90b9d084a66ac03bbbbd",
+      "optimizer_sha256": "ce00d19cfcdbc73e20021b64cb9d8f9fef70c04271457cd538f3c04a26a58cdb"
+    }
+  ],
+  "boundary": "One fixed training pair; no validation, recovery, checkpoint selection or production updates. CPU is not a CUDA noise test.",
+  "cpu_adaptation": {
+    "functions": [
+      "get_batch_identity_theta_4_4",
+      "get_batch_identity_theta_3_4"
+    ],
+    "change": "Allocate identical float32 affine identity constants on CPU in this process only",
+    "scope": "CPU diagnostic path; not native upstream CPU support or a CUDA noise explanation"
+  },
+  "status": "complete",
+  "elapsed_seconds": 841.7297824881971,
+  "device": "cpu",
+  "calibrator_sha256": "ddef9dac59505b104f51a21be9179b7167f25200008c74517f1b186944cff5ec",
+  "threads": 2,
+  "checkpoint_sha256": "5908e1cf50585aa295a9eb861c3f10f9800a78ad2406ba44f297b2143fdd3b23",
+  "checkpoint_step": 1938,
+  "parameters": 271483811,
+  "dataset": "hcp",
+  "fold": 1,
+  "data_hashes_verified": true,
+  "implementation_hashes": {
+    "replacement_training.py": "aa8ae1156b1263d7b49578b783250823fa8f66d306814d7e74bd8758b292cb2e",
+    "full_model.py": "acbd11623d03e7a03abe49bbddf2fafe711e0e694def89ef48610d9561de8255",
+    "full_candidates.py": "00658071fe272726c383aea3c7f45abe4cf8c3a4030ce6543311433d0f8798bf",
+    "full_connectivity.py": "3aead243f4435e232729117a4e19beb23520297f209288584310b64c96420c36",
+    "full_composition.py": "390ea711915e6c456e575970e9c76b61f07ed96af9c8943e8bf82bc7cc597d41",
+    "full_extended.py": "a875f668bea747618071365212537890a7db7bb8448133ab3db12c31564f3c46",
+    "full_preprocessing.py": "be2e0b374f0c137214a34d7fde1c714dd5b4cba57b4a7a4014275df0bd877ecd",
+    "full_anatomy_candidates.py": "7f48dd46b2825773b90be0b98d08a47d846402aace164333e1452316bbad876b",
+    "full_graph_candidates.py": "ffabcf55193da24102e8bb8db9df4312708285696b7101b866df531afaf99564",
+    "taskforce.py": "4b4cbafbd4279bff3c3165057c60269b89af858037a59e3cd16e5d543ba9c115",
+    "cohort_provenance.py": "3445e37b55701e40fa3cf0662a3652a87d9b4fa590693203e32a2f17c09ad961",
+    "candidate_integration.py": "f8d92ebbda886809712aee4bce0f9e7e01001755840e487349dbe365c6ce5071",
+    "full_replacement.py": "dc224fbd1c5717351f68000b0e96ed903c73c42273f02ae841eae1389277c3a8",
+    "sources.py": "4e36817e6e14813f7fde886dfd546fbfc82147842f119acd4fbb9a4d67a669cb",
+    "site_training.py": "0a25c94e42837a9d0c64f7fb4e2b3b972a028ccde9d7ab72018aa517ae8ad127",
+    "training_control.py": "be3ecdb972e0d3be766e3b33424f39104505018d32fef7c901a68c5371f4b728",
+    "registration_normalization.py": "da16920550d702572f8b14445b52dffae93541a110b3e32d6a33f649e758b5e0",
+    "normalization_migration.py": "29d3d1a96f760d307f030db7baf59b70c71a85c2856606f3ab16cf4847a532c1",
+    "taskforce_paper.py": "60784285a7356574219adfb49c8964541d3decad33462c41dff0223ebc2e8bf1",
+    "training_stability.py": "ac59c482d5c4750f61189f4e273a962b237af94e1620396cb5a8918b942f2b73",
+    "anchored_taskforce.py": "1f40a28c771140814b38a61ef8efaf07936293fbbfeeffef51e38a495dd07207",
+    "transfer_reward.py": "5801e2ae01a3eb292df9829e26d572a9bc3b01305110917985b3eff8b5be5efb",
+    "prepared_data.py": "e016d45e363a5b0ace88a39fd62162752704463a5fab24fbf949463df611ee63",
+    "reference_validity.py": "cd016ac75bef9ded7d4c4a3d53d60a274334ba22951f76c7743df643e3b222c2"
+  },
+  "reference_is_other_training_subject": true,
+  "input_checkpoint_unchanged": true,
+  "augmentation": "Pinned affine recipe; CPU allocation adaptation",
+  "rng_scope": "Checkpoint CPU state; CPU execution cannot replay CUDA random draws",
+  "cuda_initialized": false,
+  "augmentation_enabled": true,
+  "training_path_sha256": "9f216354854bd13565121d1f417169717accfe0b69b406fde04463dd6446d84c",
+  "runtime": {
+    "torch": "2.5.1+cu121",
+    "cuda_build": "12.1",
+    "device_name": "CPU",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "matmul_allow_tf32": false,
+    "cudnn_allow_tf32": true
+  },
+  "max_resident_memory_kib": 22425496,
+  "sample_ordinal": 1,
+  "selection": "Next fixed training ordinal after ordinal 0; not selected by validation or reward",
+  "evidence_boundary": "Accepted nonzero actions changed model and Adam state; tiny single-pair reward does not establish benefit or repeatability."
+}

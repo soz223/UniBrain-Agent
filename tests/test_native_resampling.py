@@ -1,3 +1,4 @@
+import hashlib
 import unittest
 
 import numpy as np
@@ -6,6 +7,22 @@ from unibrain_agent.native_resampling import normalize_native, plan_grid
 
 
 class NativeResamplingTests(unittest.TestCase):
+    def test_legacy_float32_bytes_across_intensity_scales(self):
+        expected = (
+            'ebd42805a4c94b879f74fcf593d7f6932991ad8676254126d21c3c92eac0684f',
+            '6e12a3a652399cc18498ca32c63b06c77f0073d15e313ca9b514a11518edfdef',
+            '5f572d6e16ab3b10a13017a164bfc0124f7781082af3a857a31cceec83b9db48',
+        )
+        for i, scale in enumerate((1., 1e-9, 1e9)):
+            data = np.arange(13 * 17 * 19, dtype=np.float64).reshape(13, 17, 19)
+            data = (data - (100 if i % 2 else 0)) * scale
+            data[:3] = 0
+            with self.subTest(scale=scale):
+                normalized, _ = normalize_native(data)
+                self.assertEqual(normalized.dtype, np.float32)
+                digest = hashlib.sha256(normalized.astype('<f4').tobytes()).hexdigest()
+                self.assertEqual(digest, expected[i])
+
     def test_rotated_source_is_covered_in_world_coordinates(self):
         data = np.zeros((13, 17, 19))
         data[2:11, 3:16, 4:18] = 1

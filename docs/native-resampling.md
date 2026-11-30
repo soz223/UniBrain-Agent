@@ -17,7 +17,9 @@ an anatomically aligned mask. Geometry coverage does not establish registration.
 `normalize_native` computes the native 1st and 99th percentiles over all voxels,
 clips float32 intensities and applies min-max normalization before interpolation.
 The new module explicitly rejects nonfinite or non-3D normalization inputs.
-Valid input results are unchanged. The model input remains the full-head image;
+Clipping thresholds and the denominator explicitly retain the existing float32
+rounding. This prevents NumPy 2 scalar promotion from changing the output to
+float64. Verified valid input results match the NumPy 1 preparation code. The model input remains the full-head image;
 the mask is used only to plan the output grid.
 
 ```python
@@ -50,7 +52,14 @@ paths produced the same float32 96-cubed intensity array, including the byte has
 That pair was used only for numerical verification, not to select or approve an
 HBN input version. No source image or training gate changed.
 
-Five independent unit tests check world-coordinate coverage, refusal to crop a
+The [NumPy compatibility record](status/2026-11-30-native-numpy-compatibility.json)
+rechecks the corrected module against the retained preparation source on 64
+synthetic cases and the same real pair. Another 24 deterministic cases produce
+identical normalized bytes, metadata and geometry under NumPy 1.26.4 and 2.2.6.
+The cases include very small and large intensity scales. CI now runs the native
+core tests with both versions; this does not certify other dependencies on NumPy 2.
+
+Six independent unit tests check world-coordinate coverage, refusal to crop a
 fixed field of view, the two centering contracts, native intensity clipping and
-invalid inputs. Whole-cohort and annotation-transform equivalence are outside
+invalid inputs, and legacy float32 bytes across intensity scales. Whole-cohort and annotation-transform equivalence are outside
 this verification scope.
