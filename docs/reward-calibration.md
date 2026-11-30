@@ -197,8 +197,19 @@ advanced the isolated policy once using the saved replay buffer. A policy update
 does not imply this transition was immediately sampled for actor training.
 
 The checkpoint remained unchanged, no GPU was initialized, and production runs
-were untouched. Two same-state repeats of all three branches are being checked
-separately; no repeatability or CUDA-noise conclusion is yet available.
+were untouched. The subsequent [two-repeat check](status/2026-11-30-coordination-repeatability-summary.json)
+completed all six controls in 1611.69 seconds. For each branch, both repetitions
+produced identical coefficients, model tensors, Adam tensors and rewards. They
+also matched the prior independent process on those fields and augmented inputs.
+Both nonzero actions were fully accepted and changed the update relative to null;
+null and fixed rewards were zero, while learned reward was 0.000000118278 in both
+repeats. The [source report](status/2026-11-30-coordination-repeatability-report.json)
+retains hashes, configuration and all six records. Every control passed gradient
+checks and advanced its isolated policy from 1874 to 1875 updates.
+
+This establishes repeatability for these CPU controls at one saved state and one
+training pair. It does not establish CUDA repeatability, a useful reward scale,
+population benefit or a solution to the historical anatomical collapse.
 
 Summarize a completed replay on any machine without loading tensors or imaging:
 

@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 20:53 EST (2026-11-30 01:53 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 21:10 EST (2026-11-30 02:10 UTC). Runtime facts below are dated observations.
 
 The [operations audit](docs/operations-handoff-20261130.md) maps the data,
 scheduling, preservation, monitoring and transfer requirements to their evidence
@@ -14,26 +14,20 @@ HCP and ABCD isolate supplied families; AOMIC has subject isolation only. Thirty
 Original and Agent run configurations target 1000 epochs with patience 0. Fold 1
 has results; later folds are pending. No test evaluation has been performed.
 
-HCP Agent failed during epoch 15 after 9,250 completed updates. Replaying its
-checkpoint reproduced zero classification gradients to extraction, registration
-and the input. Its last completed validation is epoch 14. The original small
+HCP Agent failed during epoch 15 after 9,250 completed updates. The failure record
+reported zero classification gradients to extraction, registration and the input.
+Its saved step 9044 checkpoint predates that failure and does not reproduce it
+exactly. Its last completed validation is epoch 14. The original small
 campaign stopped. A replacement controller now trains a separately recorded HCP
 Agent candidate and rotates with the existing AOMIC experiment. HCP Original is
 waiting after epoch 15 while the new candidate catches up; its existing results
-remain the matched reference. AOMIC Original completed epoch 20 (validation AUC 0.995367, accuracy 0.962366)
-and its Agent completed epoch 20 (AUC 0.942894, accuracy 0.870968); its Agent previously saved
-a complete continuation checkpoint at step 8928 during epoch 17 and has since
-completed that epoch at step 9452. The controller then resumed HCP's candidate
-from step 646 and completed epoch 2 at step 1292, with gradient checks passing
-at every update. After AOMIC epoch 18, it resumed HCP's candidate into epoch 3,
-completed at step 1938 with every required gradient check passing. The controller
-completed HCP candidate epoch 4 at step 2584, with every gradient check passing,
-and then completed AOMIC epoch 20 in both arms. The controller completed eight
-turns with no quarantined pairs and started HCP candidate epoch 5. ABCD Original completed epoch 4
-on the second GPU; ABCD Agent is training epoch 4, with completed validation at
-epoch 3. Old data, logs and
-checkpoints are retained. The recorded Delta ControlMaster socket was absent;
-no current Delta result is claimed.
+remain the matched reference. The candidate completed epoch 5 at step 3230 with
+every required gradient check passing and 3166 policy updates. AOMIC completed
+epoch 20 in both arms. The controller completed nine turns with no quarantined
+pairs and started AOMIC epoch 21. ABCD Original completed epoch 4 on the second GPU; ABCD Agent is training
+epoch 4, with completed validation at epoch 3. Old data, logs and checkpoints are
+retained. The recorded Delta ControlMaster socket was absent; no current Delta
+result is claimed.
 
 The latest matched complete validation results in the
 [recovery snapshot](docs/status/2026-11-29-curated-recovery-snapshot.json) and
@@ -41,13 +35,14 @@ The latest matched complete validation results in the
 
 | Cohort | Matched epoch | Original AUC | Agent AUC | Original ACC | Agent ACC |
 |:--|--:|--:|--:|--:|--:|
-| HCP | 14 | 0.985392 | 0.959341 | 0.825112 | 0.547085 |
+| HCP, previous Agent | 14 | 0.985392 | 0.959341 | 0.825112 | 0.547085 |
 | AOMIC | 20 | 0.995367 | 0.942894 | 0.962366 | 0.870968 |
 | ABCD | 3 | 0.929968 | 0.857413 | 0.852601 | 0.752890 |
 
 These are full fold 1 validation results, not five-fold estimates or test scores.
-The Agent has higher brain-extraction Dice but poorer tissue, atlas and
-classification results in each matched comparison. HCP Agent tissue Dice is
+These previous Agent configurations have higher brain-extraction Dice but poorer
+tissue, atlas and classification results in each matched comparison. The archived
+HCP Agent tissue Dice is
 approximately zero, atlas Dice is 0.000031, and sensitivity is zero despite its
 ranking AUC. This is substantial degeneration, not convergence.
 
@@ -89,18 +84,20 @@ clipping ablation. No superiority or repair of the old collapse is established.
 Existing runs are not silently upgraded. See the
 [recovery record](docs/curated-recovery-20261129.md).
 
-The [fourth-epoch record](docs/status/2026-11-30-candidate-fourth-epoch.json)
+The [fifth-epoch record](docs/status/2026-11-30-candidate-fifth-epoch.json)
 contains full validation for the same 223 HCP subjects and epoch:
 
 | Method | AUC | ACC | Brain Dice | Tissue Dice | Atlas Dice |
 |:--|--:|--:|--:|--:|--:|
-| Original | 0.986204 | 0.793722 | 0.923808 | 0.420985 | 0.279877 |
-| Previous Agent | 0.982227 | 0.780269 | 0.949795 | 0.191327 | 0.109341 |
-| Clipmatched Agent | 0.985392 | 0.802691 | 0.921787 | 0.452426 | 0.311812 |
+| Original | 0.984175 | 0.843049 | 0.926602 | 0.452431 | 0.329650 |
+| Previous Agent | 0.982957 | 0.883408 | 0.955208 | 0.213854 | 0.080548 |
+| Clipmatched Agent | 0.984418 | 0.829596 | 0.924936 | 0.463987 | 0.345237 |
 
-The candidate's tissue and atlas overlap exceed Original at this epoch; its AUC
-is slightly lower. Both Original and candidate accuracy fell substantially from
-epoch 3 despite similar AUC. Their predicted male fractions are 0.2466 and 0.2556,
+The candidate's tissue and atlas overlap exceed Original at this epoch. Its AUC
+margin is only 0.000243 and its accuracy is lower; superiority is not established.
+At [epoch 4](docs/status/2026-11-30-candidate-fourth-epoch.json), both Original and
+candidate accuracy fell substantially from epoch 3 despite similar AUC. Their
+predicted male fractions were 0.2466 and 0.2556,
 against the validation label fraction of 0.4529. These are thresholded prediction
 imbalances, not evidence of improved classification. No threshold was tuned.
 The [third-epoch record](docs/status/2026-11-30-candidate-third-epoch.json) showed a
@@ -136,8 +133,11 @@ coefficients and all three rewards were zero. On the next fixed pair both
 proposals were accepted and changed model and Adam hashes, with all gradient
 checks passing. The learned action's advantage was only 0.000000118278. This
 verifies an optimizer intervention, not a benefit or the cause of CUDA trace
-discrepancies. A two-repeat CPU control is running separately. Production GPUs
-continue HCP candidate epoch 5 and ABCD epoch 4. AOMIC waits for its next turn.
+discrepancies. A [two-repeat CPU control](docs/status/2026-11-30-coordination-repeatability-summary.json)
+completed all six branches with identical within-branch model/Adam hashes and
+rewards. It matched the prior process too, at the same saved state and training
+pair. This verifies CPU repeatability, not CUDA noise or performance benefit.
+Production GPUs continue AOMIC epoch 21 and ABCD epoch 4; HCP waits for its next turn.
 Diagnostic Agents are advisory and cannot claim an automatic repair from a screening flag.
 
 ## Data readiness
