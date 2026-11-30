@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 19:55 EST (2026-11-30 00:55 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 20:21 EST (2026-11-30 01:21 UTC). Runtime facts below are dated observations.
 
 The [operations audit](docs/operations-handoff-20261130.md) maps the data,
 scheduling, preservation, monitoring and transfer requirements to their evidence
@@ -21,7 +21,7 @@ campaign stopped. A replacement controller now trains a separately recorded HCP
 Agent candidate and rotates with the existing AOMIC experiment. HCP Original is
 waiting after epoch 15 while the new candidate catches up; its existing results
 remain the matched reference. AOMIC Original completed epoch 19 (validation AUC 0.993282, accuracy 0.951613)
-and its Agent has resumed epoch 19 after completing epoch 18; its Agent previously saved
+and its Agent completed epoch 19 (AUC 0.924823, accuracy 0.844086); its Agent previously saved
 a complete continuation checkpoint at step 8928 during epoch 17 and has since
 completed that epoch at step 9452. The controller then resumed HCP's candidate
 from step 646 and completed epoch 2 at step 1292, with gradient checks passing
@@ -36,12 +36,12 @@ no current Delta result is claimed.
 
 The latest matched complete validation results in the
 [recovery snapshot](docs/status/2026-11-29-curated-recovery-snapshot.json) and
-[latest operations snapshot](docs/status/2026-11-30-operations-snapshot.json) are:
+[latest runtime snapshot](docs/status/2026-11-30-replay-runtime.json) are:
 
 | Cohort | Matched epoch | Original AUC | Agent AUC | Original ACC | Agent ACC |
 |:--|--:|--:|--:|--:|--:|
 | HCP | 14 | 0.985392 | 0.959341 | 0.825112 | 0.547085 |
-| AOMIC | 18 | 0.992934 | 0.912429 | 0.967742 | 0.811828 |
+| AOMIC | 19 | 0.993282 | 0.924823 | 0.951613 | 0.844086 |
 | ABCD | 3 | 0.929968 | 0.857413 | 0.852601 | 0.752890 |
 
 These are full fold 1 validation results, not five-fold estimates or test scores.
@@ -123,8 +123,13 @@ one tiny nonzero null reward, approximately 0.0000001192, through the production
 primitive. This does not explain the larger historical reward differences or the
 anatomical collapse. [Further causal controls](docs/coordination-next-experiment.md)
 separate clipping, exploration and policy learning; unimplemented controls remain
-explicitly marked. Diagnostic Agents are advisory and cannot claim an automatic
-repair from a screening flag.
+explicitly marked. The augmented numerical path now runs null, fixed and learned action controls
+from the same saved state, including gradient checks and model/policy updates.
+The full-model CPU check completed: both nonzero proposals were shielded back to
+Original coefficients, and all three rewards were zero. This verifies equal-action
+agreement on one pair, not an accepted action's benefit or the cause of the CUDA
+trace discrepancies. HCP's candidate is continuing epoch 4; ABCD remains in epoch 4.
+Diagnostic Agents are advisory and cannot claim an automatic repair from a screening flag.
 
 ## Data readiness
 

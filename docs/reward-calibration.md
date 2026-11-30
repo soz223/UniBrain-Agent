@@ -161,10 +161,32 @@ Model and optimizer snapshots are restored on success and failure. Unit tests
 verify repeated model/Adam hashes, actor exploration draws, policy updates,
 restoration, CPU augmentation and the unchanged primitive controls.
 
-The full-model CPU check at candidate step 1938 is running separately. Passing
-small fixtures alone does not establish full-model replay success or explain
-CUDA noise. Its source hashes and measured results will be recorded after it
-finishes.
+The [full-model CPU check](status/2026-11-30-coordination-training-path.json)
+at candidate step 1938 completed at 2026-11-30 01:20 UTC in 821.39 seconds with
+two CPU threads. It used all 271,483,811 parameters, the saved model/Adam/policy
+state, enabled augmentation and the same fixed pair of distinct training subjects.
+All three branches passed gradient checks and advanced the isolated policy from
+1874 to 1875 updates. Augmented inputs, resulting model tensors and Adam state
+had identical hashes across branches. The private input checkpoint was unchanged
+and CUDA was never initialized.
+
+| Branch | Applied coefficients | Accepted fraction | Classification advantage |
+|:--|:--|--:|--:|
+| Null action | Original | 1 | 0 |
+| Fixed classification proposal | Original | 0 | 0 |
+| Saved learned proposal | Original | 0 | 0 |
+
+Both nonzero proposals were rejected by the existing shield on this sample. Thus
+this measurement verifies numerical agreement when the applied coefficients are
+equal; it does not measure the benefit of an accepted nonzero action. The shadow
+and actual classification CE were both 0.00410013134. One CPU pair does not explain
+the logged CUDA discrepancies or estimate a noise distribution. A further
+accepted-action control and a native CUDA repeat remain outstanding. The active
+training configurations and shield were not modified.
+
+Commit `645ea68` passed [Core checks](https://github.com/soz223/UniBrain-Agent/actions/runs/46333179690)
+on Linux Python 3.10, Linux Python 3.12 and Windows Python 3.12. The executed
+helper and calibrator bytes matched their local source hashes.
 
 ## Three-epoch logged reward audit
 
