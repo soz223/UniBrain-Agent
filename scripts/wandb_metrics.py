@@ -87,6 +87,11 @@ def execution_status(folder, report, verify_process=True):
     return {'status': status, 'source': source, 'worker_alive': alive}
 
 
+def validation_event(row):
+    return {'epoch': row['epoch'], **scalars(row.get('validation', {}), METRICS, 'val/'),
+            **scalars(row.get('training_probe', {}), METRICS, 'probe/')}
+
+
 def read_batch(folder, offset, previous_step, previous_epoch, verify_process=True):
     report_path = folder / 'report.json'
     report = json.loads(report_path.read_text()) if report_path.exists() else {}
@@ -118,13 +123,14 @@ def read_batch(folder, offset, previous_step, previous_epoch, verify_process=Tru
     for row in report.get('history', []):
         epoch = row['epoch']
         if epoch > previous_epoch:
-            events.append({'epoch': epoch, **scalars(row.get('validation', {}), METRICS, 'val/'),
-                           **scalars(row.get('training_probe', {}), METRICS, 'probe/')})
+            events.append(validation_event(row))
             previous_epoch = epoch
+    latest = max(report.get('history', []), key=lambda row: row['epoch'], default=None)
     return {'events': events, 'cursor': [offset, previous_step, previous_epoch],
             'status': report.get('status'), 'ready': bool(report),
             'execution': execution_status(folder, report, verify_process),
             'quality': quality_status(report),
+            'latest_validation': validation_event(latest) if latest else None,
             'more': path.exists() and offset < path.stat().st_size}
 
 

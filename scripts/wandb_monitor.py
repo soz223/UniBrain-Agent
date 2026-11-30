@@ -82,6 +82,7 @@ def monitor(spec, state):
     last_hardware = 0
     last_heartbeat = None
     while True:
+        connected_now = False
         try:
             if 'remote_reader' in spec:
                 flags = ['--shared-filesystem'] if spec.get('slurm_name') else []
@@ -105,6 +106,7 @@ def monitor(spec, state):
                                  ('val','epoch'),('probe','epoch'),('gpu','sample_time'),
                                  ('monitor','sample_time'),('execution','sample_time'),('quality','sample_time')]:
                 run.define_metric(prefix+'/*',step_metric=axis)
+            connected_now = True
         if run:
             execution = batch.get('execution') or {'status': 'unverified'}
             if not any(cursor) and 'remote_reader' not in spec:
@@ -117,6 +119,9 @@ def monitor(spec, state):
                                  'early_validation/accuracy': row['accuracy']})
             for event in batch['events']:
                 run.log(event)
+            latest = batch.get('latest_validation')
+            if connected_now and latest and not any(event.get('epoch') == latest['epoch'] for event in batch['events']):
+                run.log(latest)
             cursor = batch['cursor']
             tmp = state.with_suffix('.tmp')
             tmp.write_text(json.dumps(cursor))

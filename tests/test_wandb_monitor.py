@@ -8,7 +8,7 @@ import sys
 import unittest
 from unittest.mock import Mock, patch
 
-from scripts.wandb_metrics import execution_status, worker_alive, quality_status
+from scripts.wandb_metrics import execution_status, worker_alive, quality_status, read_batch
 from tests.test_supervision_trends import metrics, report
 
 with patch.dict('sys.modules', {'wandb': SimpleNamespace()}):
@@ -20,6 +20,31 @@ class StopMonitor(Exception):
 
 
 class WandbMonitorTests(unittest.TestCase):
+    def test_restart_republishes_last_validation_once_when_cursor_already_advanced(self):
+        last = {'epoch': 18, 'val/auc': .91}
+        batch = {'ready': True, 'events': [], 'cursor': [10, 10008, 18], 'more': False,
+                 'status': 'budget_exhausted', 'latest_validation': last}
+        with tempfile.TemporaryDirectory() as directory:
+            run, _, _ = self.exercise(directory, [batch, batch])
+        self.assertEqual([c.args[0] for c in run.log.call_args_list if 'epoch' in c.args[0]], [last])
+        batch['events'] = [last]
+        with tempfile.TemporaryDirectory() as directory:
+            run, _, _ = self.exercise(directory, [batch])
+        self.assertEqual([c.args[0] for c in run.log.call_args_list if 'epoch' in c.args[0]], [last])
+
+    def test_reader_exposes_latest_validation_after_cursor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = report([metrics(), metrics()])
+            value['history'][-1]['validation']['auc'] = .91
+            value['test'] = {'id': 'private-test-person'}
+            (root / 'report.json').write_text(json.dumps(value))
+            batch = read_batch(root, 0, 0, 2, verify_process=False)
+            self.assertEqual(batch['events'], [])
+            self.assertEqual(batch['latest_validation']['epoch'], 2)
+            self.assertEqual(batch['latest_validation']['val/auc'], .91)
+            self.assertNotIn('private-test-person', json.dumps(batch))
+
     def test_quality_screening_is_separate_from_worker_liveness(self):
         quality = quality_status(report([metrics(), metrics(.01, .01, .01)]))
         self.assertEqual(quality['status'], 'review_recommended')

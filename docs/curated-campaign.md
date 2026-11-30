@@ -192,6 +192,13 @@ no flags do not establish anatomical correctness, convergence or superiority.
 The quality epoch identifies the most recent completed validation, which can lag
 the epoch currently being trained.
 
+On reconnection, the monitor republishes the latest saved validation if that
+epoch is absent from its current upload batch. This repairs a stale cloud summary
+when the local cursor advanced before the previous process finished uploading.
+An already delivered epoch may be logged again with identical values. This is
+not an exactly-once guarantee for every optimizer-step event; complete source
+logs remain the authoritative record.
+
 Cloud `crashed` status was observed for waiting runs while the monitor service
 remained active and uploaded completed validation metrics. The old monitor had no
 application logs between events when no GPU worker was present. This is evidence
