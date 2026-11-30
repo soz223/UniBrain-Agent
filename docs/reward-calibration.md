@@ -200,6 +200,22 @@ The checkpoint remained unchanged, no GPU was initialized, and production runs
 were untouched. Two same-state repeats of all three branches are being checked
 separately; no repeatability or CUDA-noise conclusion is yet available.
 
+Summarize a completed replay on any machine without loading tensors or imaging:
+
+```sh
+python scripts/summarize_coordination_replay.py "$REPLAY/report.json" \
+  --output "$NEW_SUMMARY_JSON"
+```
+
+The output reports per-branch state-hash equality, coefficient changes, null
+reward, reward range and recorded gradient checks. It refuses incomplete control
+matrices and preserves existing output files. A single repetition is explicitly
+insufficient; mismatched inputs, drift, failed recorded checks or nonzero null
+reward require review. Exact repeatability concerns only the observed states and
+does not establish useful learning. Exit code zero means a summary was written;
+read its `status` and `issues`. The tool uses only the Python standard library and
+does not copy subject identifiers or private file paths into the summary.
+
 Commit `645ea68` passed [Core checks](https://github.com/soz223/UniBrain-Agent/actions/runs/46333179690)
 on Linux Python 3.10, Linux Python 3.12 and Windows Python 3.12. The executed
 helper and calibrator bytes matched their local source hashes.

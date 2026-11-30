@@ -59,6 +59,10 @@ identical normalized bytes, metadata and geometry under NumPy 1.26.4 and 2.2.6.
 The cases include very small and large intensity scales. CI now runs the native
 core tests with both versions; this does not certify other dependencies on NumPy 2.
 
+Commit `8180c4f` passed all five [Core checks jobs](https://github.com/soz223/UniBrain-Agent/actions/runs/46336282813):
+the two NumPy-specific jobs and complete suites on Linux Python 3.10, Linux
+Python 3.12 and Windows Python 3.12. Frontend publication also succeeded.
+
 Six independent unit tests check world-coordinate coverage, refusal to crop a
 fixed field of view, the two centering contracts, native intensity clipping and
 invalid inputs, and legacy float32 bytes across intensity scales. Whole-cohort and annotation-transform equivalence are outside
