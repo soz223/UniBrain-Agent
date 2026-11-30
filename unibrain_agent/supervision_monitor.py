@@ -151,6 +151,42 @@ def prefix(record, epoch):
                                  for row in rows if row['epoch'] <= epoch]}
 
 
+def campaign_references(spec):
+    if 'groups' not in spec:
+        pairs = spec['pairs']
+        if not isinstance(pairs, list) or not all(isinstance(path, str) for path in pairs):
+            raise ValueError('Campaign pairs must be paths')
+        return [{'manifest': path} for path in pairs]
+    if spec.get('version') != 1 or 'pairs' in spec:
+        raise ValueError('Expected one version 1 variant campaign')
+    references, names = [], set()
+    for group in spec['groups']:
+        if group['name'] in names or not isinstance(group['pairs'], list) or not group['pairs']:
+            raise ValueError('Invalid campaign group')
+        names.add(group['name'])
+        references.extend(group['pairs'])
+    if not references:
+        raise ValueError('Variant campaign has no pairs')
+    return references
+
+
+def release_identities(spec, reference, campaign, root):
+    if 'groups' not in spec:
+        return {}
+    bindings = reference['releases']
+    if set(bindings) != {'original', 'agent'}:
+        raise ValueError('Each arm needs a release binding')
+    result = {}
+    for arm, name in bindings.items():
+        release = spec['releases'][name]
+        path = inside(root, campaign.parent / release['manifest'])
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        if sha != release['sha256']:
+            raise ValueError('Release manifest changed')
+        result[arm] = {'manifest_sha256': sha, 'commit': release['commit']}
+    return result
+
+
 def observe(campaign, output, root=None, window=5):
     campaign, output, root = boundaries(campaign, output, root)
     if type(window) is not int or window < 2:
@@ -194,17 +230,22 @@ def observe(campaign, output, root=None, window=5):
 
     try:
         spec = json.loads(campaign.read_text(encoding='utf-8'))
-        manifests = spec['pairs']
-        if not isinstance(manifests, list):
-            raise ValueError('Campaign pairs must be a list')
+        references = campaign_references(spec)
     except (OSError, ValueError, KeyError, TypeError):
         errors.append({'source': 'campaign', 'kind': 'unreadable_or_invalid'})
-        manifests = []
-    for relative in manifests:
-        pair_id = digest(str(relative))
+        references = []
+    seen = set()
+    for reference in references:
+        pair_id = digest(str(reference))
         try:
-            manifest = inside(root, campaign.parent / relative)
+            manifest = inside(root, campaign.parent / reference['manifest'])
             pair_id = digest(manifest.relative_to(root).as_posix())
+            if manifest in seen:
+                raise ValueError('Duplicate pair manifest')
+            seen.add(manifest)
+            if 'groups' in spec and hashlib.sha256(manifest.read_bytes()).hexdigest() != reference['sha256']:
+                raise ValueError('Pair manifest changed')
+            releases = release_identities(spec, reference, campaign, root)
             pair = json.loads(manifest.read_text(encoding='utf-8'))
             jobs = pair['jobs']
             if len(jobs) != 2 or {job['name'] for job in jobs} != {'original', 'agent'}:
@@ -228,7 +269,7 @@ def observe(campaign, output, root=None, window=5):
                         raise ValueError('Run does not match its pair and data provenance')
                     identity = digest({'config': {key: value for key, value in config.items() if key not in RUNTIME},
                                        'audit': {key: audit.get(key) for key in AUDIT_KEYS},
-                                       'release': release, 'architecture': record.get('architecture'),
+                                       'release': releases.get(arm, release), 'architecture': record.get('architecture'),
                                        'reference_semantics': record.get('reference_semantics')})
                     epochs[arm] = [row['epoch'] for row in series(record)]
                     records[arm], identities[arm] = record, identity

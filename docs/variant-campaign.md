@@ -62,6 +62,31 @@ Manifest reference paths are relative to `campaign.json`, unless absolute. Worke
 
 The `commit` field declares source provenance. Content hashes and dependency fingerprints provide the executable release verification. A separate orchestration checkout can coordinate different immutable worker releases. Its script, paired runner, supervisor, and lifecycle hashes are recorded in controller state; restarting changed orchestration code against that state is rejected.
 
+## Observe validation quality
+
+The advisory observer can read this same variant campaign directly. It verifies
+each pair manifest and both arm release-manifest checksums before reading saved
+validation reports. Code and dependency verification remains the controller's
+`validate` responsibility. The observer does not load weights, inspect test data,
+change training, or make provider calls.
+
+```bash
+python scripts/monitor_supervision.py CAMPAIGN_JSON --root TRUSTED_INPUT_ROOT --output SEPARATE_OBSERVER_DIRECTORY --once
+python scripts/monitor_supervision.py CAMPAIGN_JSON --root TRUSTED_INPUT_ROOT --output SEPARATE_OBSERVER_DIRECTORY --interval 60
+```
+
+Choose a trusted root containing the campaign, pair manifests, release manifests
+and run reports. Place the observer output outside that root. It records each
+arm and matched-epoch comparison separately, binds events to release identities,
+and resumes without duplicating unchanged observations. Changed or missing pins
+produce explicit errors; other pairs remain observable. Existing single-release
+campaigns remain supported.
+
+These are deterministic screening rules for discordant segmentation loss and
+overlap, including shrinking supervision targets. They are not causal diagnoses
+or automatic repairs. An observer process being alive does not establish healthy
+training: inspect its errors and the saved event issues as separate quantities.
+
 ## Ownership and failures
 
 Before takeover, the previous controller must have exited and removed its lock. List its PID and lock in `predecessors`. A live PID is conservatively blocking, including PID reuse. This script does not terminate the previous controller or remove its locks. A legacy controller does not understand the new leases and must remain stopped after ownership transfer.

@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -40,6 +41,61 @@ class SupervisionMonitorTests(unittest.TestCase):
         value = json.loads(path.read_text())
         change(value)
         path.write_text(json.dumps(value))
+
+    def variant(self):
+        releases = {}
+        for arm in ('original', 'agent'):
+            path = self.root / (arm + '_release.json')
+            path.write_text(json.dumps({'version': arm}))
+            releases[arm] = {'manifest': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                             'commit': arm + '_commit'}
+        spec = {'version': 1, 'releases': releases, 'groups': [{'name': 'candidate', 'pairs': [{
+            'manifest': self.pair.relative_to(self.root).as_posix(),
+            'sha256': hashlib.sha256(self.pair.read_bytes()).hexdigest(),
+            'releases': {'original': 'original', 'agent': 'agent'}}]}]}
+        self.campaign.write_text(json.dumps(spec))
+        return spec
+
+    def test_variant_campaign_preserves_arm_identity_and_is_idempotent(self):
+        self.variant()
+        result = once(self.campaign, self.output)
+        self.assertEqual(result['errors'], [])
+        self.assertEqual(result['total_events'], 3)
+        self.assertEqual(once(self.campaign, self.output)['created_events'], [])
+        artifacts = [json.loads(p.read_text()) for p in (self.output / 'events').glob('*.json')]
+        pair = next(row for row in artifacts if row['stream'] == 'paired')
+        self.assertNotEqual(*pair['provenance'])
+        self.assertTrue(all(row['never_mutates_training'] for row in artifacts))
+
+    def test_variant_tampered_pair_or_release_is_not_observed(self):
+        for target in ('pair', 'release'):
+            with self.subTest(target=target):
+                self.variant()
+                path = self.pair if target == 'pair' else self.root / 'agent_release.json'
+                old = path.read_bytes()
+                path.write_bytes(old + b' ')
+                result = once(self.campaign, self.output)
+                self.assertEqual(result['total_events'], 0)
+                self.assertEqual(result['errors'][0]['kind'], 'pair_read_or_validation_failed')
+                path.write_bytes(old)
+
+    def test_variant_release_escape_is_rejected(self):
+        spec = self.variant()
+        outside = self.root.parent / 'outside.json'
+        outside.write_text('{}')
+        spec['releases']['agent'].update(manifest=str(outside), sha256=hashlib.sha256(outside.read_bytes()).hexdigest())
+        self.campaign.write_text(json.dumps(spec))
+        result = once(self.campaign, self.output)
+        self.assertEqual(result['total_events'], 0)
+        self.assertEqual(len(result['errors']), 1)
+
+    def test_variant_duplicate_pair_is_reported(self):
+        spec = self.variant()
+        spec['groups'][0]['pairs'] *= 2
+        self.campaign.write_text(json.dumps(spec))
+        result = once(self.campaign, self.output)
+        self.assertEqual(result['total_events'], 3)
+        self.assertEqual(len(result['errors']), 1)
 
     def test_once_restart_and_runtime_updates_do_not_duplicate_events(self):
         result = once(self.campaign, self.output)
