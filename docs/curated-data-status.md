@@ -54,3 +54,13 @@ Among the 1,719 selected subjects, 101 have an ambiguous raw run number in the d
 Keep the approved master, folds, templates, status and audit records, assignment metadata, and per-subject validity masks together. The indexed loader does not require duplicate full image arrays for each fold. Keep subject and family metadata and controlled-access source images in authorized storage. Public code and aggregate results belong in GitHub; model bundles and private artifact transfers follow the separate migration workflow.
 
 The [early training evidence](curated-early-training-20261129.md) records the first full validation checkpoints and registration-target diagnostics. These early values are separate from data readiness and final five-fold performance.
+
+## Portable preprocessing core
+
+The audited [native resampling core](native-resampling.md) is now in GitHub.
+Its grid and normalization results match the retained delivery implementation
+on 64 synthetic cases and one real aligned image/mask pair, including the final
+resampled intensity bytes. Current datasets were not regenerated. Cohort-specific
+annotation transformations, source access and master/fold construction still use
+the retained preparation delivery; the shared core alone is not a native-data
+rebuild command.

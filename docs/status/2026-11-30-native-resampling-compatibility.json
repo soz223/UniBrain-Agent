@@ -1,0 +1,21 @@
+{
+  "checked_utc": "2026-11-30T01:28:48.147265+00:00",
+  "status": "passed",
+  "source_reference_sha256": "df02dac60a5724cd50c20d6e9985f4651a0612f27d75fefafcf9f5657753ae7e",
+  "portable_module_sha256": "7154f5ff7828c2271de61a1b6a660c5972c58ed2441ebbaf415706d40e367698",
+  "synthetic_cases": 64,
+  "real_aligned_image_mask_pairs": 1,
+  "real_source_input_type": "HBN preprocessed reference; numerical compatibility probe only",
+  "geometry_equal": true,
+  "normalization_equal": true,
+  "resampled_intensity_equal": true,
+  "output_shape": [
+    96,
+    96,
+    96
+  ],
+  "resampled_intensity_sha256": "d2b293dd5399fad6b3e6bd5b6a05ff098c26a2ddf5448b474c23b109967a117c",
+  "source_images_modified": false,
+  "training_approval_changed": false,
+  "boundary": "Core numeric equivalence only. No whole-cohort rebuild, annotation transform audit, atlas construction or HBN training approval."
+}
