@@ -54,3 +54,22 @@ Use [HANDOFF](../HANDOFF.md) as the entry point, the
 [portable bundle guide](portable-bundles.md) for transfer. Storage planning must
 distinguish current compressed allocation from logical migration size as detailed
 in the [capacity audit](storage-capacity-audit.md).
+
+## Subsequent full-model diagnostic
+
+At 00:52 UTC the isolated CPU supervision-path diagnostic completed on the new
+HCP candidate's step 1938 snapshot in 158.9 seconds. All observed paths were
+finite; the two partial derivatives reconstructed the total within 0.0000000442
+relative error. Snapshot bytes were preserved and CUDA remained uninitialized.
+See the [measured gradient decomposition](registration-collapse-diagnostic.md#full-model-verification-november-30).
+This adds evidence for the suspected moving-target mechanism, not proof of a
+causal training failure or successful repair. At 00:55 UTC the actual GPU clients
+were AOMIC Agent (epoch 19) and ABCD Agent (epoch 4); the same variant controller
+remained active. Original training code was unchanged.
+
+The diagnostic implementation at `abeaa5a` passed
+[Core checks](https://github.com/soz223/UniBrain-Agent/actions/runs/46331251439)
+on all three Linux/Windows jobs. The subsequent advisory-context adapter passed
+35 related local tests and an actual deterministic review of the measured report.
+Its own full CI is tracked separately. This review did not invoke an LLM and does
+not establish autonomous training repair.

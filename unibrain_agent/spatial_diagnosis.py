@@ -4,7 +4,7 @@ import math
 import re
 
 
-FIELDS = ('affines', 'inverse_affines', 'forward_grid', 'inverse_grid', 'atlas', 'roi', 'gradients')
+FIELDS = ('affines', 'inverse_affines', 'forward_grid', 'inverse_grid', 'atlas', 'roi', 'gradients', 'supervision')
 ISSUES = ('empty_roi_support', 'zero_classification_path', 'classification_gradient_underflow',
           'missing_classification_connection', 'nonfinite_classification_gradient')
 
@@ -75,6 +75,21 @@ def case_context(case):
                 result['gradients'][key] = {name: gradient(value.get(name), scaled=name == 'scaled')
                     for name in ('raw', 'scaled', 'normalized_ce_direction')}
     result.update(select(case, (), ('classification_loss_finite', 'normalized_direction_available')))
+    supervision = case.get('supervision')
+    if isinstance(supervision, dict):
+        paths = supervision.get('gradients', {})
+        result['supervision'] = {
+            'losses': select(supervision.get('losses'), ('total', 'prediction', 'target')),
+            **select(supervision, ('target_foreground_fraction',)),
+            'gradients': {}}
+        if isinstance(paths, dict):
+            for name in ('input', 'ext_net', 'reg_net', 'seg_net'):
+                value = paths.get(name)
+                if isinstance(value, dict):
+                    result['supervision']['gradients'][name] = {
+                        **{key: gradient(value.get(key)) for key in ('total', 'prediction', 'target')},
+                        **select(value, ('prediction_target_cosine', 'chain_rule_residual_l2',
+                                          'chain_rule_relative_residual'))}
     return result
 
 

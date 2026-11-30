@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 19:49 EST (2026-11-30 00:49 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 19:55 EST (2026-11-30 00:55 UTC). Runtime facts below are dated observations.
 
 The [operations audit](docs/operations-handoff-20261130.md) maps the data,
 scheduling, preservation, monitoring and transfer requirements to their evidence
@@ -20,7 +20,8 @@ and the input. Its last completed validation is epoch 14. The original small
 campaign stopped. A replacement controller now trains a separately recorded HCP
 Agent candidate and rotates with the existing AOMIC experiment. HCP Original is
 waiting after epoch 15 while the new candidate catches up; its existing results
-remain the matched reference. AOMIC Original and Agent completed epoch 18; its Agent previously saved
+remain the matched reference. AOMIC Original completed epoch 19 (validation AUC 0.993282, accuracy 0.951613)
+and its Agent has resumed epoch 19 after completing epoch 18; its Agent previously saved
 a complete continuation checkpoint at step 8928 during epoch 17 and has since
 completed that epoch at step 9452. The controller then resumed HCP's candidate
 from step 646 and completed epoch 2 at step 1292, with gradient checks passing
@@ -108,6 +109,14 @@ also shrinks its target, and the candidate still has greater target support and
 better fixed-subject overlap at epoch 3. The warning warrants inspection; it does
 not prove collapse or justify changing training. Long-term stability remains
 unverified. These are fold 1 validation results; test data remains unused.
+
+A [full-model CPU gradient decomposition](docs/registration-collapse-diagnostic.md#full-model-verification-november-30)
+verified one candidate training sample at step 1938. Segmentation gradients to
+extraction and registration flow entirely through the transferred target, as
+specified by the current architecture. The partial gradients reconstruct the
+total, and all observed gradients are finite. This confirms the path, not a
+causal explanation or a repair. Checkpoint bytes and production training were
+unchanged.
 
 [Reward calibration](docs/reward-calibration.md) found CUDA gradient variation and
 one tiny nonzero null reward, approximately 0.0000001192, through the production

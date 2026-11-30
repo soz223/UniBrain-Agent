@@ -142,3 +142,44 @@ replay, an Adam update comparison, or proof that target shrinkage caused later
 validation changes. Full-model validation is recorded separately from synthetic
 chain-rule tests. Four focused tests cover shared and disjoint paths,
 multiscale production loss, detached-target rejection and nonfinite loss.
+
+### Full-model verification, November 30
+
+A read-only CPU check at HCP candidate step 1938 completed in 158.9 seconds on
+one fixed training sample using all 271,483,811 model parameters. The verified
+private snapshot SHA256 is
+`5908e1cf50585aa295a9eb861c3f10f9800a78ad2406ba44f297b2143fdd3b23`.
+Its bytes were unchanged, CUDA was never initialized, and no optimizer or policy
+step occurred. The [aggregate report](status/2026-11-30-supervision-gradient-paths.json)
+contains no subject identifiers or source paths.
+
+| Gradient destination | Total L2 norm | Prediction path | Transferred-target path |
+|:--|--:|:--|:--|
+| Extraction parameters | 0.764942 | Disconnected by architecture | Entire total gradient |
+| Registration parameters | 24.390435 | Disconnected by architecture | Entire total gradient |
+| Segmentation parameters | 0.995735 | Entire total gradient | Disconnected by architecture |
+| Input image | 0.031559 | 0.010380 | 0.030193 |
+
+All observed gradients were finite and nonzero. The three loss values were
+identical at 0.139649. Total equals the sum of the two partial paths exactly for
+the three parameter groups; the input's relative residual was 0.0000000441.
+The input-path cosine was -0.03725. Norms across different parameter groups are
+not directly comparable measures of learning effect.
+
+The result matches the pinned architecture: the segmentation network consumes
+the raw moving image, while extraction and registration affect its transferred
+supervision. Thus their segmentation-loss gradients can move that target. This
+is an intended differentiable path, not evidence of an accidental detach.
+The observation alone establishes neither harmful shrinkage nor the cause of
+validation deterioration. It also does not show what Adam or the learned
+coordinator would do on this sample. Production training remains unchanged.
+
+The saved report is accepted by `scripts/review_training_diagnosis.py`. Its
+allowlisted Agent context now retains supervision losses, partial gradients and
+chain-rule residuals, while excluding identifiers and arbitrary extra fields.
+The diagnostic prompt distinguishes structural partial-path disconnections from
+classification failures and does not infer a harmful target shift from one
+sample. A real report review using `--backend rules --qualify` passed the six
+existing qualification fixtures, cited `probe_0`, and applied no training changes.
+This verifies the deterministic review route; no language-model review was run.
+Thirty-five related local tests passed, including privacy and path interpretation.

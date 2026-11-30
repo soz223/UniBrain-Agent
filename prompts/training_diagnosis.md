@@ -112,6 +112,17 @@ anatomy. Compare gradients with the target detached as an isolated diagnostic.
 Do not confuse observed classification gradients with segmentation gradients.
 A nonzero gradient does not prove a useful update, a conflict, or convergence.
 
+When spatial evidence contains supervision, interpret its gradients as segmentation
+loss derivatives, not classification derivatives. Total, prediction and target
+refer to the full loss, detached target and detached predictions respectively.
+In the pinned paper model, extraction and registration receive this loss through
+the target path; segmentation parameters receive it through predictions. Expected
+disconnections of the other partial path are not broken model connections. Check
+chain-rule residuals and finite gradients. Compare norms within the same parameter
+space; a larger norm in a different module does not establish dominance. One
+sample's decomposition cannot prove harmful shrinkage or an optimizer benefit.
+Request fixed-subject overlap and longitudinal evidence before diagnosing failure.
+
 Use the supplied evidence IDs and identify confirmed faults, plausible explanations,
 and missing measurements separately. The executor's checks use these screening
 thresholds: target Dice above 0.8 with subject Dice below 0.4 indicates target

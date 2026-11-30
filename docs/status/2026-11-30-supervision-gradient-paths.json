@@ -1,0 +1,242 @@
+{
+  "status": "complete",
+  "scope": "Spatial and gradient diagnostics only; no optimizer or policy updates",
+  "checkpoint_sha256": "5908e1cf50585aa295a9eb861c3f10f9800a78ad2406ba44f297b2143fdd3b23",
+  "checkpoint_step": 1938,
+  "diagnostic_sha256": "75f016acca8467c5881535906ce1a9ff55c7d29ff2e6e020369001514344fca5",
+  "parameters": 271483811,
+  "dataset": "hcp",
+  "fold": 1,
+  "mode": "train",
+  "analysis": "supervision",
+  "selection": "fixed_training_ordinals",
+  "augmentation": "none; fixed stored images",
+  "cases": [
+    {
+      "case_ordinal": 0,
+      "supervision": {
+        "losses": {
+          "total": 0.13964907824993134,
+          "prediction": 0.13964907824993134,
+          "target": 0.13964907824993134
+        },
+        "target_foreground_fraction": 0.17426452040672302,
+        "gradients": {
+          "input": {
+            "total": {
+              "tensor_count": 1,
+              "observed_tensors": 1,
+              "nonzero_elements": 884736,
+              "finite": true,
+              "nonzero": true,
+              "l1": 18.593917846679688,
+              "l2": 0.031559212789481594,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "prediction": {
+              "tensor_count": 1,
+              "observed_tensors": 1,
+              "nonzero_elements": 884736,
+              "finite": true,
+              "nonzero": true,
+              "l1": 6.0108489990234375,
+              "l2": 0.010379773634659787,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "target": {
+              "tensor_count": 1,
+              "observed_tensors": 1,
+              "nonzero_elements": 884736,
+              "finite": true,
+              "nonzero": true,
+              "l1": 17.51148796081543,
+              "l2": 0.03019254242114957,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "prediction_target_cosine": -0.03724636386987264,
+            "chain_rule_residual_l2": 1.392306477574064e-09,
+            "chain_rule_relative_residual": 4.4117275258466124e-08
+          },
+          "ext_net": {
+            "total": {
+              "tensor_count": 42,
+              "observed_tensors": 42,
+              "nonzero_elements": 561875,
+              "finite": true,
+              "nonzero": true,
+              "l1": 195.07550299879168,
+              "l2": 0.7649424811437204,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "prediction": {
+              "tensor_count": 42,
+              "observed_tensors": 0,
+              "nonzero_elements": 0,
+              "finite": true,
+              "nonzero": false,
+              "l1": 0,
+              "l2": 0.0,
+              "all_connected": false,
+              "exact_zero": false
+            },
+            "target": {
+              "tensor_count": 42,
+              "observed_tensors": 42,
+              "nonzero_elements": 561875,
+              "finite": true,
+              "nonzero": true,
+              "l1": 195.07550299879168,
+              "l2": 0.7649424811437204,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "prediction_target_cosine": null,
+            "chain_rule_residual_l2": 0.0,
+            "chain_rule_relative_residual": 0.0
+          },
+          "reg_net": {
+            "total": {
+              "tensor_count": 28,
+              "observed_tensors": 28,
+              "nonzero_elements": 6489008,
+              "finite": true,
+              "nonzero": true,
+              "l1": 1207.44623864425,
+              "l2": 24.390435331249247,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "prediction": {
+              "tensor_count": 28,
+              "observed_tensors": 0,
+              "nonzero_elements": 0,
+              "finite": true,
+              "nonzero": false,
+              "l1": 0,
+              "l2": 0.0,
+              "all_connected": false,
+              "exact_zero": false
+            },
+            "target": {
+              "tensor_count": 28,
+              "observed_tensors": 28,
+              "nonzero_elements": 6489008,
+              "finite": true,
+              "nonzero": true,
+              "l1": 1207.44623864425,
+              "l2": 24.390435331249247,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "prediction_target_cosine": null,
+            "chain_rule_residual_l2": 0.0,
+            "chain_rule_relative_residual": 0.0
+          },
+          "seg_net": {
+            "total": {
+              "tensor_count": 42,
+              "observed_tensors": 42,
+              "nonzero_elements": 35858275,
+              "finite": true,
+              "nonzero": true,
+              "l1": 3423.9807579412955,
+              "l2": 0.9957352331461432,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "prediction": {
+              "tensor_count": 42,
+              "observed_tensors": 42,
+              "nonzero_elements": 35858275,
+              "finite": true,
+              "nonzero": true,
+              "l1": 3423.9807579412955,
+              "l2": 0.9957352331461432,
+              "all_connected": true,
+              "exact_zero": false
+            },
+            "target": {
+              "tensor_count": 42,
+              "observed_tensors": 0,
+              "nonzero_elements": 0,
+              "finite": true,
+              "nonzero": false,
+              "l1": 0,
+              "l2": 0.0,
+              "all_connected": false,
+              "exact_zero": false
+            },
+            "prediction_target_cosine": null,
+            "chain_rule_residual_l2": 0.0,
+            "chain_rule_relative_residual": 0.0
+          }
+        },
+        "boundary": "Local partial derivatives, not measured optimizer improvement. Detached branches are diagnostic only."
+      },
+      "affines": [
+        {
+          "finite": true,
+          "determinant": 0.9072124985034236,
+          "singular_values": [
+            0.9996903338389292,
+            0.9803344383829812,
+            0.9256978873805312
+          ]
+        },
+        {
+          "finite": true,
+          "determinant": 0.8245099723460148,
+          "singular_values": [
+            0.9997239141601395,
+            0.9618056460462758,
+            0.8574889055068242
+          ]
+        },
+        {
+          "finite": true,
+          "determinant": 0.7577568453893468,
+          "singular_values": [
+            1.0047175989610286,
+            0.9466875485254753,
+            0.7966713398847866
+          ]
+        },
+        {
+          "finite": true,
+          "determinant": 0.7014950080769418,
+          "singular_values": [
+            1.0147559159202786,
+            0.9339129923312346,
+            0.7402127744088155
+          ]
+        },
+        {
+          "finite": true,
+          "determinant": 0.6536742236350019,
+          "singular_values": [
+            1.024024815435292,
+            0.9228440323371784,
+            0.6917076366903046
+          ]
+        }
+      ],
+      "inverse_grid": {
+        "finite_fraction": 1.0,
+        "out_of_bounds_fraction": 0.37587371468544006
+      }
+    }
+  ],
+  "cpu_adaptations": [
+    "get_batch_identity_theta_4_4",
+    "get_batch_identity_theta_3_4"
+  ],
+  "device": "cpu",
+  "input_checkpoint_unchanged": true,
+  "cuda_initialized": false,
+  "elapsed_seconds": 158.86428263783455,
+  "boundary": "CPU constants and RNG differ from native CUDA; no exact replay of the failed augmented step"
+}

@@ -22,6 +22,25 @@ def spatial_case():
 
 
 class SpatialDiagnosisTests(unittest.TestCase):
+    def test_supervision_partials_reach_agent_without_classification_flags(self):
+        case = {'supervision': {'losses': {'total': .2, 'prediction': .2, 'target': .2},
+            'private_id': 'hidden_subject', 'gradients': {'reg_net': {
+                'total': gradient(1), 'prediction': gradient(observed=0), 'target': gradient(1),
+                'chain_rule_relative_residual': 0., 'private_path': '/private/subject'},
+                'unknown_module': {'private': 'hidden_subject'}}}}
+        context = diagnostic_context({'cases': [case]})
+        measured = context['evidence'][0]['spatial']['supervision']
+        self.assertEqual(measured['gradients']['reg_net']['prediction']['state'], 'disconnected')
+        self.assertEqual(measured['gradients']['reg_net']['target']['state'], 'connected_nonzero')
+        self.assertEqual(screening_issues(context), [])
+        self.assertNotIn('private', json.dumps(context))
+        self.assertNotIn('hidden_subject', json.dumps(context))
+        self.assertNotIn('unknown_module', measured['gradients'])
+        with tempfile.TemporaryDirectory() as folder:
+            result = review(Agent('rules', folder, lambda *a, **kw: None), context)
+        self.assertEqual(result['evidence_ids'], ['probe_0'])
+        self.assertFalse(result['automatic_changes_applied'])
+
     def issues(self, case):
         return screening_issues(diagnostic_context({'cases': [case]}))
 
