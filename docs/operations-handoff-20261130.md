@@ -7,8 +7,8 @@ experiments complete or establish an Agent performance advantage.
 | Requirement | Verified evidence | Boundary |
 |:--|:--|:--|
 | Check newly curated cohorts | Registry and all 12,595 approved subject metadata records were audited; all 45 split-index arrays were checked. HBN pixel QC completed 1,719 of 1,719 cases. | Geometry checks on approved masters sampled 27 subjects. HBN still needs provenance/alignment review and prepared folds. ABIDE and ADHD replacement sources remain pending. |
-| Repair scheduling and continue training | The variant controller completed four turns with no quarantined pairs, restored HCP from step 646, completed epoch 2, rotated through AOMIC epoch 18, and resumed HCP epoch 3. ABCD Agent continues epoch 4 on the other GPU. | This verifies actual continuation and rotation, not indefinite fault-free operation. Controller restart after a host failure remains an operator action. |
-| Preserve complete Original and Agent training | All approved cohorts have full-model Original and Agent results; each planned arm retains a 1000-epoch budget and gradient checks. The new candidate uses the complete original architecture. | Later folds are pending. The new HCP candidate has two completed validation epochs. It has not established long-term stability or superiority. |
+| Repair scheduling and continue training | The variant controller completed five turns with no quarantined pairs, restored HCP from step 646, completed epoch 2, rotated through AOMIC epoch 18, completed HCP epoch 3, and launched AOMIC epoch 19. ABCD Agent continues epoch 4 on the other GPU. | This verifies actual continuation and rotation, not indefinite fault-free operation. Controller restart after a host failure remains an operator action. |
+| Preserve complete Original and Agent training | All approved cohorts have full-model Original and Agent results; each planned arm retains a 1000-epoch budget and gradient checks. The new candidate uses the complete original architecture. | Later folds are pending. The new HCP candidate has three completed validation epochs. It has not established long-term stability or superiority. |
 | Preserve previous results | Failed HCP Agent checkpoint/report files and the retained AOMIC continuation checkpoint still exist. The Original release passed its 153-file verification; the candidate passed its 164-file verification. | Old and new candidate results are separate experiments and must not be pooled. |
 | Publish portable code and instructions | GitHub contains pinned releases, training, diagnostic and transfer commands, Windows/Linux checks, and dated handoff records. Current monitors distinguish execution from quality screening. | Mixed-release experiments require the documented per-run continuation route; homogeneous campaign transfer is separately supported. |
 | Verify private continuation | An independently restored full-model run advanced from step 2 to 66 with optimizer and policy updates. The two-arm campaign restore preserved recorded file bytes and algorithm arguments. | This is a cross-path continuation test, not a bitwise training-trajectory equivalence claim or a new-machine CUDA benchmark. |
@@ -36,7 +36,9 @@ observer and W&B monitor do not alter model parameters or losses.
 
 The legacy Agent is worse than Original on the matched AOMIC and ABCD validation
 results. HCP's new candidate has promising early tissue and atlas overlap, but
-its two-epoch AUC is essentially tied with Original. Continue the recorded
+its third-epoch AUC is essentially tied with Original. Its epoch 2 to 3 tissue
+Dice decline triggered the existing moving-target warning; see the
+[matched third-epoch audit](status/2026-11-30-candidate-third-epoch-trends.json). Continue the recorded
 configuration and evaluate later matched epochs before deciding whether to
 extend that candidate to other cohorts. Do not replace archived outcomes with
 new candidate results or use test labels to choose these changes.

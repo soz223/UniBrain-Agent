@@ -1,0 +1,60 @@
+{
+  "checked_utc": "2026-11-30T00:41:58.260799+00:00",
+  "scope": "Header text fields and extension counts only; no source substitution or training approval",
+  "groups": {
+    "ambiguous": {
+      "subjects": 101,
+      "reference_with_extensions": 0,
+      "fields": {
+        "descrip": {
+          "raw_nonempty": 3,
+          "reference_nonempty": 101,
+          "nonempty_equal": 0,
+          "reference_run_hint": 0,
+          "unique_reference_hashes": 1
+        },
+        "aux_file": {
+          "raw_nonempty": 0,
+          "reference_nonempty": 0,
+          "nonempty_equal": 0,
+          "reference_run_hint": 0,
+          "unique_reference_hashes": 1
+        },
+        "intent_name": {
+          "raw_nonempty": 0,
+          "reference_nonempty": 0,
+          "nonempty_equal": 0,
+          "reference_run_hint": 0,
+          "unique_reference_hashes": 1
+        }
+      }
+    },
+    "control": {
+      "subjects": 20,
+      "reference_with_extensions": 0,
+      "fields": {
+        "descrip": {
+          "raw_nonempty": 7,
+          "reference_nonempty": 20,
+          "nonempty_equal": 0,
+          "reference_run_hint": 0,
+          "unique_reference_hashes": 1
+        },
+        "aux_file": {
+          "raw_nonempty": 0,
+          "reference_nonempty": 0,
+          "nonempty_equal": 0,
+          "reference_run_hint": 0,
+          "unique_reference_hashes": 1
+        },
+        "intent_name": {
+          "raw_nonempty": 0,
+          "reference_nonempty": 0,
+          "nonempty_equal": 0,
+          "reference_run_hint": 0,
+          "unique_reference_hashes": 1
+        }
+      }
+    }
+  }
+}

@@ -116,3 +116,14 @@ The structured master would occupy about 24.33 GB. Retaining individual float32 
 ## Evidence scope
 
 Local aggregate reports are named `hbn_dryrun.json`, `hbn_alternate_comparison.json`, `hbn_header_mismatches.json`, `hbn_atlas_benchmark.json`, `hbn_registration_timing.json` and `hbn_alignment_review.json`. They record read-only source checks and isolated feasibility probes. No full HBN preprocessing job, final split or HBN training job was started.
+
+## Header provenance follow-up
+
+At 2026-11-30 00:41 UTC, a read-only audit inspected NIfTI `descrip`, `aux_file`,
+`intent_name` and extension counts for all 101 ambiguous subjects and 20
+unambiguous controls. Reference descriptions were identical within each group;
+no tested reference field contained a run identifier, and no reference had a
+header extension. These fields cannot disambiguate the selected raw run. The
+[aggregate record](status/2026-11-30-hbn-header-provenance.json) contains counts
+only; per-case evidence remains private. This checks the named header fields,
+not every possible source of provenance, and changes no training eligibility.

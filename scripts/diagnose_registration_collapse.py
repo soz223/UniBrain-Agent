@@ -107,6 +107,62 @@ def sample_positions(identity, progress, size, count, start):
     return [order[(progress['position'] + offset) % size] for offset in range(count)]
 
 
+def supervision_paths(output, brain, label, groups):
+    import torch
+    from unibrain_agent.replacement_training import original_losses
+    target = output[6]
+    if target.shape[1] != 4 or not target.requires_grad:
+        raise ValueError('Expected a differentiable four-channel transferred target')
+    prediction_only, target_only = list(output), list(output)
+    prediction_only[6] = target.detach()
+    tissue = output[5]
+    target_only[5] = [value.detach() for value in tissue] if isinstance(tissue, list) else tissue.detach()
+    losses = {name: original_losses(values, brain, label)['segmentation']
+              for name, values in (('total', output), ('prediction', prediction_only), ('target', target_only))}
+    if not all(torch.isfinite(value) for value in losses.values()):
+        raise ValueError('Nonfinite segmentation loss')
+    inputs = [value for group in groups.values() for value in group]
+    gradients = {name: torch.autograd.grad(loss, inputs, retain_graph=True, allow_unused=True)
+                 for name, loss in losses.items()}
+    result, offset = {}, 0
+    for name, values in groups.items():
+        end = offset + len(values)
+        parts = {key: value[offset:end] for key, value in gradients.items()}
+        stats = {key: gradient_summary(value) for key, value in parts.items()}
+        if not all(value['finite'] for value in stats.values()):
+            raise ValueError('Nonfinite supervision gradient')
+        residual2, dot = 0., 0.
+        for total, prediction, moved in zip(parts['total'], parts['prediction'], parts['target']):
+            if prediction is not None and moved is not None:
+                dot += float(torch.sum(prediction.double() * moved.double()))
+            present = [value for value in (total, prediction, moved) if value is not None]
+            if present:
+                residual = torch.zeros_like(present[0])
+                for value, sign in ((total, 1), (prediction, -1), (moved, -1)):
+                    if value is not None:
+                        residual.add_(value, alpha=sign)
+                residual2 += float(torch.linalg.vector_norm(residual, dtype=torch.float64)) ** 2
+        denominator = stats['prediction']['l2'] * stats['target']['l2']
+        result[name] = {**stats, 'prediction_target_cosine': dot / denominator if denominator else None,
+                        'chain_rule_residual_l2': residual2 ** .5,
+                        'chain_rule_relative_residual': residual2 ** .5 / stats['total']['l2'] if stats['total']['l2'] else None}
+        offset = end
+    return {'losses': {name: float(value.detach()) for name, value in losses.items()},
+            'target_foreground_fraction': float(target[:, 1:].detach().sum(1).mean()),
+            'gradients': result,
+            'boundary': 'Local partial derivatives, not measured optimizer improvement. Detached branches are diagnostic only.'}
+
+
+def inspect_supervision(model, image, brain, label, templates, training=True):
+    image = image.detach().requires_grad_(True)
+    output = model(templates[0], image, templates[1], templates[2], if_train=training)
+    groups = {'input': [image], **{name: [p for p in getattr(model, name).parameters() if p.requires_grad]
+                                 for name in ('ext_net', 'reg_net', 'seg_net')}}
+    return {'supervision': supervision_paths(output, brain, label, groups),
+            'affines': [affine_summary(value) for value in output[3]],
+            'inverse_grid': grid_summary(model.last_inverse_grid)}
+
+
 def run(args):
     check_output(args)
     if not 1 <= args.samples <= 3 or args.threads < 1:
@@ -180,7 +236,12 @@ def run(args):
             image = torch.as_tensor(np.array(row[2], copy=True), dtype=torch.float32, device=device).reshape(1, 1, 96, 96, 96)
             label = torch.tensor([int(row[1])], device=device)
             try:
-                cases.append({'case_ordinal': ordinal, **inspect_case(model, image, label, templates, args.mode == 'train')})
+                if getattr(args, 'analysis', 'spatial') == 'supervision':
+                    brain = torch.as_tensor(np.array(row[3], copy=True), dtype=torch.float32, device=device).reshape_as(image)
+                    case = inspect_supervision(model, image, brain, label, templates, args.mode == 'train')
+                else:
+                    case = inspect_case(model, image, label, templates, args.mode == 'train')
+                cases.append({'case_ordinal': ordinal, **case})
             finally:
                 with torch.no_grad():
                     for name, value in model.named_buffers():
@@ -196,6 +257,7 @@ def run(args):
               'checkpoint_sha256': args.checkpoint_sha256, 'checkpoint_step': payload['progress']['steps'],
               'diagnostic_sha256': digest(__file__), 'parameters': architecture['parameters'],
               'dataset': identity['dataset'], 'fold': identity['fold'], 'mode': args.mode,
+              'analysis': getattr(args, 'analysis', 'spatial'),
               'selection': 'fixed_training_ordinals' if args.start is not None else 'recorded_training_order_next_positions',
               'augmentation': 'none; fixed stored images', 'cases': cases,
               'cpu_adaptations': adaptations, 'device': args.device, 'input_checkpoint_unchanged': True,
@@ -217,6 +279,7 @@ if __name__ == '__main__':
     parser.add_argument('--samples', type=int, default=2)
     parser.add_argument('--start', type=int, help='Fixed training ordinal; default uses checkpoint progress')
     parser.add_argument('--mode', choices=('train', 'eval'), default='train')
+    parser.add_argument('--analysis', choices=('spatial', 'supervision'), default='spatial')
     try:
         run(parser.parse_args())
     except Exception as error:

@@ -111,3 +111,34 @@ geometry warning applies to both checkpoints; the measured support and singular
 values describe their different severity. Only anonymous measurements and
 generated case ordinals appear in the
 [verification record](status/2026-11-29-curated-verification.json).
+
+## Prediction and transferred-target gradient paths
+
+The same isolated runner accepts `--analysis supervision`. It evaluates the
+production segmentation loss three ways on one full-model forward: both paths
+connected, transferred target detached, and segmentation logits detached. These
+local partial derivatives distinguish the prediction and target paths. The
+report records each module's norms, connectivity, their cosine where both norms
+are nonzero, and the residual of total minus prediction minus target gradients.
+The loss values must agree. A zero path is distinguished from a disconnected one.
+
+```sh
+python scripts/diagnose_registration_collapse.py \
+  --code "$PINNED_CODE" --source "$PINNED_UPSTREAM" --data "$PREPARED_DATA" \
+  --checkpoint "$PRIVATE_SNAPSHOT/last.pt" --checkpoint-sha256 "$CHECKPOINT_SHA256" \
+  --output "$NEW_DIAGNOSTIC_OUTPUT" --device cpu --threads 2 \
+  --samples 1 --start 0 --mode train --analysis supervision
+```
+
+Use a verified private snapshot taken while that run is inactive. The diagnostic
+retains the existing checkpoint/code/data identity checks, reads training
+subjects only, restores model buffers, and performs no optimizer or policy
+update. A fresh output directory outside source code, data and checkpoint
+folders is required. CPU execution checks that CUDA was never initialized.
+Production training and its differentiable target remain unchanged.
+
+This is a local derivative decomposition, not a complete augmented training-step
+replay, an Adam update comparison, or proof that target shrinkage caused later
+validation changes. Full-model validation is recorded separately from synthetic
+chain-rule tests. Four focused tests cover shared and disjoint paths,
+multiscale production loss, detached-target rejection and nonfinite loss.
