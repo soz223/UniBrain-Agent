@@ -1,6 +1,10 @@
 # Research handoff
 
-Updated 2026-11-29 19:12 EST (2026-11-30 00:12 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 19:31 EST (2026-11-30 00:31 UTC). Runtime facts below are dated observations.
+
+The [operations audit](docs/operations-handoff-20261130.md) maps the data,
+scheduling, preservation, monitoring and transfer requirements to their evidence
+and remaining scientific limitations.
 
 ## Current state
 
@@ -16,24 +20,25 @@ and the input. Its last completed validation is epoch 14. The original small
 campaign stopped. A replacement controller now trains a separately recorded HCP
 Agent candidate and rotates with the existing AOMIC experiment. HCP Original is
 waiting after epoch 15 while the new candidate catches up; its existing results
-remain the matched reference. AOMIC Original completed epoch 17; its Agent saved
+remain the matched reference. AOMIC Original and Agent completed epoch 18; its Agent previously saved
 a complete continuation checkpoint at step 8928 during epoch 17 and has since
 completed that epoch at step 9452. The controller then resumed HCP's candidate
 from step 646 and completed epoch 2 at step 1292, with gradient checks passing
-at every update. It automatically rotated to AOMIC epoch 18. ABCD Original is
-evaluating epoch 4 on the second GPU; ABCD Agent completed
+at every update. After AOMIC epoch 18, it resumed HCP's candidate into epoch 3,
+observed at step 1566 with 1502 policy updates. ABCD Original completed epoch 4
+on the second GPU; ABCD Agent is training epoch 4, with completed validation at
 epoch 3. Old data, logs and
 checkpoints are retained. The recorded Delta ControlMaster socket was absent;
 no current Delta result is claimed.
 
 The latest matched complete validation results in the
 [recovery snapshot](docs/status/2026-11-29-curated-recovery-snapshot.json) and
-[epoch rotation record](docs/status/2026-11-29-epoch-rotation.json) are:
+[latest operations snapshot](docs/status/2026-11-30-operations-snapshot.json) are:
 
 | Cohort | Matched epoch | Original AUC | Agent AUC | Original ACC | Agent ACC |
 |:--|--:|--:|--:|--:|--:|
 | HCP | 14 | 0.985392 | 0.959341 | 0.825112 | 0.547085 |
-| AOMIC | 17 | 0.993977 | 0.937333 | 0.967742 | 0.844086 |
+| AOMIC | 18 | 0.992934 | 0.912429 | 0.967742 | 0.811828 |
 | ABCD | 3 | 0.929968 | 0.857413 | 0.852601 | 0.752890 |
 
 These are full fold 1 validation results, not five-fold estimates or test scores.
@@ -132,6 +137,11 @@ capacity must account for logical file sizes and sparse data expansion.
 The [W&B project](https://forge.coreweave.com/wandb/soz223-lehigh-university/unibrain)
 uses names containing `curated-v2`; the new HCP candidate uses `clipmatched-v2`.
 Independent monitor heartbeats are deployed.
+All 35 monitor services now include independent `quality/status` screening and
+latest-validation replay on reconnect. Cloud readback at 00:28 UTC confirmed
+AOMIC epoch 18 and an advisory segmentation loss/Dice discordance flag for ABCD.
+HCP's new candidate had no flags in its two completed validation epochs; that
+is not a long-term stability claim. Trainer processes were not restarted.
 The advisory observer also reads pinned variant manifests directly. At 00:09 UTC,
 its independent service recorded 71 validation diagnostic events with zero read
 errors. It supersedes the earlier candidate-only observer; Original training was
