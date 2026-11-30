@@ -18,12 +18,14 @@ def inside(root, path):
 
 
 def update_sample(path, sample_bytes=4 * 1024 * 1024, full_scan=False):
-    result = {'file_bytes': 0, 'bytes_read': 0, 'sampled_update_records': 0, 'sampled_update_bytes': 0,
+    result = {'file_bytes': 0, 'allocated_bytes': 0, 'bytes_read': 0, 'sampled_update_records': 0, 'sampled_update_bytes': 0,
               'latest_logged_step': 0, 'max_record_bytes': 0, 'invalid_complete_records': 0,
               'other_records': 0, 'full_scan': full_scan, 'incomplete_last_record': False}
     if not path.exists():
         return result
-    result['file_bytes'] = path.stat().st_size
+    stat = path.stat()
+    result['file_bytes'] = stat.st_size
+    result['allocated_bytes'] = stat.st_blocks * 512 if hasattr(stat, 'st_blocks') else None
     with path.open('rb') as stream:
         if not full_scan and result['file_bytes'] > sample_bytes:
             stream.seek(result['file_bytes'] - sample_bytes)
@@ -123,6 +125,8 @@ def estimate(campaign, root=None, sample_bytes=4 * 1024 * 1024, full_scan=False)
                            'maximum_observed_record_rate_log_bytes': profiles[arm]['max_record_bytes'] * row['planned_updates'],
                            'named_checkpoints_logical_bytes': sum(sizes.get(name, 0) for name in checkpoint_names)})
     current_logs = sum(row['updates_log']['file_bytes'] for row in runs)
+    allocated_logs = [row['updates_log']['allocated_bytes'] for row in runs]
+    current_log_allocation = sum(allocated_logs) if all(value is not None for value in allocated_logs) else None
     future_logs = sum(row['additional_log_bytes'] for row in projection)
     checkpoints = sum(row['named_checkpoints_logical_bytes'] for row in projection)
     current_checkpoint_allocated = sum(unique.values())
@@ -135,6 +139,8 @@ def estimate(campaign, root=None, sample_bytes=4 * 1024 * 1024, full_scan=False)
                          'filesystem_devices_seen': len(devices), 'runs': runs,
                          'log_bytes_read': sum(row['updates_log']['bytes_read'] for row in runs),
                          'current_updates_log_bytes': current_logs,
+                         'current_updates_log_allocated_bytes': current_log_allocation,
+                         'log_allocation_ratio': current_log_allocation / current_logs if current_log_allocation is not None and current_logs else None,
                          'checkpoint_logical_bytes': sum(v['logical_bytes'] for row in runs for v in row['checkpoints']),
                          'checkpoint_unique_allocated_bytes': current_checkpoint_allocated,
                          'named_checkpoint_unique_allocated_bytes': sum(named_unique.values()),
@@ -151,7 +157,7 @@ def estimate(campaign, root=None, sample_bytes=4 * 1024 * 1024, full_scan=False)
                            'headroom_bytes_with_20_percent_log_growth': disk.free - base - contingency,
                            'log_plus_named_checkpoint_migration_bytes': current_logs + future_logs + checkpoints},
             'missing_projection_evidence': sorted(set(missing)), 'errors': errors,
-            'boundary': 'Extrapolation, not reserved storage or a quota guarantee. Future update lengths can change. Named checkpoint sizes are maximum observed per role; projection assumes distinct files, not preserved hardlinks. Two simultaneous temporary checkpoint files are assumed. Images and checkpoint contents are never read. Dataset payloads, archival runs, diagnostic events, stdout, filesystem metadata, migration staging and other users are excluded from projected growth. Current free space includes existing occupancy. A multi-filesystem result needs per-filesystem capacity analysis.'}
+            'boundary': 'Extrapolation, not reserved storage or a quota guarantee. Future update lengths can change. Log projections use logical bytes; observed allocated bytes can differ due to compression, sparse files or pending writes and are not a guaranteed future ratio. Missing allocation metadata is null. Named checkpoint sizes are maximum observed per role; projection assumes distinct files, not preserved hardlinks. Two simultaneous temporary checkpoint files are assumed. Images and checkpoint contents are never read. Dataset payloads, archival runs, diagnostic events, stdout, filesystem metadata, migration staging and other users are excluded from projected growth. Current free space includes existing occupancy. A multi-filesystem result needs per-filesystem capacity analysis.'}
 
 
 if __name__ == '__main__':

@@ -1,0 +1,1217 @@
+{
+  "checked_at": "2026-11-30T00:12:13.278863+00:00",
+  "status": "estimated",
+  "observed": {
+    "filesystem_bytes": {
+      "total": 15856832217088,
+      "used": 13867726405632,
+      "free": 1989105811456
+    },
+    "filesystem_devices_seen": 1,
+    "runs": [
+      {
+        "dataset": "hcp",
+        "fold": 1,
+        "arm": "original",
+        "training_subjects": 646,
+        "epochs": 1000,
+        "planned_updates": 646000,
+        "report_steps": 9690,
+        "completed_validation_epochs": 15,
+        "checkpoints": [
+          {
+            "name": "best.pt",
+            "logical_bytes": 1086060650,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 1
+          },
+          {
+            "name": "last.pt",
+            "logical_bytes": 3258096942,
+            "allocated_bytes": 3260163072,
+            "hardlink_count": 1
+          }
+        ],
+        "updates_log": {
+          "file_bytes": 191954003,
+          "allocated_bytes": 12137472,
+          "bytes_read": 4194304,
+          "sampled_update_records": 211,
+          "sampled_update_bytes": 4180859,
+          "latest_logged_step": 9690,
+          "max_record_bytes": 19846,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        },
+        "all_direct_files_logical_bytes": 4536215297
+      },
+      {
+        "dataset": "hcp",
+        "fold": 1,
+        "arm": "agent",
+        "training_subjects": 646,
+        "epochs": 1000,
+        "planned_updates": 646000,
+        "report_steps": 1292,
+        "completed_validation_epochs": 2,
+        "checkpoints": [
+          {
+            "name": "stable.pt",
+            "logical_bytes": 3259726688,
+            "allocated_bytes": 3261031424,
+            "hardlink_count": 1
+          },
+          {
+            "name": "stable_best.pt",
+            "logical_bytes": 1086061994,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 2
+          },
+          {
+            "name": "best.pt",
+            "logical_bytes": 1086061994,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 2
+          },
+          {
+            "name": "last.pt",
+            "logical_bytes": 3259719854,
+            "allocated_bytes": 3261031424,
+            "hardlink_count": 1
+          }
+        ],
+        "updates_log": {
+          "file_bytes": 31562305,
+          "allocated_bytes": 2987008,
+          "bytes_read": 4194304,
+          "sampled_update_records": 171,
+          "sampled_update_bytes": 4183180,
+          "latest_logged_step": 1292,
+          "max_record_bytes": 24643,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        },
+        "all_direct_files_logical_bytes": 8723197733
+      },
+      {
+        "dataset": "hcp",
+        "fold": 2,
+        "arm": "original",
+        "training_subjects": 669,
+        "epochs": 1000,
+        "planned_updates": 669000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "hcp",
+        "fold": 2,
+        "arm": "agent",
+        "training_subjects": 669,
+        "epochs": 1000,
+        "planned_updates": 669000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "hcp",
+        "fold": 3,
+        "arm": "original",
+        "training_subjects": 679,
+        "epochs": 1000,
+        "planned_updates": 679000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "hcp",
+        "fold": 3,
+        "arm": "agent",
+        "training_subjects": 679,
+        "epochs": 1000,
+        "planned_updates": 679000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "hcp",
+        "fold": 4,
+        "arm": "original",
+        "training_subjects": 688,
+        "epochs": 1000,
+        "planned_updates": 688000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "hcp",
+        "fold": 4,
+        "arm": "agent",
+        "training_subjects": 688,
+        "epochs": 1000,
+        "planned_updates": 688000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "hcp",
+        "fold": 5,
+        "arm": "original",
+        "training_subjects": 657,
+        "epochs": 1000,
+        "planned_updates": 657000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "hcp",
+        "fold": 5,
+        "arm": "agent",
+        "training_subjects": 657,
+        "epochs": 1000,
+        "planned_updates": 657000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "aomic",
+        "fold": 1,
+        "arm": "original",
+        "training_subjects": 556,
+        "epochs": 1000,
+        "planned_updates": 556000,
+        "report_steps": 10008,
+        "completed_validation_epochs": 18,
+        "checkpoints": [
+          {
+            "name": "best.pt",
+            "logical_bytes": 1086060650,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 1
+          },
+          {
+            "name": "last.pt",
+            "logical_bytes": 3258102382,
+            "allocated_bytes": 3260163072,
+            "hardlink_count": 1
+          }
+        ],
+        "updates_log": {
+          "file_bytes": 198290152,
+          "allocated_bytes": 12542976,
+          "bytes_read": 4194304,
+          "sampled_update_records": 211,
+          "sampled_update_bytes": 4182874,
+          "latest_logged_step": 10008,
+          "max_record_bytes": 19867,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        },
+        "all_direct_files_logical_bytes": 4542568232
+      },
+      {
+        "dataset": "aomic",
+        "fold": 1,
+        "arm": "agent",
+        "training_subjects": 556,
+        "epochs": 1000,
+        "planned_updates": 556000,
+        "report_steps": 9452,
+        "completed_validation_epochs": 17,
+        "checkpoints": [
+          {
+            "name": "best.pt",
+            "logical_bytes": 1086061866,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 18
+          },
+          {
+            "name": "stable_best.pt",
+            "logical_bytes": 1086061866,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 18
+          },
+          {
+            "name": "last.pt",
+            "logical_bytes": 3265388739,
+            "allocated_bytes": 3262321664,
+            "hardlink_count": 1
+          },
+          {
+            "name": "stable.pt",
+            "logical_bytes": 3265428245,
+            "allocated_bytes": 3262333952,
+            "hardlink_count": 1
+          }
+        ],
+        "updates_log": {
+          "file_bytes": 236002308,
+          "allocated_bytes": 22307840,
+          "bytes_read": 4194304,
+          "sampled_update_records": 171,
+          "sampled_update_bytes": 4190290,
+          "latest_logged_step": 9633,
+          "max_record_bytes": 24688,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        },
+        "all_direct_files_logical_bytes": 26316007460
+      },
+      {
+        "dataset": "aomic",
+        "fold": 2,
+        "arm": "original",
+        "training_subjects": 556,
+        "epochs": 1000,
+        "planned_updates": 556000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "aomic",
+        "fold": 2,
+        "arm": "agent",
+        "training_subjects": 556,
+        "epochs": 1000,
+        "planned_updates": 556000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "aomic",
+        "fold": 3,
+        "arm": "original",
+        "training_subjects": 557,
+        "epochs": 1000,
+        "planned_updates": 557000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "aomic",
+        "fold": 3,
+        "arm": "agent",
+        "training_subjects": 557,
+        "epochs": 1000,
+        "planned_updates": 557000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "aomic",
+        "fold": 4,
+        "arm": "original",
+        "training_subjects": 558,
+        "epochs": 1000,
+        "planned_updates": 558000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "aomic",
+        "fold": 4,
+        "arm": "agent",
+        "training_subjects": 558,
+        "epochs": 1000,
+        "planned_updates": 558000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "aomic",
+        "fold": 5,
+        "arm": "original",
+        "training_subjects": 557,
+        "epochs": 1000,
+        "planned_updates": 557000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "aomic",
+        "fold": 5,
+        "arm": "agent",
+        "training_subjects": 557,
+        "epochs": 1000,
+        "planned_updates": 557000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "abcd",
+        "fold": 1,
+        "arm": "original",
+        "training_subjects": 6375,
+        "epochs": 1000,
+        "planned_updates": 6375000,
+        "report_steps": 25500,
+        "completed_validation_epochs": 4,
+        "checkpoints": [
+          {
+            "name": "last.pt",
+            "logical_bytes": 3258077102,
+            "allocated_bytes": 3260154880,
+            "hardlink_count": 1
+          },
+          {
+            "name": "best.pt",
+            "logical_bytes": 1086060650,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 1
+          }
+        ],
+        "updates_log": {
+          "file_bytes": 505041727,
+          "allocated_bytes": 31937536,
+          "bytes_read": 4194304,
+          "sampled_update_records": 211,
+          "sampled_update_bytes": 4179271,
+          "latest_logged_step": 25500,
+          "max_record_bytes": 19828,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        },
+        "all_direct_files_logical_bytes": 4849241380
+      },
+      {
+        "dataset": "abcd",
+        "fold": 1,
+        "arm": "agent",
+        "training_subjects": 6375,
+        "epochs": 1000,
+        "planned_updates": 6375000,
+        "report_steps": 19125,
+        "completed_validation_epochs": 3,
+        "checkpoints": [
+          {
+            "name": "stable.pt",
+            "logical_bytes": 3272144894,
+            "allocated_bytes": 3263734784,
+            "hardlink_count": 1
+          },
+          {
+            "name": "best.pt",
+            "logical_bytes": 1086061866,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 2
+          },
+          {
+            "name": "stable_best.pt",
+            "logical_bytes": 1086061866,
+            "allocated_bytes": 1086751744,
+            "hardlink_count": 2
+          },
+          {
+            "name": "last.pt",
+            "logical_bytes": 3272066726,
+            "allocated_bytes": 3263775744,
+            "hardlink_count": 1
+          }
+        ],
+        "updates_log": {
+          "file_bytes": 471981398,
+          "allocated_bytes": 44610560,
+          "bytes_read": 4194304,
+          "sampled_update_records": 171,
+          "sampled_update_bytes": 4188909,
+          "latest_logged_step": 19270,
+          "max_record_bytes": 24689,
+          "invalid_complete_records": 0,
+          "other_records": 1,
+          "full_scan": false,
+          "incomplete_last_record": false
+        },
+        "all_direct_files_logical_bytes": 10274414755
+      },
+      {
+        "dataset": "abcd",
+        "fold": 2,
+        "arm": "original",
+        "training_subjects": 6364,
+        "epochs": 1000,
+        "planned_updates": 6364000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "abcd",
+        "fold": 2,
+        "arm": "agent",
+        "training_subjects": 6364,
+        "epochs": 1000,
+        "planned_updates": 6364000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "abcd",
+        "fold": 3,
+        "arm": "original",
+        "training_subjects": 6299,
+        "epochs": 1000,
+        "planned_updates": 6299000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "abcd",
+        "fold": 3,
+        "arm": "agent",
+        "training_subjects": 6299,
+        "epochs": 1000,
+        "planned_updates": 6299000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "abcd",
+        "fold": 4,
+        "arm": "original",
+        "training_subjects": 6293,
+        "epochs": 1000,
+        "planned_updates": 6293000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "abcd",
+        "fold": 4,
+        "arm": "agent",
+        "training_subjects": 6293,
+        "epochs": 1000,
+        "planned_updates": 6293000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "abcd",
+        "fold": 5,
+        "arm": "original",
+        "training_subjects": 6331,
+        "epochs": 1000,
+        "planned_updates": 6331000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      },
+      {
+        "dataset": "abcd",
+        "fold": 5,
+        "arm": "agent",
+        "training_subjects": 6331,
+        "epochs": 1000,
+        "planned_updates": 6331000,
+        "report_steps": null,
+        "completed_validation_epochs": 0,
+        "checkpoints": [],
+        "updates_log": {
+          "file_bytes": 0,
+          "allocated_bytes": 0,
+          "bytes_read": 0,
+          "sampled_update_records": 0,
+          "sampled_update_bytes": 0,
+          "latest_logged_step": 0,
+          "max_record_bytes": 0,
+          "invalid_complete_records": 0,
+          "other_records": 0,
+          "full_scan": false,
+          "incomplete_last_record": false
+        }
+      }
+    ],
+    "log_bytes_read": 25165824,
+    "current_updates_log_bytes": 1634831893,
+    "current_updates_log_allocated_bytes": 126523392,
+    "log_allocation_ratio": 0.07739229491530357,
+    "checkpoint_logical_bytes": 39143304974,
+    "checkpoint_unique_allocated_bytes": 35875220480,
+    "named_checkpoint_unique_allocated_bytes": 35875220480,
+    "unique_checkpoint_inodes": 15,
+    "log_profiles": {
+      "original": {
+        "records": 633,
+        "bytes": 12543004,
+        "max_record_bytes": 19867,
+        "mean_bytes_per_update": 19815.172195892574
+      },
+      "agent": {
+        "records": 513,
+        "bytes": 12562379,
+        "max_record_bytes": 24689,
+        "mean_bytes_per_update": 24488.068226120857
+      }
+    },
+    "checkpoint_size_profiles": {
+      "original": {
+        "best.pt": 1086060650,
+        "last.pt": 3258102382
+      },
+      "agent": {
+        "stable.pt": 3272144894,
+        "stable_best.pt": 1086061994,
+        "best.pt": 1086061994,
+        "last.pt": 3272066726
+      }
+    }
+  },
+  "projection": {
+    "planned_pairs": 15,
+    "planned_arms": 30,
+    "planned_updates": 75570000,
+    "runs": [
+      {
+        "dataset": "hcp",
+        "fold": 1,
+        "arm": "original",
+        "remaining_updates": 636310,
+        "additional_log_bytes": 12608592220,
+        "logs_at_full_budget_from_zero_bytes": 12800601239,
+        "maximum_observed_record_rate_log_bytes": 12834082000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "hcp",
+        "fold": 1,
+        "arm": "agent",
+        "remaining_updates": 644708,
+        "additional_log_bytes": 15787653490,
+        "logs_at_full_budget_from_zero_bytes": 15819292074,
+        "maximum_observed_record_rate_log_bytes": 15949094000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "hcp",
+        "fold": 2,
+        "arm": "original",
+        "remaining_updates": 669000,
+        "additional_log_bytes": 13256350199,
+        "logs_at_full_budget_from_zero_bytes": 13256350199,
+        "maximum_observed_record_rate_log_bytes": 13291023000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "hcp",
+        "fold": 2,
+        "arm": "agent",
+        "remaining_updates": 669000,
+        "additional_log_bytes": 16382517643,
+        "logs_at_full_budget_from_zero_bytes": 16382517643,
+        "maximum_observed_record_rate_log_bytes": 16516941000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "hcp",
+        "fold": 3,
+        "arm": "original",
+        "remaining_updates": 679000,
+        "additional_log_bytes": 13454501921,
+        "logs_at_full_budget_from_zero_bytes": 13454501921,
+        "maximum_observed_record_rate_log_bytes": 13489693000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "hcp",
+        "fold": 3,
+        "arm": "agent",
+        "remaining_updates": 679000,
+        "additional_log_bytes": 16627398326,
+        "logs_at_full_budget_from_zero_bytes": 16627398326,
+        "maximum_observed_record_rate_log_bytes": 16763831000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "hcp",
+        "fold": 4,
+        "arm": "original",
+        "remaining_updates": 688000,
+        "additional_log_bytes": 13632838471,
+        "logs_at_full_budget_from_zero_bytes": 13632838471,
+        "maximum_observed_record_rate_log_bytes": 13668496000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "hcp",
+        "fold": 4,
+        "arm": "agent",
+        "remaining_updates": 688000,
+        "additional_log_bytes": 16847790940,
+        "logs_at_full_budget_from_zero_bytes": 16847790940,
+        "maximum_observed_record_rate_log_bytes": 16986032000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "hcp",
+        "fold": 5,
+        "arm": "original",
+        "remaining_updates": 657000,
+        "additional_log_bytes": 13018568133,
+        "logs_at_full_budget_from_zero_bytes": 13018568133,
+        "maximum_observed_record_rate_log_bytes": 13052619000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "hcp",
+        "fold": 5,
+        "arm": "agent",
+        "remaining_updates": 657000,
+        "additional_log_bytes": 16088660825,
+        "logs_at_full_budget_from_zero_bytes": 16088660825,
+        "maximum_observed_record_rate_log_bytes": 16220673000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "aomic",
+        "fold": 1,
+        "arm": "original",
+        "remaining_updates": 545992,
+        "additional_log_bytes": 10818925498,
+        "logs_at_full_budget_from_zero_bytes": 11017235741,
+        "maximum_observed_record_rate_log_bytes": 11046052000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "aomic",
+        "fold": 1,
+        "arm": "agent",
+        "remaining_updates": 546367,
+        "additional_log_bytes": 13379472373,
+        "logs_at_full_budget_from_zero_bytes": 13615365934,
+        "maximum_observed_record_rate_log_bytes": 13727084000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "aomic",
+        "fold": 2,
+        "arm": "original",
+        "remaining_updates": 556000,
+        "additional_log_bytes": 11017235741,
+        "logs_at_full_budget_from_zero_bytes": 11017235741,
+        "maximum_observed_record_rate_log_bytes": 11046052000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "aomic",
+        "fold": 2,
+        "arm": "agent",
+        "remaining_updates": 556000,
+        "additional_log_bytes": 13615365934,
+        "logs_at_full_budget_from_zero_bytes": 13615365934,
+        "maximum_observed_record_rate_log_bytes": 13727084000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "aomic",
+        "fold": 3,
+        "arm": "original",
+        "remaining_updates": 557000,
+        "additional_log_bytes": 11037050913,
+        "logs_at_full_budget_from_zero_bytes": 11037050913,
+        "maximum_observed_record_rate_log_bytes": 11065919000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "aomic",
+        "fold": 3,
+        "arm": "agent",
+        "remaining_updates": 557000,
+        "additional_log_bytes": 13639854002,
+        "logs_at_full_budget_from_zero_bytes": 13639854002,
+        "maximum_observed_record_rate_log_bytes": 13751773000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "aomic",
+        "fold": 4,
+        "arm": "original",
+        "remaining_updates": 558000,
+        "additional_log_bytes": 11056866085,
+        "logs_at_full_budget_from_zero_bytes": 11056866085,
+        "maximum_observed_record_rate_log_bytes": 11085786000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "aomic",
+        "fold": 4,
+        "arm": "agent",
+        "remaining_updates": 558000,
+        "additional_log_bytes": 13664342070,
+        "logs_at_full_budget_from_zero_bytes": 13664342070,
+        "maximum_observed_record_rate_log_bytes": 13776462000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "aomic",
+        "fold": 5,
+        "arm": "original",
+        "remaining_updates": 557000,
+        "additional_log_bytes": 11037050913,
+        "logs_at_full_budget_from_zero_bytes": 11037050913,
+        "maximum_observed_record_rate_log_bytes": 11065919000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "aomic",
+        "fold": 5,
+        "arm": "agent",
+        "remaining_updates": 557000,
+        "additional_log_bytes": 13639854002,
+        "logs_at_full_budget_from_zero_bytes": 13639854002,
+        "maximum_observed_record_rate_log_bytes": 13751773000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "abcd",
+        "fold": 1,
+        "arm": "original",
+        "remaining_updates": 6349500,
+        "additional_log_bytes": 125816435858,
+        "logs_at_full_budget_from_zero_bytes": 126321722749,
+        "maximum_observed_record_rate_log_bytes": 126652125000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "abcd",
+        "fold": 1,
+        "arm": "agent",
+        "remaining_updates": 6355730,
+        "additional_log_bytes": 155639549867,
+        "logs_at_full_budget_from_zero_bytes": 156111434942,
+        "maximum_observed_record_rate_log_bytes": 157392375000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "abcd",
+        "fold": 2,
+        "arm": "original",
+        "remaining_updates": 6364000,
+        "additional_log_bytes": 126103755855,
+        "logs_at_full_budget_from_zero_bytes": 126103755855,
+        "maximum_observed_record_rate_log_bytes": 126433588000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "abcd",
+        "fold": 2,
+        "arm": "agent",
+        "remaining_updates": 6364000,
+        "additional_log_bytes": 155842066191,
+        "logs_at_full_budget_from_zero_bytes": 155842066191,
+        "maximum_observed_record_rate_log_bytes": 157120796000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "abcd",
+        "fold": 3,
+        "arm": "original",
+        "remaining_updates": 6299000,
+        "additional_log_bytes": 124815769662,
+        "logs_at_full_budget_from_zero_bytes": 124815769662,
+        "maximum_observed_record_rate_log_bytes": 125142233000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "abcd",
+        "fold": 3,
+        "arm": "agent",
+        "remaining_updates": 6299000,
+        "additional_log_bytes": 154250341756,
+        "logs_at_full_budget_from_zero_bytes": 154250341756,
+        "maximum_observed_record_rate_log_bytes": 155516011000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "abcd",
+        "fold": 4,
+        "arm": "original",
+        "remaining_updates": 6293000,
+        "additional_log_bytes": 124696878629,
+        "logs_at_full_budget_from_zero_bytes": 124696878629,
+        "maximum_observed_record_rate_log_bytes": 125023031000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "abcd",
+        "fold": 4,
+        "arm": "agent",
+        "remaining_updates": 6293000,
+        "additional_log_bytes": 154103413347,
+        "logs_at_full_budget_from_zero_bytes": 154103413347,
+        "maximum_observed_record_rate_log_bytes": 155367877000,
+        "named_checkpoints_logical_bytes": 8716335608
+      },
+      {
+        "dataset": "abcd",
+        "fold": 5,
+        "arm": "original",
+        "remaining_updates": 6331000,
+        "additional_log_bytes": 125449855172,
+        "logs_at_full_budget_from_zero_bytes": 125449855172,
+        "maximum_observed_record_rate_log_bytes": 125777977000,
+        "named_checkpoints_logical_bytes": 4344163032
+      },
+      {
+        "dataset": "abcd",
+        "fold": 5,
+        "arm": "agent",
+        "remaining_updates": 6331000,
+        "additional_log_bytes": 155033959940,
+        "logs_at_full_budget_from_zero_bytes": 155033959940,
+        "maximum_observed_record_rate_log_bytes": 156306059000,
+        "named_checkpoints_logical_bytes": 8716335608
+      }
+    ],
+    "logs_at_full_budget_from_zero_bytes": 1673997939349,
+    "maximum_observed_record_rate_log_bytes": 1683548460000,
+    "additional_log_bytes": 1672362915976,
+    "named_checkpoint_bytes": 195907479600,
+    "additional_checkpoint_bytes": 160032259120,
+    "two_concurrent_checkpoint_temp_bytes": 6544289788,
+    "additional_bytes_with_temp": 1838939464884,
+    "headroom_bytes_at_mean_rate": 150166346572,
+    "extra_log_growth_20_percent_bytes": 334472583195,
+    "headroom_bytes_with_20_percent_log_growth": -184306236623,
+    "log_plus_named_checkpoint_migration_bytes": 1869905227469
+  },
+  "missing_projection_evidence": [],
+  "errors": [],
+  "boundary": "Extrapolation, not reserved storage or a quota guarantee. Future update lengths can change. Log projections use logical bytes; observed allocated bytes can differ due to compression, sparse files or pending writes and are not a guaranteed future ratio. Missing allocation metadata is null. Named checkpoint sizes are maximum observed per role; projection assumes distinct files, not preserved hardlinks. Two simultaneous temporary checkpoint files are assumed. Images and checkpoint contents are never read. Dataset payloads, archival runs, diagnostic events, stdout, filesystem metadata, migration staging and other users are excluded from projected growth. Current free space includes existing occupancy. A multi-filesystem result needs per-filesystem capacity analysis.",
+  "audit_script_sha256": "3a7817d5ef0b59813e4258d9a22f7ec9c7a811992c2fc2132f600ed99c4c7122",
+  "filesystem_properties": [
+    "compression\tzstd",
+    "compressratio\t1.17",
+    "available\t1989105872896",
+    "quota\t0",
+    "refquota\t0"
+  ]
+}

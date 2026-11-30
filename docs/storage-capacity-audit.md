@@ -1,5 +1,38 @@
 # Training storage capacity audit
 
+## Allocation correction, November 30
+
+The 2026-11-30 00:12 UTC [refresh](status/2026-11-30-storage-capacity.json)
+covers the current 15 pairs, using the new HCP candidate instead of the failed
+historical Agent. It read only 24 MiB of log tails plus file metadata. All 30
+planned arms remain configured for 1000 epochs; no training setting was changed.
+
+The data filesystem is ZFS with inherited `compression=zstd`. Current update logs
+have 1.635 GB of logical content but occupy 0.127 GB in allocated blocks, a ratio
+of 0.0774. Original logs have a ratio of 0.0632 and Agent logs 0.0945. The
+filesystem has 1.989 TB available. Its overall compression ratio is 1.17, which
+must not be substituted for the measured log-specific ratio.
+
+The earlier estimate below treated future logs as uncompressed physical growth.
+That remains a useful destination-capacity scenario, but overstates measured
+current log allocation on this host. If the current weighted allocation ratio
+persisted, projected remaining logs plus conservative named-checkpoint growth
+and two temporary checkpoint writes would consume about 296 GB, rather than
+1.839 TB. This is a conditional scenario, not a reservation or a guarantee that
+future compression and shared free space will remain unchanged. No files were
+deleted, compressed manually, or rewritten by the audit.
+
+Migration planning must still use logical sizes unless the destination preserves
+or independently compresses these files. The current full-budget projection is
+1.674 TB of logical update logs and 0.196 TB of named checkpoints, before datasets,
+archives and staging. The earlier roughly 3 TB planning recommendation applies
+to that conservative uncompressed working-space scenario. It does not establish
+an imminent shortage on the currently compressed MAIR filesystem. The audit
+script now reports logical and allocated log bytes separately; unsupported
+allocation metadata remains null instead of being inferred from file length.
+
+## Earlier uncompressed capacity scenario
+
 Observed November 29, 2026, 06:07 UTC. The aggregate record is [the capacity snapshot](status/2026-11-29-storage-capacity.json). Values below use decimal GB and TB. This was a read only audit of the current MAIR campaign. It did not modify the running release, logs, checkpoints or training settings.
 
 ## Measured occupancy

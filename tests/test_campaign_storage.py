@@ -3,11 +3,28 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from scripts.audit_campaign_storage import estimate, update_sample
 
 
 class CampaignStorageTests(unittest.TestCase):
+    def test_logical_and_allocated_bytes_are_distinct(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'updates.jsonl'
+            path.write_bytes(b'{"step":1,"losses":{}}\n')
+            length = path.stat().st_size
+            for blocks in (0, 2, None):
+                stat = SimpleNamespace(st_size=length)
+                if blocks is not None:
+                    stat.st_blocks = blocks
+                with patch.object(Path, 'stat', return_value=stat):
+                    result = update_sample(path)
+                self.assertEqual(result['file_bytes'], length)
+                self.assertEqual(result['allocated_bytes'], blocks * 512 if blocks is not None else None)
+                self.assertEqual(result['sampled_update_records'], 1)
+
     def test_counts_actual_updates_and_excludes_resume_or_incomplete_records(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'updates.jsonl'

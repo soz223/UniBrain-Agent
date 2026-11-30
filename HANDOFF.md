@@ -1,6 +1,6 @@
 # Research handoff
 
-Updated 2026-11-29 19:01 EST (2026-11-30 00:01 UTC). Runtime facts below are dated observations.
+Updated 2026-11-29 19:12 EST (2026-11-30 00:12 UTC). Runtime facts below are dated observations.
 
 ## Current state
 
@@ -124,12 +124,20 @@ from newer monitoring tools. Recheck GPUs before launching and retain complete
 checkpoint identity when resuming. Do not start a second controller for the same
 run paths. An arm's `budget_exhausted` marks a scheduled handoff; `needs_attention`
 is a failure requiring investigation. Read the [capacity audit](docs/storage-capacity-audit.md)
-before committing all 30 arms to the full budget; current log growth leaves limited
-filesystem headroom, and sparse data can expand during transfer.
+before committing all 30 arms to the full budget. The current ZFS filesystem
+compresses update logs to approximately 7.7 percent of logical size; the earlier
+uncompressed capacity scenario overstates current host allocation. Destination
+capacity must account for logical file sizes and sparse data expansion.
 
 The [W&B project](https://forge.coreweave.com/wandb/soz223-lehigh-university/unibrain)
 uses names containing `curated-v2`; the new HCP candidate uses `clipmatched-v2`.
 Independent monitor heartbeats are deployed.
+The advisory observer also reads pinned variant manifests directly. At 00:09 UTC,
+its independent service recorded 71 validation diagnostic events with zero read
+errors. It supersedes the earlier candidate-only observer; Original training was
+not restarted. These deterministic screening events do not themselves modify
+training or constitute automatic anatomical repair. See the
+[variant observer instructions](docs/variant-campaign.md#observe-validation-quality).
 Cloud run state describes the logging process; read `execution/status` for actual
 training, validation, waiting or `needs_attention`. Worker liveness is checked;
 waiting runs do not claim GPU activity. The heartbeat and cloud state were checked
