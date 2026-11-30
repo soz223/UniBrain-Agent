@@ -15,17 +15,27 @@ except ImportError:
     from wandb_metrics import read_batch
 
 
-def heartbeat(run, execution, source_available):
+def heartbeat(run, execution, source_available, quality=None):
     status = execution.get('status', 'unverified')
     alive = execution.get('worker_alive')
+    quality = quality or {'status': 'unavailable', 'issues': [], 'source': 'reader_did_not_report'}
+    if not source_available:
+        quality = {'status': 'source_unavailable', 'issues': [], 'source': 'reader_error'}
+    screened = quality['status'] in ('review_recommended', 'no_flags_in_window')
     run.log({'sample_time': time.time(), 'monitor/heartbeat_unix_seconds': time.time(),
              'monitor/source_available': int(source_available),
              'execution/worker_alive': int(alive) if alive is not None else -1,
              'execution/is_training': int(status == 'training'),
              'execution/is_validating': int(status == 'validating'),
              'execution/is_waiting': int(status in ('waiting_for_turn', 'waiting_for_gpu')),
-             'execution/needs_attention': int(status == 'needs_attention')})
+             'execution/needs_attention': int(status == 'needs_attention'),
+             'quality/review_recommended': int(bool(quality['issues'])) if screened else -1,
+             'quality/issue_count': len(quality['issues']) if screened else -1,
+             'quality/observed_epoch': quality.get('epoch') or -1})
     run.summary.update({'execution/status': status, 'execution/status_source': execution.get('source', 'unavailable')})
+    run.summary.update({'quality/status': quality['status'], 'quality/issues': quality['issues'],
+                        'quality/source': quality['source'], 'quality/advisory_only': True,
+                        'quality/missing_metrics': quality.get('missing_metrics', [])})
 
 
 def delta(command, spec):
@@ -93,7 +103,7 @@ def monitor(spec, state):
                 settings=wandb.Settings(x_disable_stats=True,disable_git=True,save_code=False,console='off'))
             for prefix, axis in [('train','optimizer_step'),('agent','optimizer_step'),('weight','optimizer_step'),
                                  ('val','epoch'),('probe','epoch'),('gpu','sample_time'),
-                                 ('monitor','sample_time'),('execution','sample_time')]:
+                                 ('monitor','sample_time'),('execution','sample_time'),('quality','sample_time')]:
                 run.define_metric(prefix+'/*',step_metric=axis)
         if run:
             execution = batch.get('execution') or {'status': 'unverified'}
@@ -112,7 +122,7 @@ def monitor(spec, state):
             tmp.write_text(json.dumps(cursor))
             tmp.replace(state)
             if last_heartbeat is None or time.monotonic()-last_heartbeat >= 45:
-                heartbeat(run, execution, True)
+                heartbeat(run, execution, True, batch.get('quality'))
                 last_heartbeat = time.monotonic()
             if not batch['more'] and batch['status']=='complete' and execution.get('worker_alive') is not True:
                 run.finish()

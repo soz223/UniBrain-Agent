@@ -3,10 +3,13 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
+import subprocess
+import sys
 import unittest
 from unittest.mock import Mock, patch
 
-from scripts.wandb_metrics import execution_status, worker_alive
+from scripts.wandb_metrics import execution_status, worker_alive, quality_status
+from tests.test_supervision_trends import metrics, report
 
 with patch.dict('sys.modules', {'wandb': SimpleNamespace()}):
     monitor = importlib.import_module('scripts.wandb_monitor')
@@ -17,6 +20,63 @@ class StopMonitor(Exception):
 
 
 class WandbMonitorTests(unittest.TestCase):
+    def test_quality_screening_is_separate_from_worker_liveness(self):
+        quality = quality_status(report([metrics(), metrics(.01, .01, .01)]))
+        self.assertEqual(quality['status'], 'review_recommended')
+        self.assertIn('moving_target_shrinkage_risk', quality['issues'])
+        run = Mock()
+        run.summary = {}
+        monitor.heartbeat(run, {'status': 'training', 'worker_alive': True}, True, quality)
+        self.assertEqual(run.summary['execution/status'], 'training')
+        self.assertEqual(run.summary['quality/status'], 'review_recommended')
+        self.assertEqual(run.log.call_args.args[0]['execution/needs_attention'], 0)
+        self.assertEqual(run.log.call_args.args[0]['quality/review_recommended'], 1)
+        self.assertTrue(run.summary['quality/advisory_only'])
+
+    def test_quality_never_labels_missing_history_or_source_as_healthy(self):
+        run = Mock()
+        run.summary = {}
+        quality = quality_status(report([metrics()]))
+        self.assertEqual(quality['status'], 'insufficient_history')
+        monitor.heartbeat(run, {'status': 'waiting_for_turn'}, True, quality)
+        self.assertEqual(run.log.call_args.args[0]['quality/review_recommended'], -1)
+        monitor.heartbeat(run, {}, False, quality)
+        self.assertEqual(run.summary['quality/status'], 'source_unavailable')
+        self.assertEqual(run.log.call_args.args[0]['quality/observed_epoch'], -1)
+
+    def test_quality_without_flags_is_not_an_acceptance_claim(self):
+        value = report([metrics(), metrics()])
+        for row in value['history']:
+            row['validation'].update(diagnostic_target_subject_dice=.5, diagnostic_foreground_outside_fraction=.01)
+        value['test'] = {'id': 'private-subject', 'auc': 1.0}
+        quality = quality_status(value)
+        self.assertEqual(quality['status'], 'no_flags_in_window')
+        self.assertEqual(quality['epoch'], 2)
+        self.assertNotIn('private-subject', json.dumps(quality))
+
+    def test_missing_metrics_remain_unknown(self):
+        value = report([metrics(), metrics()])
+        value['history'][-1]['validation'] = {'auc': .9}
+        quality = quality_status(value)
+        self.assertEqual(quality['status'], 'insufficient_metrics')
+        self.assertIn('segmentation_loss', quality['missing_metrics'])
+
+    def test_invalid_quality_history_does_not_raise_into_telemetry(self):
+        value = report([metrics(), metrics()])
+        value['history'][1]['epoch'] = 1
+        self.assertEqual(quality_status(value)['status'], 'invalid_history')
+
+    def test_standalone_remote_reader_works_without_quality_module(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            reader = root / 'reader.py'
+            reader.write_bytes((Path(__file__).resolve().parents[1] / 'scripts/wandb_metrics.py').read_bytes())
+            folder = root / 'run'
+            folder.mkdir()
+            process = subprocess.run([sys.executable, str(reader), str(folder), '0', '0', '0'],
+                                     cwd=root, capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(process.stdout)['quality']['status'], 'unavailable')
+
     def exercise(self, directory, batches):
         run = Mock()
         run.summary = {}

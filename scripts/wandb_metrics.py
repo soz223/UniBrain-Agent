@@ -4,11 +4,36 @@ import math
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 TASKS = ('classification', 'extraction', 'registration', 'segmentation', 'parcellation', 'regularization')
 METRICS = ('auc', 'accuracy', 'balanced_accuracy', 'macro_f1', 'sensitivity', 'specificity',
            'brain_dice', 'brain_jaccard', 'tissue_dice', 'tissue_jaccard', 'atlas_dice',
            'atlas_jaccard', 'registration_mi', 'registration_cc', 'reference_loss',
            *(task + '_loss' for task in TASKS))
+
+
+def quality_status(report):
+    try:
+        from unibrain_agent.supervision_trends import trajectory
+    except ModuleNotFoundError as error:
+        if error.name not in ('unibrain_agent', 'unibrain_agent.supervision_trends'):
+            raise
+        return {'status': 'unavailable', 'issues': [], 'source': 'screening_module_unavailable'}
+    try:
+        result = trajectory(report, 5)
+    except ValueError:
+        return {'status': 'invalid_history', 'issues': [], 'source': 'validation_history_invalid'}
+    rows = result['selected_epochs']
+    if len(rows) < 2:
+        status = 'insufficient_history'
+    elif result['missing_latest_metrics'] and not result['issues']:
+        status = 'insufficient_metrics'
+    else:
+        status = 'review_recommended' if result['issues'] else 'no_flags_in_window'
+    return {'status': status, 'issues': result['issues'], 'source': 'saved_validation_screening',
+            'epoch': rows[-1]['epoch'] if rows else None, 'window_epochs': len(rows),
+            'missing_metrics': result['missing_latest_metrics']}
 
 
 def scalars(values, keys, prefix):
@@ -99,6 +124,7 @@ def read_batch(folder, offset, previous_step, previous_epoch, verify_process=Tru
     return {'events': events, 'cursor': [offset, previous_step, previous_epoch],
             'status': report.get('status'), 'ready': bool(report),
             'execution': execution_status(folder, report, verify_process),
+            'quality': quality_status(report),
             'more': path.exists() and offset < path.stat().st_size}
 
 

@@ -177,6 +177,21 @@ on Windows or a remote shared filesystem remains unknown. GPU metrics require a
 verified live worker. Future folds with no report do not create W&B runs. The
 heartbeat uses wall time and never advances the optimizer or epoch axes.
 
+Model quality is reported separately through `quality/status`, `quality/issues`
+and the numeric `quality/review_recommended` indicator. The same deterministic
+supervision rules inspect at most the last five saved validation epochs. A value
+of 1 recommends review, 0 means no screening flags in that window, and -1 means
+the reader lacks sufficient evidence. Missing history, missing metrics, invalid
+history and unavailable source access remain explicit states. A standalone
+remote reader without the screening module reports quality as unavailable while
+continuing its existing scalar telemetry.
+
+These fields are advisory only. They do not change losses, checkpoints, optimizer
+state or scheduling. A running worker can simultaneously have a quality warning;
+no flags do not establish anatomical correctness, convergence or superiority.
+The quality epoch identifies the most recent completed validation, which can lag
+the epoch currently being trained.
+
 Cloud `crashed` status was observed for waiting runs while the monitor service
 remained active and uploaded completed validation metrics. The old monitor had no
 application logs between events when no GPU worker was present. This is evidence
