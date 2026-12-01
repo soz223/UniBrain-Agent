@@ -1,12 +1,22 @@
 # Research handoff
 
-Updated 2026-11-29 21:10 EST (2026-11-30 02:10 UTC). Runtime facts below are dated observations.
+Maintenance update: 2026-12-01. The runtime snapshot below was recorded
+2026-11-29 21:10 EST (2026-11-30 02:10 UTC); it is preserved historical evidence,
+not the latest epoch report.
+
+The [December 1 leakage review](docs/leakage-review-20261201.md) checked actual
+deployed code, all 45 fold index files, independent relationship metadata and
+12,595 MRI payloads. No direct leakage was identified in that scope. ABCD has
+161 missing genetic family values; AOMIC has no family metadata. Validation
+has been used for development and the final test protocol must be frozen.
+Use the documented portable audit after migration. This maintenance update
+does not replace active worker releases or modify running experiments.
 
 The [operations audit](docs/operations-handoff-20261130.md) maps the data,
 scheduling, preservation, monitoring and transfer requirements to their evidence
 and remaining scientific limitations.
 
-## Current state
+## Recorded runtime state
 
 The approved `resample_v2_20261123` delivery contains HCP (1,113 subjects), AOMIC
 ID1000 (928) and ABCD (10,554), all for sex classification with five retained folds.

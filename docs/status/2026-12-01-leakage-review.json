@@ -1,0 +1,134 @@
+{
+  "review_date": "2026-12-01",
+  "scan_started_utc": "2026-12-01T17:13:53Z",
+  "scan_finished_utc": "2026-12-01T17:21:54Z",
+  "scope": "MAIR01 curated_20261129 and prepared resample_v2_20261123; historical test use and other deployments excluded",
+  "index_files_checked": 45,
+  "cohorts": {
+    "hcp": {
+      "subjects": 1113,
+      "groups": 445,
+      "family_metadata_available": true,
+      "folds_checked": 5,
+      "split_overlaps": 0,
+      "independent_sex_label_mismatches": 0,
+      "selected_scans_per_subject": 1,
+      "image_check": {
+        "field": "raw_img_np",
+        "images": 1113,
+        "bytes_per_image": 3538944,
+        "duplicate_groups": 0,
+        "duplicate_rows": 0,
+        "cross_partition_duplicate_groups_by_fold": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "master_unchanged": true
+    },
+    "abcd": {
+      "subjects": 10554,
+      "groups": 8874,
+      "family_metadata_available": true,
+      "folds_checked": 5,
+      "split_overlaps": 0,
+      "independent_sex_label_mismatches": 0,
+      "selected_scans_per_subject": 1,
+      "image_check": {
+        "field": "raw_img_np",
+        "images": 10554,
+        "bytes_per_image": 3538944,
+        "duplicate_groups": 0,
+        "duplicate_rows": 0,
+        "cross_partition_duplicate_groups_by_fold": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "master_unchanged": true,
+      "missing_genetic_family_metadata": 161,
+      "combined_family_overlap_by_fold": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "aomic": {
+      "subjects": 928,
+      "groups": 928,
+      "family_metadata_available": false,
+      "folds_checked": 5,
+      "split_overlaps": 0,
+      "independent_sex_label_mismatches": 0,
+      "selected_scans_per_subject": 1,
+      "image_check": {
+        "field": "raw_img_np",
+        "images": 928,
+        "bytes_per_image": 3538944,
+        "duplicate_groups": 0,
+        "duplicate_rows": 0,
+        "cross_partition_duplicate_groups_by_fold": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "master_unchanged": true
+    }
+  },
+  "cross_cohort_exact_duplicate_groups": 0,
+  "code": {
+    "releases": [
+      "f10bbcfb4ca980c027a196afd5b25e47db2359e8",
+      "d020b440608b831477731584fd7ecd2dfeb28b63"
+    ],
+    "python_files_hash_verified": [
+      81,
+      83
+    ],
+    "planned_commands_without_test_evaluation": 40,
+    "reports_without_test_results": 248,
+    "training_reference_cpu_cases": 600,
+    "normalization_state_unchanged": true,
+    "scope_no_direct_leakage_found": true
+  },
+  "limitations": [
+    "AOMIC genealogy unavailable.",
+    "ABCD genetic-family metadata missing for 161 subjects.",
+    "Exact hashes do not exclude transformed duplicate scans.",
+    "Input grid depends on an existing brain mask.",
+    "Validation was used for method development.",
+    "Legacy Agent clipping confounds isolated coordination comparisons.",
+    "No certification of historical test use, unseen-site performance or longitudinal generalization."
+  ]
+}

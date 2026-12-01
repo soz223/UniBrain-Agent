@@ -11,6 +11,12 @@ has been retired.
 
 ## Current research handoff
 
+**Reviewed 2026-12-01:** the [independent code and data leakage audit](docs/leakage-review-20261201.md)
+checks the actual deployed releases, all five folds and all 12,595 prepared
+MRI payloads. No direct leakage was found within that scope. The report records
+missing family information, preprocessing dependencies, validation development
+and comparison confounds, and provides a portable audit command.
+
 **Campaign started: 2026-11-29 UTC.** Start with
 [HANDOFF.md](HANDOFF.md) for the active experiments, measured results, limitations
 and next actions. HCP, AOMIC and ABCD use the approved curated image version,
