@@ -12,6 +12,12 @@ has been used for development and the final test protocol must be frozen.
 Use the documented portable audit after migration. This maintenance update
 does not replace active worker releases or modify running experiments.
 
+The [memory budgeted shared GPU controller](docs/shared-gpu-scheduling.md) is
+available for new deployments. It can run Original, Agent and folds concurrently
+on one GPU, reserves peak memory before startup and rejects foreign compute
+clients. It has not been enabled in the existing MAIR01 services. H100 speed
+and concurrent full model peak memory still require measurements.
+
 The [operations audit](docs/operations-handoff-20261130.md) maps the data,
 scheduling, preservation, monitoring and transfer requirements to their evidence
 and remaining scientific limitations.

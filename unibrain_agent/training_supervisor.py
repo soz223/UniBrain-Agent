@@ -91,6 +91,9 @@ def diagnose(folder, report, targets, code=None, stalled=False):
 
 def gpu_available(environment):
     device = environment.get("CUDA_VISIBLE_DEVICES")
+    from .gpu_sharing import shared_check
+    if shared_check(device or '', environment) is not None:
+        return
     if not device or not device.startswith("GPU-"):
         return
     result = subprocess.run(["nvidia-smi", "--id=" + device,

@@ -13,6 +13,10 @@ from .worker_lifecycle import GPUUnavailable
 
 
 def available_gpu(index):
+    from .gpu_sharing import shared_check
+    shared = shared_check(str(index))
+    if shared is not None:
+        return shared
     query = subprocess.run(["nvidia-smi", f"--id={index}", "--query-gpu=uuid,memory.free",
                             "--format=csv,noheader,nounits"], capture_output=True, text=True, check=True)
     uuid, free = query.stdout.strip().split(",")

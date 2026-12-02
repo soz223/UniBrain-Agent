@@ -11,6 +11,12 @@ has been retired.
 
 ## Current research handoff
 
+The opt in [shared GPU scheduler](docs/shared-gpu-scheduling.md) runs independent
+Original, Agent and fold processes on one GPU using peak memory reservations.
+It defaults to one worker, blocks unregistered compute clients and leaves
+existing serial campaigns unchanged. Use a compatible fresh worker release
+when preparing a new destination campaign.
+
 **Reviewed 2026-12-01:** the [independent code and data leakage audit](docs/leakage-review-20261201.md)
 checks the actual deployed releases, all five folds and all 12,595 prepared
 MRI payloads. No direct leakage was found within that scope. The report records
