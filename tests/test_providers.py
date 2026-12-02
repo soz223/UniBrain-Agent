@@ -97,9 +97,11 @@ class ProviderTests(unittest.TestCase):
         received = []
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
+                self.rfile.read(int(self.headers.get('Content-Length', '0')))
                 received.append(self.path)
                 self.send_response(307)
                 self.send_header('Location', '/unexpected')
+                self.send_header('Content-Length', '0')
                 self.end_headers()
             def log_message(self, *args): pass
         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
